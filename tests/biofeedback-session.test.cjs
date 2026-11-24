@@ -29,12 +29,12 @@ class Node {
  setAttribute(name,value){this[name]=value}append(...nodes){this.children.push(...nodes)}replaceChildren(...nodes){this.children=nodes}
  querySelector(){return this.button??=new Node('button')}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
 }
-function page(file='biofeedback-respiratorio-smartphone.html'){
+function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>true){
  const nodes=new Map(),storage=memory(),frames=new Map();let clock=0,frame=0,beeps=0;
  const defaults={inspiracao:'4',pausaCheia:'1',expiracao:'6',pausaVazia:'1',sessionDuration:'free',sessionCustomMinutes:'5'};
  const get=id=>{if(!nodes.has(id)){const n=new Node(id);n.value=defaults[id]??'';if(id==='protocolCurrent')n.textContent='Diafragmática';nodes.set(id,n);}return nodes.get(id)};
  const doc={getElementById:get,createElement:()=>new Node(),querySelectorAll:()=>[],querySelector:()=>new Node(),addEventListener(){},documentElement:new Node('html'),hidden:false,visibilityState:'visible'};
- let audioPrefs=null;const audio={unlock:async()=>true,setRunning(){},phase(){},stop(){},complete(){beeps++},configure(p){audioPrefs={...p};return true},preferences:()=>audioPrefs||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}};
+ let audioPrefs=null;const audio={unlock,setRunning(){},phase(){},stop(){},complete(){beeps++},configure(p){audioPrefs={...p};return true},preferences:()=>audioPrefs||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}};
  const context=vm.createContext({window:{localStorage:storage,createRespiratoryAudio:()=>audio,addEventListener(){},innerWidth:400,innerHeight:800},document:doc,localStorage:storage,performance:{now:()=>clock},navigator:{userAgent:'test',platform:'',maxTouchPoints:0},requestAnimationFrame(fn){frames.set(++frame,fn);return frame},cancelAnimationFrame:id=>frames.delete(id),setTimeout,clearTimeout,console});
  vm.runInContext(fs.readFileSync(path.join(root,'biofeedback-session.js'),'utf8'),context);
  const html=fs.readFileSync(path.join(root,file),'utf8'),main=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].find(m=>!m[1].includes('src=')&&m[2].includes('const ids='))[2];vm.runInContext(main,context);
@@ -61,4 +61,15 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  const p=page(file);const plan={protocol:'relaxamento',times:[4,0,6,0],minutes:3,endSound:true,audio:{mode:'voice',voiceSource:'device',voiceURI:'pt-local',volume:35}};
  const result=await p.call('iniciarAgenda('+JSON.stringify(plan)+')');assert.equal(result.ok,true);assert.equal(p.get('sessionDuration').value,'3');assert.equal(p.get('sessionEndSound').checked,true);assert.equal(p.get('pausaCheia').value,'0');assert.equal(p.get('protocolCurrent').textContent,'Relaxamento');assert.deepEqual(JSON.parse(JSON.stringify(p.audioPrefs)),plan.audio);
  p.tick(1000);const busy=await p.call('iniciarAgenda('+JSON.stringify({...plan,minutes:10})+')');assert.equal(busy.ok,false);assert.equal(p.get('sessionDuration').value,'3');await p.call('encerrarSessao()');assert.equal(p.history()[0].targetMs,180000);assert.deepEqual(p.history()[0].rhythms[0].times,[4,0,6,0]);
+});
+
+for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html'])test(file+': the visual exercise starts while audio unlock is pending',()=>{
+ let unlockRequests=0;
+ const p=page(file,()=>{unlockRequests++;return new Promise(()=>{})});
+ p.call('iniciar()');
+ assert.equal(unlockRequests,1);
+ assert.equal(p.pending,1);
+ p.tick(1000);
+ assert.equal(p.get('fase').textContent,'INSPIRAR');
+ assert.equal(p.get('pausar').disabled,false);
 });

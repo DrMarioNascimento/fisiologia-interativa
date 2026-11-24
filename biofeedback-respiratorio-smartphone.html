@@ -353,7 +353,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     </footer>
   </main>
 
-  <script src="biofeedback-audio.js?v=20261020-agenda1"></script>
+  <script src="biofeedback-audio.js?v=20261124-playback"></script>
   <script src="biofeedback-session.js?v=20261020-agenda1"></script>
   <script src="biofeedback-agenda.js?v=20261020-agenda1"></script>
   <script>
@@ -471,11 +471,19 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
 
     async function bloquearTela(){
-      try{if("wakeLock" in navigator)wakeLock=await navigator.wakeLock.request("screen")}catch(e){}
+      const request=startRequest;
+      try{
+        if("wakeLock" in navigator){
+          const lock=await navigator.wakeLock.request("screen");
+          if(request===startRequest&&executando&&!pausado)wakeLock=lock;
+          else await lock.release();
+        }
+      }catch(e){}
     }
 
     async function liberarTela(){
-      try{if(wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}
+      const lock=wakeLock;wakeLock=null;
+      try{if(lock)await lock.release()}catch(e){}
     }
 
     function animar(t){
@@ -520,15 +528,14 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 
     async function iniciar(){
       if(!executando&&!sessionUI.canStart())return;
-      const request=++startRequest;
+      startRequest++;
       respiratoryAudio.setRunning(true);
       r.iniciar.disabled=true;
-      if(sessionUI.soundEnabled())await respiratoryAudio.unlock(true);
-      await respiratoryAudio.unlock();
-      if(request!==startRequest)return;
       if(document.hidden){respiratoryAudio.setRunning(false);r.iniciar.disabled=false;return;}
-      await bloquearTela();
-      if(request!==startRequest)return;
+      const audio=respiratoryAudio.preferences?.();
+      const usesDeviceVoice=audio?.mode==='voice'&&audio.voiceSource==='device';
+      if(sessionUI.soundEnabled()&&(!audio||audio.mode==='off'||usesDeviceVoice))void respiratoryAudio.unlock(true);
+      void respiratoryAudio.unlock();
       if(executando&&pausado){
         pausado=false;sessionUI.resume();
         inicioFase=performance.now()-tempoAntesPausa;
@@ -541,7 +548,9 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       }
       r.iniciar.disabled=true;
       r.pausar.disabled=false;
+      sincronizarAudio();
       frameId=requestAnimationFrame(animar);
+      void bloquearTela();
     }
 
     async function pausar(){

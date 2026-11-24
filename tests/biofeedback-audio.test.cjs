@@ -5,30 +5,31 @@ const vm = require('node:vm');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'biofeedback-audio.js'), 'utf8');
-function setup(saved) {
+function setup(saved, { startSuspended = false, decodeAudioData } = {}) {
  const nodes = new Map(), oscillators = [], recordings = [], requests = [], utterances = [], timers = new Map(), events = {};
- let id = 0, cancels = 0, changes = 0;
+ let id = 0, cancels = 0, changes = 0, resumeAudio;
+ const audioSession = {type: 'auto'};
  const node = key => {
   if (!nodes.has(key)) nodes.set(key, {value:key === 'respAudioVolume' ? '45' : key === 'respAudioVoiceSource' ? 'recorded' : 'off',options:(key === 'respAudioVoiceSource' ? ['recorded','device'] : ['off','continuous','voice','chime']).map(value=>({value})),replaceChildren(){this.options=[]},append(o){this.options.push(o)},events:{},addEventListener(type,fn){this.events[type]=fn},setAttribute(){}});
   return nodes.get(key);
  };
  const param = () => ({value:0,calls:[],setValueAtTime(v,t){this.value=v;this.calls.push(['set',v,t])},linearRampToValueAtTime(v,t){this.value=v;this.calls.push(['ramp',v,t])},cancelScheduledValues(){},setTargetAtTime(v){this.value=v}});
  class Audio {
-  state='running'; currentTime=0; destination={};
+  state=startSuspended ? 'suspended' : 'running'; currentTime=0; destination={};
   createGain(){return {gain:param(),connect(){},disconnect(){}}}
   createOscillator(){const o={frequency:param(),connect(){},disconnect(){},start(){},stop(t){this.stopped=t}};oscillators.push(o);return o}
   createBufferSource(){const o={connect(){},disconnect(){},start(...args){this.args=args},stop(){this.stopped=true}};recordings.push(o);return o}
-  decodeAudioData(){return Promise.resolve({duration:12})}
-  resume(){this.state='running';return Promise.resolve()}
+  decodeAudioData(){return decodeAudioData ? decodeAudioData() : Promise.resolve({duration:12})}
+  resume(){return new Promise(resolve=>{resumeAudio=()=>{this.state='running';resolve()}})}
  }
  const speech={speaking:false,pending:false,addEventListener(){},getVoices:()=>[{lang:'en-US',voiceURI:'en'},{lang:'pt-BR',name:'Português',voiceURI:'pt-local',localService:true}],cancel(){cancels++;this.speaking=false},speak(u){this.speaking=true;utterances.push(u)}};
  const document={createElement:()=>({}),currentScript:{src:'https://example.test/biofeedback-audio.js'},hidden:false,getElementById:node,addEventListener(type,fn){events[type]=fn}};
  const storage = new Map(saved ? [['respiratoryAudioPreferences',JSON.stringify(saved)]] : []);
- const context={URL,AbortSignal,fetch:async url=>{requests.push(url.href);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)}},window:{AudioContext:Audio,SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis:speech,addEventListener(){}},document,
+ const context={URL,AbortController,fetch:async url=>{requests.push(url.href);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(8)}},window:{navigator:{audioSession},AudioContext:Audio,SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis:speech,addEventListener(){}},document,
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},setTimeout(fn){timers.set(++id,fn);return id},clearTimeout(id){timers.delete(id)}};
  vm.runInNewContext(source,context);
  const api=context.window.createRespiratoryAudio({onChange:()=>changes++});
- return {api,node,oscillators,recordings,requests,utterances,speech,document,events,timers,storage,get cancels(){return cancels},get changes(){return changes},
+ return {api,node,oscillators,recordings,requests,utterances,speech,document,events,timers,storage,audioSession,resumeAudio:()=>resumeAudio(),get cancels(){return cancels},get changes(){return changes},
   async select(value){node('respAudioMode').value=value;node('respAudioMode').events.change();await api.unlock()}};
 }
 test('Audio is optional and disabled initially; preferences can be restored',()=>{
@@ -110,4 +111,40 @@ test('Agenda audio configuration persists a device voice without starting sound 
  assert.equal(s.utterances.length,0);assert.equal(s.node('respAudioMode').value,'voice');assert.equal(s.node('respAudioVoiceSource').value,'device');assert.equal(s.node('respAudioVolume').value,35);
  const prefs=s.api.preferences();assert.equal(prefs.voiceURI,'pt-local');assert.equal(prefs.volume,35);
  await s.api.unlock();s.api.phase({nome:'INSPIRAR',dur:4});assert.equal(s.utterances[0].volume,.35);
+});
+
+test('Suspended audio requests playback during the gesture and reports a blocked resume',async()=>{
+ const s=setup({mode:'continuous',volume:45},{startSuspended:true});
+ const pending=s.node('respAudioPreview').events.click();
+ assert.equal(s.audioSession.type,'playback');
+ assert.equal(s.oscillators.length,0);
+ for(const fn of [...s.timers.values()])fn();
+ await pending;
+ assert.match(s.node('respAudioStatus').textContent,/não liberou o som/);
+ const retry=s.node('respAudioPreview').events.click();
+ s.resumeAudio();
+ await retry;
+ assert.equal(s.oscillators.length,1);
+});
+
+test('A phase can still play after its recording finishes decoding',async()=>{
+ let finishDecode;
+ const decode=new Promise(resolve=>{finishDecode=resolve});
+ const s=setup({mode:'voice',voiceSource:'recorded',volume:45},{decodeAudioData:()=>decode});
+ const phase={nome:'INSPIRAR',dur:4};
+ s.api.setRunning(true);
+ const ready=s.api.unlock();
+ s.api.phase(phase);
+ assert.equal(s.recordings.length,0);
+ finishDecode({duration:12});
+ assert.equal(await ready,true);
+ s.api.phase(phase,.25);
+ assert.equal(s.recordings.length,1);
+});
+
+test('Device voice starts its first preview cue in the click handler',async()=>{
+ const s=setup({mode:'voice',voiceSource:'device',volume:45});
+ const pending=s.node('respAudioPreview').events.click();
+ assert.equal(s.utterances[0].text,'Inspire');
+ await pending;
 });
