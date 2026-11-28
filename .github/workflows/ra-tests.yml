@@ -16,3 +16,9 @@ jobs:
           node-version: 22
       - run: npm install --prefix ra --ignore-scripts --no-package-lock
       - run: npm --prefix ra test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install usd-core
+      - name: Todo ciclo de RA tem de mexer (iPhone e Android)
+        run: python ra/scripts/auditar-movimento.py

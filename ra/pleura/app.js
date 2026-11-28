@@ -580,5 +580,5 @@ irAoNivel(Number.isFinite(nivel) ? nivel - 1 : 0);
 desenhar();
 if (modeloPedido === 'vasos') $('visualizacaoRA').scrollIntoView({ block: 'center' });
 
-import {instalarCicloPortatil} from '../ciclo-portatil.js?v=wifi-20261102';
+import {instalarCicloPortatil} from '../ciclo-portatil.js?v=mesa-20261128';
 instalarCicloPortatil({experiencia:'pleura',nivel:()=>atual+1,niveis:[2],nota:'Ciclo respiratório no modelo esquemático da bancada, em repouso e sem pneumotórax. Os modelos anatômicos aprovados continuam na seleção de RA acima.'});

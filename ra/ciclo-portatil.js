@@ -1,8 +1,8 @@
 /* Arquivos públicos animados: ativação no mesmo gesto, sem conversão no telefone. */
 export function instalarCicloPortatil({experiencia,nivel=()=>1,niveis,nota='Ciclo demonstrativo em câmera lenta. Os ajustes da simulação não modificam este arquivo.'}){
  const host=document.querySelector('#panel-ra')||document.querySelector('#visualizacaoRA')||document.querySelector('main')||document.body;
- const box=document.createElement('details');box.className='ra-ciclo-portatil';
- const summary=document.createElement('summary');summary.textContent='Ciclo em movimento · iPhone e Android';
+ const box=document.createElement('details');box.className='ra-ciclo-portatil';box.open=true;
+ const summary=document.createElement('summary');summary.textContent='▶ Ciclo em movimento · iPhone e Android';
  const text=document.createElement('p');text.textContent=nota;
  const select=document.createElement('select');select.setAttribute('aria-label','Ciclo para realidade aumentada');
  for(const n of niveis){const o=document.createElement('option');o.value=n;o.textContent='Nível '+String(n).padStart(2,'0');select.append(o);}
@@ -49,6 +49,9 @@ export function instalarCicloPortatil({experiencia,nivel=()=>1,niveis,nota='Cicl
  box.append(summary,text,select,prepare,launch,message,preview,play,viewer);host.append(box);
  const style=document.createElement('style');style.textContent='.ra-ciclo-portatil{margin:16px 0;padding:18px;border:1px solid #678d9c;border-radius:22px;background:linear-gradient(145deg,#233d50,#102330);box-shadow:inset 0 2px 2px #ffffff20,0 5px 15px #0005;color:#edf5f7}.ra-ciclo-portatil summary{font-weight:700;cursor:pointer}.ra-ciclo-portatil button,.ra-ciclo-portatil select{margin:6px;padding:10px 14px;border-radius:12px;min-height:44px}.ra-ciclo-portatil p{line-height:1.45}';document.head.append(style);
  instalarVer3D();
+ /* Já deixa o ciclo em movimento preparado: é ele que mostra o movimento, e preparar é só conferir o arquivo. */
+ {const n=nivel();if(niveis.includes(n))select.value=n;}
+ setTimeout(()=>{try{prepare.onclick();}catch{}},0);
  return {limpar};
 }
 

@@ -1375,6 +1375,9 @@ const COMO_ABRIR = ehQuickLook
 /* var, e não let: prepararRA pode rodar antes desta linha (sem zona morta). */
 var VERSAO_CICLO_RA = 'esqueleto-20261030b';
 var cicloRA = null, cicloCarregado = '';
+/* Na mesa: 'ciclo' (padrão) manda o batimento; 'instante' manda a fase escolhida, parada. */
+var modoMesa = 'ciclo';
+function querCiclo() { return atual !== 'T' && (batendo || modoMesa === 'ciclo'); }
 function prepararCicloRA() {
   const n = atual === 'A' ? 1 : 2;
   const base = new URL('./ciclos/nivel-' + n, import.meta.url).href, versao = VERSAO_CICLO_RA || 'esqueleto-20261030b';
@@ -1386,10 +1389,10 @@ function prepararCicloRA() {
   const pronto = ehQuickLook || (cicloCarregado === links.glb && v.canActivateAR);
   $('launchAR').disabled = !pronto;
   $('raStatus').textContent = pronto
-    ? 'Batendo: a RA abre o ciclo cardíaco em movimento (75 bpm, parâmetros de referência; os ajustes da página não mudam o arquivo). ' + COMO_ABRIR
+    ? 'Ciclo em movimento: a RA abre o ciclo cardíaco batendo (75 bpm, parâmetros de referência; os ajustes da página não mudam o arquivo). ' + COMO_ABRIR
     : cicloCarregado === links.glb
-      ? 'Batendo: ciclo em movimento pronto, mas este navegador não abre RA. Use o Safari no iPhone/iPad ou o Chrome no Android.'
-      : 'Batendo: carregando o ciclo em movimento para a RA…';
+      ? 'Ciclo em movimento pronto, mas este navegador não abre RA. Use o Safari no iPhone/iPad ou o Chrome no Android.'
+      : 'Carregando o ciclo em movimento para a RA…';
 }
 function abrirCicloIOS() {
   let doc = document; try { if (top.document) doc = top.document; } catch {}
@@ -1399,9 +1402,10 @@ function abrirCicloIOS() {
 
 function prepararRA() {
   clearTimeout(temporizador);
+  if (typeof atualizarModoMesa === 'function') atualizarModoMesa();
   const id=++prepId;
+  if (querCiclo()) { prepararCicloRA(); return; }
   if (batendo) {
-    if (atual !== 'T') { prepararCicloRA(); return; }
     cicloRA = null;
     $('launchAR').disabled = true;
     $('raStatus').textContent = 'A peça está batendo. Pare em um instante para mandá-lo à mesa.';
@@ -1477,8 +1481,8 @@ let ultimoPacote = null;
 window.pacoteRA = () => ultimoPacote;
 
 $('arViewer').addEventListener('load', () => {
-  if (cicloRA && $('arViewer').getAttribute('src') === cicloRA.glb) { cicloCarregado = cicloRA.glb; if (batendo) prepararCicloRA(); return; }
-  if(batendo||!ultimoPacote||ultimoPacote.id!==prepId)return;
+  if (cicloRA && $('arViewer').getAttribute('src') === cicloRA.glb) { cicloCarregado = cicloRA.glb; if (querCiclo()) prepararCicloRA(); return; }
+  if(querCiclo()||batendo||!ultimoPacote||ultimoPacote.id!==prepId)return;
   const mb = ultimoPacote ? (ultimoPacote.bytes / 1048576).toFixed(1) : '?';
   if ($('arViewer').canActivateAR) {
     $('launchAR').disabled = false;
@@ -1493,6 +1497,17 @@ $('arViewer').addEventListener('load', () => {
 $('arViewer').addEventListener('error', () => {
   $('raStatus').textContent = 'O instante não carregou no visualizador de RA.';
 });
+function atualizarModoMesa() {
+  const ehT = atual === 'T';
+  for (const [id, m] of [['mesaCiclo', 'ciclo'], ['mesaInstante', 'instante']]) {
+    const b = $(id); if (!b) continue;
+    b.setAttribute('aria-pressed', String(!ehT && modoMesa === m));
+    b.disabled = ehT && m === 'ciclo';
+  }
+}
+for (const [id, m] of [['mesaCiclo', 'ciclo'], ['mesaInstante', 'instante']]) {
+  const b = $(id); if (b) b.addEventListener('click', () => { modoMesa = m; atualizarModoMesa(); prepararRA(); });
+}
 $('launchAR').addEventListener('click', () => {
   if (cicloRA && ehQuickLook) { abrirCicloIOS(); return; }
   try { $('arViewer').activateAR(); }
@@ -1656,5 +1671,5 @@ atualizarExecucao();
 window.__compilarCiclo=gerarCiclo;
 window.__cicloPronto=()=>Boolean(pecaA.aplicar&&pecaB.aplicar);
 
-import {instalarCicloPortatil} from '../ciclo-portatil.js?v=wifi-20261102';
+import {instalarCicloPortatil} from '../ciclo-portatil.js?v=mesa-20261128';
 instalarCicloPortatil({experiencia:'coracao',nivel:()=>atual==='A'?1:2,niveis:[1,2]});

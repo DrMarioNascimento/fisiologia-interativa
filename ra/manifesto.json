@@ -88,7 +88,7 @@
     },
     {
       "path": "pleura/app.js",
-      "sha256": "4fdebc944739bbcf7d207e49118ae7fb255d63d135f80d479e5685666646c78a"
+      "sha256": "6ce2ec5b612a535ef73ccb0173f544a14b9f0eea1b061e5b8c3b8411a97727d0"
     },
     {
       "path": "pleura/estados.js",
@@ -104,7 +104,7 @@
     },
     {
       "path": "pleura/index.html",
-      "sha256": "bd3cbb67bad34ce95eab0fb5980310a757a1e15475da4a775115b76b4d0e87fe"
+      "sha256": "1e80a9e645cfc29708d40aa9a579ceae3d7dbda9a2e91a90d1b2c067224ca2f4"
     },
     {
       "path": "pleura/modelos.js",
@@ -128,7 +128,7 @@
     },
     {
       "path": "retorno-venoso/app.js",
-      "sha256": "0cbe4bbfba04df43b6bc859a42ba160c70198bf0969d1006f281c05cc891a1fc"
+      "sha256": "940dfbbb6674000bfb16ca510dcc957421458e86f0acb29cc88854d206e8f90a"
     },
     {
       "path": "retorno-venoso/bomba.js",
@@ -144,7 +144,7 @@
     },
     {
       "path": "retorno-venoso/index.html",
-      "sha256": "5080ff5cff6e570785aa175142c1e1c92d8eafbfa164366312ce9fe248fb68a4"
+      "sha256": "cc3e6f2bfa31a737c67008b45c4b9972d06e6fc2d9008ce32f97364218f8129e"
     },
     {
       "path": "retorno-venoso/modelos.js",
@@ -180,7 +180,7 @@
     },
     {
       "path": "coracao/app.js",
-      "sha256": "e866384d425d001a66b83431994ad20cc63a6e3fecf6a9368065b44c8018f529"
+      "sha256": "e553ef70a11b3a16c522b7d27775433c649d61993fc4d091394c5747946f70dc"
     },
     {
       "path": "coracao/ATTRIBUTION.md",
@@ -196,7 +196,7 @@
     },
     {
       "path": "coracao/index.html",
-      "sha256": "9ddb655de31cc44e2f3ec4f5d11d97a7e35a1b1e53c80701d18635c157348140"
+      "sha256": "f7cee84786eb2dd05a1a27ab835b23005020239214a99330cdd74ff5254e2cfa"
     },
     {
       "path": "coracao/legendas-a.js",
@@ -224,7 +224,7 @@
     },
     {
       "path": "coracao/style.css",
-      "sha256": "09625b51d2f1ca1993ba55d933ccf309d23f07e2bb784bcbfbe27ede5d168993"
+      "sha256": "cf7e8262e888d81fe938b1eb0118ecac37e8e3b5a073365f8afd5e154b29048b"
     },
     {
       "path": "coracao/wiggers.js",
@@ -240,7 +240,7 @@
     },
     {
       "path": "musculo-sarcomero/app.js",
-      "sha256": "feff7550ff5388cab606a0c6a0fd98a5f3df00383f88198d15ad41a53b4dc2ca"
+      "sha256": "73946630c152785fe79cb23ef9562ce8ebf406ac906c9f93c45337d1dba25e8b"
     },
     {
       "path": "musculo-sarcomero/biceps.js",
@@ -248,7 +248,7 @@
     },
     {
       "path": "musculo-sarcomero/index.html",
-      "sha256": "eb40aa0bcd1a410647971f674d3eb7c493de98fed5fb9df3f569bd47b4a71830"
+      "sha256": "245a478985210aaa0e7922efa6f22cda5254c6fc44db8c3feed9f0fba59b72dd"
     },
     {
       "path": "musculo-sarcomero/modelos.js",
@@ -300,7 +300,7 @@
     },
     {
       "path": "starling/app.js",
-      "sha256": "8f195eb15f452927ca4a38de7cb2cc7ca23220ebea91ddecbdb00c586496fb20"
+      "sha256": "d54bd5dce8e72e94e80b17c0bdb5d4367b1db55567d7f68a528493df8d42bfa3"
     },
     {
       "path": "starling/fisica.js",
@@ -308,7 +308,7 @@
     },
     {
       "path": "starling/index.html",
-      "sha256": "d0b73c0130ccb8e7250a47e31f03a106348c50b3abd538512321eb79563b0e3e"
+      "sha256": "52c6fce91861d88fbd9a5808676931e3b1569b58047cbe88ae28ba6837428298"
     },
     {
       "path": "starling/modelos.js",
@@ -328,7 +328,7 @@
     },
     {
       "path": "juncao-neuromuscular/app.js",
-      "sha256": "def5fced1cf8c076c2d3aa3d31408519eabec816107a4f05b76cf68d99ec7e26"
+      "sha256": "d759c38e80d925a76d9461d7c9803edc58345e47d27579f2e13a41fbe74ed49f"
     },
     {
       "path": "juncao-neuromuscular/fisica.js",
@@ -336,7 +336,7 @@
     },
     {
       "path": "juncao-neuromuscular/index.html",
-      "sha256": "d8893644415ae406491404437dc411769f13ebf4639f7c4b07d1c5f99c673393"
+      "sha256": "5ab7f6e33482006326722470d406b2401faac6301593e95222164b2ac1de0fd1"
     },
     {
       "path": "juncao-neuromuscular/modelos.js",
@@ -364,7 +364,7 @@
     },
     {
       "path": "osso-vivo/app.js",
-      "sha256": "097ebd880ad0a219cc8a01b7a1f95f7fc30546edd1cf3a9e727664cb106500b8"
+      "sha256": "f1c2f5936051de4e808e857f2beefda1cda9e5c0bcaba432fc55af02d9b2ab3e"
     },
     {
       "path": "osso-vivo/fisica.js",
@@ -372,7 +372,7 @@
     },
     {
       "path": "osso-vivo/index.html",
-      "sha256": "d22c99b3ca170b8f89634edca30c88f4aac11316af9278fb83a272f2d0a3c33c"
+      "sha256": "edc28a89210d24a7316dc64989402c554cb7647913e5ede0f52ee8ce6c8b737a"
     },
     {
       "path": "osso-vivo/modelos.js",
@@ -460,7 +460,7 @@
     },
     {
       "path": "ciclo-portatil.js",
-      "sha256": "65144f6684a395c4ab00e684dde977d2505a0ada716849891853313df8c7f3b2"
+      "sha256": "a96a40b8aef441166a15e5496a9f0e9b58fcc5ec92d6f585153d3c8bfb05c86a"
     },
     {
       "path": "celula/tools/glb_data.py",
@@ -796,7 +796,7 @@
     }
   },
   "atualizacao": {
-    "data": "2026-11-02",
-    "escopo": "Entrega sob demanda em rede limitada; modelos e animações originais preservados."
+    "data": "2026-10-25",
+    "escopo": "Placas e textos extrudados; ciclos GLB e USDZ derivados dos motores das bancadas; arquivos públicos para Android e iPhone."
   }
 }

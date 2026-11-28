@@ -601,7 +601,7 @@ onContracao();
 const pedido = parseInt(new URLSearchParams(location.search).get('nivel'), 10);
 if (Number.isFinite(pedido) && pedido >= 1 && pedido <= 5) irDireto(pedido - 1); else prepararRA();
 
-import {instalarCicloPortatil} from '../ciclo-portatil.js?v=wifi-20261102';
+import {instalarCicloPortatil} from '../ciclo-portatil.js?v=mesa-20261128';
 instalarCicloPortatil({experiencia:'musculo-sarcomero',nivel:()=>atual+1,niveis:[1,2,3,4,5]});
 /* Rosca direta do 01: pausar e retomar. */
 $('rosca').onclick = () => { const m = modelos[0].userData.movimento; if (!m) return; const on = m.alternar(); $('rosca').setAttribute('aria-pressed', String(on)); $('rosca').textContent = on ? 'Pausar rosca direta' : 'Retomar rosca direta'; };
