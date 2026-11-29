@@ -63,7 +63,7 @@
     href:prefixo + 'espirometria.html?v=20261120' + (D.curso === 'fi' ? '&percurso=fisioterapia' : ''),
     tracado:prefixo + 'assets/icons/respiratorio-tracado.webp',
     apostilaTxt:'Abrir apostila respiratória (PDF) ↗',
-    apostila:prefixo + 'assets/leituras/Espirometria_Pletismografia_Guia_Visual_Prof_Mario_Nascimento.pdf?v=respiratorio-20261120'
+    apostila:prefixo + 'assets/leituras/Espirometria_Pletismografia_Guia_Visual_Prof_Mario_Nascimento.pdf?v=revisao-tecnica-20261128'
   };
   const plet = {
     t:'Pletismografia', cat:'Conteúdo de Aprofundamento',
@@ -71,7 +71,7 @@
     href:prefixo + 'pletismografia.html?v=20261120' + (D.curso === 'fi' ? '&percurso=fisioterapia' : ''),
     tracado:prefixo + 'assets/icons/respiratorio-tracado.webp',
     apostilaTxt:'Abrir apostila respiratória (PDF) ↗',
-    apostila:prefixo + 'assets/leituras/Espirometria_Pletismografia_Guia_Visual_Prof_Mario_Nascimento.pdf?v=respiratorio-20261120'
+    apostila:prefixo + 'assets/leituras/Espirometria_Pletismografia_Guia_Visual_Prof_Mario_Nascimento.pdf?v=revisao-tecnica-20261128'
   };
   const variab = {
     t:'Variabilidade cardiovascular', cat:'Conteúdo de Aprofundamento',
