@@ -66,14 +66,8 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 @media(max-width:999px){.agenda-panel{grid-column:1/-1}}
 </style>
 <style>
-  #profissionalSubtitle[hidden] { display:none; }
-  #profissionalSubtitle { margin:4px 0 0; color:var(--accent-light); font-weight:700; }
-  .biofeedback-profissional #protocolDropdown { grid-column:1/-1; }
-  @media(min-width:1000px){
-    .biofeedback-profissional .header { grid-row:1; }
-    .biofeedback-profissional #protocolDropdown { grid-row:2; }
-    .biofeedback-profissional .main-layout { grid-row:3/6; }
-  }
+  .biofeedback-profissional .main-layout { grid-row:1; }
+  .biofeedback-profissional #protocolDropdown { grid-column:1/-1; grid-row:2; }
 </style>
 <style id="respiratory-focus-style">
   html.resp-focus, html.resp-focus body { overflow:hidden; overscroll-behavior:none }
@@ -111,9 +105,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     html.resp-focus .visual-card .display-time { font-size:clamp(28px,13vh,64px) }
   }
 </style><style id="estilo-versao-usuario">
-  .biofeedback-usuario .brand h1 { font-size:clamp(1.65rem,6.2vw,2.1rem) }
-  .biofeedback-usuario .brand small { font-size:.875rem }
-  .biofeedback-usuario #usuarioSubtitle { margin:.45rem 0 0; color:var(--accent-light); font-size:1rem; font-weight:700 }
   .biofeedback-usuario :is(.dropdown-toggle,.slider-name,.protocol-name,.section-title) { font-size:1.0625rem;line-height:1.3 }
   .biofeedback-usuario :is(.dropdown-current,.slider-value,.chrono-label,.agenda-label,.agenda-check,.agenda-days label,.agenda-days legend,.agenda-next,.metric-title,.metric-sub,.session-live,.ritmo-nota,.session-panel label,.session-history summary,#respFocusElapsed) { font-size:1rem;line-height:1.42;overflow-wrap:anywhere }
   .biofeedback-usuario :is(.dropdown-content label,.dropdown-content select,.dropdown-content input:not([type=range]):not([type=checkbox]),.dropdown-content button,.dropdown-content summary,.instruction,.resp-audio-preview,.reset-all) { font-size:1rem;line-height:1.4 }
@@ -142,8 +133,14 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     html.resp-focus .biofeedback-usuario .visual-card .display-time { font-size:clamp(1.8rem,12vh,4rem) }
   }
 </style>
+<style id="biofeedback-sem-cabecalho">
+  html.fi-ef-ui body[data-biofeedback-sem-cabecalho] .fi-ef-brand-row,
+  html.fi-ef-ui body[data-biofeedback-sem-cabecalho] a.fi-ef-brand { display:none!important }
+  .app #sessionDropdown .chronometer { width:fit-content; max-width:100%; margin:0 0 12px; flex-wrap:wrap }
+  .app #configDropdown #resetAll { margin-top:12px }
+</style>
 </head>
-<body>
+<body data-biofeedback-sem-cabecalho>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
 
   <main class="app">
@@ -205,14 +202,12 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         </div>
       </aside>
 
-    <header class="header card">
-      <div class="brand">
-        <small>Fisiologia Interativa</small>
-        <h1>Biofeedback Respiratório</h1>
-        <p id="profissionalSubtitle" hidden>Versão Fisioterapeuta</p>
-        <p id="usuarioSubtitle" hidden>Versão para o usuário</p>
-      </div>
-
+    <section id="sessionDropdown" class="dropdown-card card session-panel">
+      <button class="dropdown-toggle" data-target="sessionDropdown" type="button">
+        <span class="left"><span aria-hidden="true">◷</span><span>Minha sessão</span></span>
+        <span><span id="sessionCurrent" class="dropdown-current">Tempo livre</span><span class="chevron" aria-hidden="true">▼</span></span>
+      </button>
+      <div class="dropdown-content">
       <div class="chronometer">
         <span class="chrono-title">Cronômetro:</span>
         <span id="labelProgressivo" class="chrono-label active-blue">Progressivo</span>
@@ -222,16 +217,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         </label>
         <span id="labelRegressivo" class="chrono-label">Regressivo</span>
       </div>
-
-      <button id="resetAll" class="reset-all">↻ Redefinir tudo</button>
-    </header>
-
-    <section id="sessionDropdown" class="dropdown-card card session-panel">
-      <button class="dropdown-toggle" data-target="sessionDropdown" type="button">
-        <span class="left"><span aria-hidden="true">◷</span><span>Minha sessão</span></span>
-        <span><span id="sessionCurrent" class="dropdown-current">Tempo livre</span><span class="chevron" aria-hidden="true">▼</span></span>
-      </button>
-      <div class="dropdown-content">
         <label for="sessionDuration">Duração da sessão</label>
         <select id="sessionDuration"><option value="free">Tempo livre</option><option value="3">3 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="custom">Personalizada</option></select>
         <div id="sessionCustomWrap" hidden><label for="sessionCustomMinutes">Duração em minutos (1 a 180)</label><input id="sessionCustomMinutes" type="number" min="1" max="180" step="1" value="5" inputmode="numeric"></div>
@@ -411,12 +396,12 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         <p class="ritmo-nota" id="notaRitmo"></p>
         <p class="ritmo-nota"><strong>Respiração ressonante:</strong> cerca de 5,5–6 respirações por minuto (≈ 0,1 Hz) maximiza a variabilidade da frequência cardíaca, porque a arritmia sinusal respiratória entra em ressonância com o barorreflexo. O protocolo Coerência (5-0-5-0) corresponde a 6 irpm.</p>
         <p class="ritmo-nota"><strong>Diafragmática</strong> descreve o padrão muscular (o abdome se expande ao inspirar e o tórax quase não se move), não os tempos; 4-1-6-1 é apenas um ritmo de partida. <strong>I:E</strong> compara a duração da inspiração com a da expiração, sem as pausas.</p>
-        <button id="resetAllConfig" class="reset-inline" type="button">↻ Redefinir tudo</button>
+        <button id="resetAll" class="reset-inline" type="button">↻ Redefinir tudo</button>
       </div>
     </section>
 
     <footer class="signature">
-      Prof. Mário César Nascimento. PhD ©
+      Mário César Nascimento ©
     </footer>
   </main>
 
@@ -831,7 +816,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     r.pausar.addEventListener("click",pausar);
     r.resetar.addEventListener("click",resetar);
     r.resetAll.addEventListener("click",resetTudo);
-    document.getElementById("resetAllConfig").addEventListener("click",resetTudo);
 
     // The trolley's native fullscreen toggle, with an in-page fallback for restricted browsers.
     const focoPainel=document.querySelector(".main-layout");
@@ -917,7 +901,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     if(versaoUsuario){
       document.title="Biofeedback Respiratório — Versão para o usuário";
       document.querySelector(".app").classList.add("biofeedback-usuario");
-      document.getElementById("usuarioSubtitle").hidden=false;
       r.rpm.previousElementSibling.textContent="Ritmo definido";
       r.rpm.previousElementSibling.removeAttribute("title");
       r.faseCard.previousElementSibling.textContent="Fase atual";
@@ -948,8 +931,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       document.title="Biofeedback Respiratório — Versão Fisioterapeuta";
       const app=document.querySelector(".app");
       app.classList.add("biofeedback-profissional");
-      app.prepend(document.querySelector(".header"),document.getElementById("protocolDropdown"));
-      document.getElementById("profissionalSubtitle").hidden=false;
     }
     aplicarPaleta();
     marcarPreset(presetDosValores());

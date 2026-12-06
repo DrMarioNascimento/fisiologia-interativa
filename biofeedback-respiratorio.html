@@ -60,8 +60,7 @@ Plataformas:
 <style id="desktop-workspace-20261020">
 /* Keep the complete session/audio workflow next to the sphere on large screens. */
 @media(min-width:1000px){
- .app{grid-template-columns:minmax(0,1.35fr) minmax(350px,.85fr);grid-template-areas:"header header" "visual indicators" "visual session" "visual agenda" "visual audio" "visual protocols" "settings settings" "signature signature";align-items:start}
- .app>.header{grid-area:header}
+ .app{grid-template-columns:minmax(0,1.35fr) minmax(350px,.85fr);grid-template-areas:"visual indicators" "visual session" "visual agenda" "visual audio" "visual protocols" "settings settings" "signature signature";align-items:start}
  .app>.main-layout{grid-area:visual;align-self:start;position:sticky;top:16px}
  .app>.main-layout>.visual-card{height:auto;min-height:660px}
  .app>.indicators{grid-area:indicators}
@@ -111,8 +110,14 @@ Plataformas:
     html.resp-focus .visual-card>:is(#respFocusMode,#respFocusElapsed,.session-live,.instruction,.control-capsule) { grid-column:2 }
     html.resp-focus .visual-card .display-time { font-size:clamp(28px,13vh,64px) }
   }
-</style></head>
-<body>
+</style><style id="biofeedback-sem-cabecalho">
+  html.fi-ef-ui body[data-biofeedback-sem-cabecalho] .fi-ef-brand-row,
+  html.fi-ef-ui body[data-biofeedback-sem-cabecalho] a.fi-ef-brand { display:none!important }
+  .app #sessionDropdown .chronometer { width:fit-content; max-width:100%; margin:0 0 12px; flex-wrap:wrap }
+  .app #configDropdown #resetAll { margin-top:12px }
+</style>
+</head>
+<body data-biofeedback-sem-cabecalho>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
 
   <main class="app">
@@ -174,12 +179,12 @@ Plataformas:
         </div>
       </aside>
 
-    <header class="header card">
-      <div class="brand">
-        <small>Fisiologia Interativa</small>
-        <h1>Biofeedback Respiratório</h1>
-      </div>
-
+    <section id="sessionDropdown" class="dropdown-card card session-panel">
+      <button class="dropdown-toggle" data-target="sessionDropdown" type="button">
+        <span class="left"><span aria-hidden="true">◷</span><span>Minha sessão</span></span>
+        <span><span id="sessionCurrent" class="dropdown-current">Tempo livre</span><span class="chevron" aria-hidden="true">▼</span></span>
+      </button>
+      <div class="dropdown-content">
       <div class="chronometer">
         <span class="chrono-title">Cronômetro:</span>
         <span id="labelProgressivo" class="chrono-label active-blue">Progressivo</span>
@@ -189,16 +194,6 @@ Plataformas:
         </label>
         <span id="labelRegressivo" class="chrono-label">Regressivo</span>
       </div>
-
-      <button id="resetAll" class="reset-all">↻ Redefinir tudo</button>
-    </header>
-
-    <section id="sessionDropdown" class="dropdown-card card session-panel">
-      <button class="dropdown-toggle" data-target="sessionDropdown" type="button">
-        <span class="left"><span aria-hidden="true">◷</span><span>Minha sessão</span></span>
-        <span><span id="sessionCurrent" class="dropdown-current">Tempo livre</span><span class="chevron" aria-hidden="true">▼</span></span>
-      </button>
-      <div class="dropdown-content">
         <label for="sessionDuration">Duração da sessão</label>
         <select id="sessionDuration"><option value="free">Tempo livre</option><option value="3">3 minutos</option><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="custom">Personalizada</option></select>
         <div id="sessionCustomWrap" hidden><label for="sessionCustomMinutes">Duração em minutos (1 a 180)</label><input id="sessionCustomMinutes" type="number" min="1" max="180" step="1" value="5" inputmode="numeric"></div>
@@ -359,11 +354,12 @@ Plataformas:
         <p class="ritmo-nota" id="notaRitmo"></p>
         <p class="ritmo-nota"><strong>Respiração ressonante:</strong> cerca de 5,5–6 respirações por minuto (≈ 0,1 Hz) maximiza a variabilidade da frequência cardíaca, porque a arritmia sinusal respiratória entra em ressonância com o barorreflexo. O protocolo Coerência (5-0-5-0) corresponde a 6 irpm.</p>
         <p class="ritmo-nota"><strong>Diafragmática</strong> descreve o padrão muscular (o abdome se expande ao inspirar e o tórax quase não se move), não os tempos; 4-1-6-1 é apenas um ritmo de partida. <strong>I:E</strong> compara a duração da inspiração com a da expiração, sem as pausas.</p>
+        <button id="resetAll" class="reset-all">↻ Redefinir tudo</button>
       </div>
     </section>
 
     <footer class="signature">
-      Prof. Mário César Nascimento. PhD © · Fisiologia Interativa
+      Mário César Nascimento ©
     </footer>
   </main>
 

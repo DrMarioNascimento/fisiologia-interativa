@@ -78,7 +78,7 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
 test('Professional protocol loads into the complete biofeedback, rests between series and saves the completed session',async()=>{
  const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=fisioterapeuta'};
  const p=page(undefined,undefined,location);
- assert.equal(p.get('profissionalSubtitle').hidden,false);
+ assert.equal(p.call('document.title'),'Biofeedback Respiratório — Versão Fisioterapeuta');
  assert.equal(p.get('agendaDropdown').hidden,false);
  assert.equal(p.get('audioDropdown').hidden,false);
  assert.equal(p.get('configDropdown').hidden,false);

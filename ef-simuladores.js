@@ -24,22 +24,24 @@
     for(const frame of frames){const apply=()=>{try{mount(frame.contentDocument,info);}catch{}};frame.addEventListener('load',apply);apply();}
     return;
    }
-   const a=doc.createElement('a');a.className='fi-ef-brand';a.href=home.href+(info.unit==='inicio'?'':'#u-'+info.unit);
-   a.setAttribute('aria-label','Fisiologia Interativa - '+courseName+(info.number?' - Unidade '+info.number:''));
-   const label=info.number?courseName+' · Unidade '+info.number:info.unit==='integracao'?courseName+(course==='fi'?' · Integração 3 e 4':' · Integração 4 e 5'):courseName+' · Todas as unidades';
-   a.innerHTML='<span class="fi-ef-brand-frame" aria-hidden="true"><svg class="fi-ef-brand-portrait" viewBox="0 0 420 405" focusable="false"><image width="420" height="655"/></svg></span><span class="fi-ef-brand-copy"><b>Fisiologia Interativa</b><small></small></span>';
-   a.querySelector('image').setAttribute('href',new URL('assets/avatar-prof-mario.webp',root));a.querySelector('small').textContent=label;
-   const native=[...doc.querySelectorAll('a.brand')].find(e=>!e.querySelector('h1,input,button'));
-   if(native){
-    native.replaceWith(a);
-    const top=a.parentElement.getBoundingClientRect().top+win.scrollY;
-    if(top<42)a.parentElement.style.paddingTop=(parseFloat(win.getComputedStyle(a.parentElement).paddingTop)||0)+(42-top)+'px';
-   }else{
-    const row=doc.createElement('div');row.className='fi-ef-brand-row';row.append(a);
-    const first=doc.querySelector('header,main,.app,h1');if(first)first.before(row);else doc.body.prepend(row);
-    for(const old of doc.querySelectorAll('header .brand,header .brand-mark')){
-     if(old.querySelector('h1,input,button')){const small=old.querySelector('small');if(small&&/fisiologia interativa/i.test(small.textContent))small.classList.add('fi-ef-legacy-label');}
-     else if(/fisiologia interativa/i.test(old.textContent))old.classList.add('fi-ef-legacy-label');
+   if(!doc.body.hasAttribute('data-biofeedback-sem-cabecalho')){
+    const a=doc.createElement('a');a.className='fi-ef-brand';a.href=home.href+(info.unit==='inicio'?'':'#u-'+info.unit);
+    a.setAttribute('aria-label','Fisiologia Interativa - '+courseName+(info.number?' - Unidade '+info.number:''));
+    const label=info.number?courseName+' · Unidade '+info.number:info.unit==='integracao'?courseName+(course==='fi'?' · Integração 3 e 4':' · Integração 4 e 5'):courseName+' · Todas as unidades';
+    a.innerHTML='<span class="fi-ef-brand-frame" aria-hidden="true"><svg class="fi-ef-brand-portrait" viewBox="0 0 420 405" focusable="false"><image width="420" height="655"/></svg></span><span class="fi-ef-brand-copy"><b>Fisiologia Interativa</b><small></small></span>';
+    a.querySelector('image').setAttribute('href',new URL('assets/avatar-prof-mario.webp',root));a.querySelector('small').textContent=label;
+    const native=[...doc.querySelectorAll('a.brand')].find(e=>!e.querySelector('h1,input,button'));
+    if(native){
+     native.replaceWith(a);
+     const top=a.parentElement.getBoundingClientRect().top+win.scrollY;
+     if(top<42)a.parentElement.style.paddingTop=(parseFloat(win.getComputedStyle(a.parentElement).paddingTop)||0)+(42-top)+'px';
+    }else{
+     const row=doc.createElement('div');row.className='fi-ef-brand-row';row.append(a);
+     const first=doc.querySelector('header,main,.app,h1');if(first)first.before(row);else doc.body.prepend(row);
+     for(const old of doc.querySelectorAll('header .brand,header .brand-mark')){
+      if(old.querySelector('h1,input,button')){const small=old.querySelector('small');if(small&&/fisiologia interativa/i.test(small.textContent))small.classList.add('fi-ef-legacy-label');}
+      else if(/fisiologia interativa/i.test(old.textContent))old.classList.add('fi-ef-legacy-label');
+     }
     }
    }
    function mark(el){
