@@ -118,6 +118,17 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   .biofeedback-usuario :is(.dropdown-current,.slider-value,.chrono-label,.agenda-label,.agenda-check,.agenda-days label,.agenda-days legend,.agenda-next,.metric-title,.metric-sub,.session-live,.ritmo-nota,.session-panel label,.session-history summary,#respFocusElapsed) { font-size:1rem;line-height:1.42;overflow-wrap:anywhere }
   .biofeedback-usuario :is(.dropdown-content label,.dropdown-content select,.dropdown-content input:not([type=range]):not([type=checkbox]),.dropdown-content button,.dropdown-content summary,.instruction,.resp-audio-preview,.reset-all) { font-size:1rem;line-height:1.4 }
   .biofeedback-usuario .instruction { font-size:1.125rem;text-align:center }
+  .biofeedback-usuario .indicators { grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch }
+  .biofeedback-usuario .indicators .metric {
+    display:grid;grid-template-rows:auto minmax(2.25rem,auto) auto;align-content:start;row-gap:4px;min-width:0
+  }
+  .biofeedback-usuario .indicators .metric-title { font-size:1rem;line-height:1.25 }
+  .biofeedback-usuario .indicators .metric-value {
+    align-self:center;margin:0;font-size:clamp(1.75rem,7vw,2rem);line-height:1.1;font-variant-numeric:tabular-nums
+  }
+  .biofeedback-usuario .indicators #faseCard { font-size:clamp(1.3rem,6vw,1.625rem);letter-spacing:-.015em;overflow-wrap:normal }
+  .biofeedback-usuario .indicators .metric-sub { font-size:.9rem;line-height:1.25 }
+  .biofeedback-usuario .indicators .metric-sub[hidden] { display:none }
   .biofeedback-usuario .display-phase { font-size:clamp(.9rem,3.5vw,1.1rem);letter-spacing:.07em }
   .biofeedback-usuario .display-time { font-size:clamp(3rem,11vw,4rem) }
   .biofeedback-usuario .display-unit { font-size:1rem }
@@ -550,7 +561,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       r.valorPausaVazia.textContent=nf(v.pausaVazia,1);
       r.rpm.textContent=nf(fr,1);
       const ie=v.expiracao/v.inspiracao;
-      r.rpmSub.textContent=`Frequência programada · I:E 1:${nf(ie,1)}`;
+      r.rpmSub.textContent=versaoUsuario?"resp./min":`Frequência programada · I:E 1:${nf(ie,1)}`;
       const fr1=Math.round(fr*10)/10,ressonante=fr1>=5.5&&fr1<=6.5;
       r.notaRitmo.textContent=`Ritmo atual: ${nf(fr,1)} irpm (${nf(fr/60,2)} Hz) · ciclo de ${nf(total,1)} s · I:E 1:${nf(ie,1)} (inspiração ${nf(v.inspiracao,1)} s : expiração ${nf(v.expiracao,1)} s)`+(ressonante?" · faixa de respiração ressonante.":".");
       r.notaRitmo.classList.toggle("ressonante",ressonante);
@@ -907,6 +918,13 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       document.title="Biofeedback Respiratório — Versão para o usuário";
       document.querySelector(".app").classList.add("biofeedback-usuario");
       document.getElementById("usuarioSubtitle").hidden=false;
+      r.rpm.previousElementSibling.textContent="Ritmo definido";
+      r.faseCard.previousElementSibling.textContent="Fase atual";
+      r.faseCard.nextElementSibling.hidden=true;
+      r.ciclos.previousElementSibling.textContent="Ciclos";
+      r.ciclos.nextElementSibling.textContent="Completos";
+      r.tempoSessao.previousElementSibling.textContent="Tempo";
+      r.tempoSessao.nextElementSibling.textContent="Da sessão";
     }
     if(profissional){
       document.getElementById("agendaLocalHeading").hidden=false;
