@@ -7,6 +7,9 @@
  const {presets:PRESETS,defaultPreset,measureRespiratoryCycle,formatRate}=engine;
  const NAMES={...Object.fromEntries(Object.entries(PRESETS).map(([id,preset])=>[id,preset.name])),custom:'Personalizado'};
  const DAYS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+ const ranges=[[2,8],[0,8],[2,10],[0,5]];
+ const validTimes=times=>Array.isArray(times)&&times.length===4&&
+  ranges.every(([min,max],i)=>typeof times[i]==='number'&&Number.isInteger(times[i]*2)&&times[i]>=min&&times[i]<=max);
  function normalize(input){
   if(!input||typeof input!=='object')throw Error('Preencha as escolhas da agenda.');
   const days=Array.isArray(input.days)?[...new Set(input.days)].sort((a,b)=>a-b):[];
@@ -14,8 +17,7 @@
   if(typeof input.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.time))throw Error('Escolha um horário válido.');
   if(!Object.hasOwn(NAMES,input.protocol))throw Error('Escolha um protocolo.');
   const times=Object.hasOwn(PRESETS,input.protocol)?PRESETS[input.protocol].times:input.times;
-  const ranges=[[2,8],[0,8],[2,10],[0,5]];
-  if(!Array.isArray(times)||times.length!==4||times.some((v,i)=>!Number.isFinite(v)||!Number.isInteger(v*2)||v<ranges[i][0]||v>ranges[i][1]))throw Error('Copie um ritmo válido da sessão.');
+  if(!validTimes(times))throw Error('Copie um ritmo válido da sessão.');
   if(input.minutes!==null&&(!Number.isInteger(input.minutes)||input.minutes<1||input.minutes>180))throw Error('A duração deve ser livre ou de 1 a 180 minutos inteiros.');
   const audio=input.audio;
   if(!audio||!['off','continuous','voice','chime'].includes(audio.mode)||!['recorded','device'].includes(audio.voiceSource)||!Number.isFinite(audio.volume)||audio.volume<0||audio.volume>100)throw Error('Escolha um guia sonoro e um volume válidos.');
@@ -31,9 +33,19 @@
   return null;
  }
  function createStore(storage){
-  let plan=null;
-  try{const value=storage?.getItem(KEY);if(value)plan=normalize(JSON.parse(value));}catch(_){}
-  return {get:()=>plan&&normalize(plan),save(input){const next=normalize(input);if(!storage)throw Error('O navegador não permitiu salvar a agenda.');try{storage.setItem(KEY,JSON.stringify(next));}catch(_){throw Error('O navegador não permitiu salvar a agenda. Suas escolhas anteriores foram preservadas.');}plan=next;return normalize(plan);}};
+  let plan=null, restoredPreset=null;
+  try{
+   const value=storage?.getItem(KEY);
+   if(value){
+    const stored=JSON.parse(value);
+    const current=stored&&Object.hasOwn(PRESETS,stored.protocol)&&PRESETS[stored.protocol];
+    // Keep the timing of a saved routine even after a catalogue preset changes.
+    const differs=current&&validTimes(stored.times)&&current.times.some((time,i)=>time!==stored.times[i]);
+    plan=normalize(differs?{...stored,protocol:'custom'}:stored);
+    if(differs)restoredPreset=current.name;
+   }
+  }catch(_){}
+  return {get:()=>plan&&normalize(plan),restoredPreset:()=>restoredPreset,save(input){const next=normalize(input);if(!storage)throw Error('O navegador não permitiu salvar a agenda.');try{storage.setItem(KEY,JSON.stringify(next));}catch(_){throw Error('O navegador não permitiu salvar a agenda. Suas escolhas anteriores foram preservadas.');}plan=next;restoredPreset=null;return normalize(plan);}};
  }
  function createUI({getCurrent,startPlan,isBusy,frequencyUnit='irpm'}){
   const $=id=>document.getElementById(id);let storage;try{storage=window.localStorage;}catch(_){}
@@ -78,6 +90,8 @@
    try{const result=await startPlan(plan);status.textContent=result.ok?'Sessão planejada iniciada.':result.message||'A sessão não foi iniciada. Verifique as escolhas e tente novamente.';}catch(_){status.textContent='Não foi possível iniciar. Verifique as escolhas e tente novamente.';}finally{starting=false;render();}
   });
   fill(store.get()||{enabled:true,days:[1,2,3,4,5],time:'08:00',protocol:'coerencia',times:PRESETS.coerencia.times,minutes:5,endSound:false,audio:{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}});render();
+  const restoredPreset=store.restoredPreset();
+  if(restoredPreset)status.textContent='Mantivemos os tempos da sua rotina salva. Para usar o novo ritmo, selecione '+restoredPreset+' e salve a agenda.';
   function refresh(){render();if(timer===null)timer=window.setInterval(render,60000);}
   window.addEventListener('pageshow',refresh);window.addEventListener('pagehide',()=>{if(timer!==null)window.clearInterval(timer);timer=null;});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});refresh();

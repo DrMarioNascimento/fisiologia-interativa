@@ -44,3 +44,45 @@ test('The guided and resting presets keep their exact cycle times in the agenda'
   assert.equal(60/plan.times.reduce((a,b)=>a+b),rpm);
  }
 });
+
+test('Restore a saved Diafragmática without silently adopting a newer preset',async()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const name='respiratoryAgenda.v1';
+ const old={...base(),protocol:'diafragmatica',times:[4,1,6,1]};
+ const data=new Map([[name,JSON.stringify(old)]]);let writes=0,started;
+ const storage={getItem:key=>data.get(key),setItem(key,value){writes++;data.set(key,value);}};
+ const store=createStore(storage);
+ assert.equal(writes,0);
+ assert.equal(store.restoredPreset(),'Diafragmática');
+ assert.deepEqual(store.get(),{...old,protocol:'custom'});
+ const nodes=new Map();
+ const get=id=>{
+  if(!nodes.has(id))nodes.set(id,{textContent:'',events:{},value:id.startsWith('agendaDay')?id.slice(-1):'',addEventListener(event,fn){this.events[event]=fn;}});
+  return nodes.get(id);
+ };
+ const window={respiratoryRhythm:require('../biofeedback-session.js'),localStorage:storage,setInterval:()=>1,addEventListener(){}};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../biofeedback-agenda.js'),'utf8'),{window,document:{getElementById:get,addEventListener(){}},Date});
+ window.createRespiratoryAgendaUI({getCurrent:()=>({}),isBusy:()=>false,startPlan:async plan=>{started=plan;return {ok:true};}});
+ assert.equal(get('agendaProtocol').value,'custom');assert.match(get('agendaRhythm').textContent,/4–1–6–1.+5 irpm/);
+ assert.match(get('agendaStatus').textContent,/Mantivemos os tempos/);
+ assert.equal(writes,0);
+ await get('agendaStart').events.click();
+ assert.deepEqual(Array.from(started.times),old.times);
+ get('agendaTime').value='09:00';get('agendaSave').events.click();
+ assert.equal(writes,1);
+ assert.deepEqual(createStore(storage).get().times,old.times);
+ get('agendaProtocol').value='diafragmatica';get('agendaProtocol').events.change();
+ assert.match(get('agendaRhythm').textContent,/2,5–0–3,5–0.+10 irpm/);
+ get('agendaSave').events.click();
+ assert.deepEqual(createStore(storage).get().times,[2.5,0,3.5,0]);
+ await get('agendaStart').events.click();
+ assert.deepEqual(Array.from(started.times),[2.5,0,3.5,0]);
+});
+test('A known saved preset without valid timing falls back to the catalogue',()=>{
+ for(const times of [undefined,[0,0,0,0],[null,0,3.5,0]]){
+  const storage={getItem:()=>JSON.stringify({...base(),protocol:'diafragmatica',times})};
+  const store=createStore(storage);
+  assert.equal(store.restoredPreset(),null);
+  assert.deepEqual(store.get().times,[2.5,0,3.5,0]);
+ }
+});
