@@ -1005,7 +1005,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   <script type="module">
     if(profissional){
       const host=document.getElementById("toracicoProtocolos");
-      import("./guia-respiratorio-toracico.js?v=8")
+      import("./guia-respiratorio-toracico.js?v=9")
         .then(({montarProtocolos,montarReferencias})=>{
           montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,changeContext:trocarContextoProfissional});
           montarReferencias(document.getElementById("referenciasApoio"));

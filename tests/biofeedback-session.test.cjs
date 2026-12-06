@@ -245,6 +245,10 @@ test('Professional guide adapts the same four steps to the selected situation',(
  assert.equal(el('torSurgicalContext').hidden,true);
  assert.match(list().find(item=>item.id==='article').children[0].textContent,/Expansão/);
  assert.ok(!list().some(item=>item.children.some(child=>child.textContent.includes('Familiarização'))));
+ select('torProcedure','costal');select('torAccess','doador');
+ assert.match(list()[0].textContent,/Não há um modelo pronto.+Configuração da Respiração/);
+ assert.doesNotMatch(list()[0].textContent,/guard/);
+ assert.equal(list().length,1);
  select('torSituation','condicao');select('torProcedure','asma');
  assert.equal(el('torSurgicalBox').hidden,true);assert.equal(el('torContextBox').hidden,false);
  select('torContext','programada');select('torObjective','relaxamento');

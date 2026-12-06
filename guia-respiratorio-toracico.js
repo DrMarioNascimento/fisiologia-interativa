@@ -242,7 +242,7 @@ export function montarProtocolos(host,{apply,state,changeContext}){
     if(thoracic()&&!list.children.length){
       const message=document.createElement('p');
       message.className='tor-secondary';
-      message.textContent='Os modelos disponíveis não cobrem esta combinação. Você pode definir o ritmo na Configuração da Respiração e guardá-lo para este procedimento.';
+      message.textContent='Não há um modelo pronto para esta combinação. Para definir o ritmo manualmente, use a seção Configuração da Respiração mais abaixo.';
       list.append(message);
     }
   }
