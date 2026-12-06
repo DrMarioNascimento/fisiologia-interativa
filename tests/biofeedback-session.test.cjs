@@ -36,7 +36,7 @@ function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>t
  const nodes=new Map(),storage=memory(),frames=new Map();let clock=0,frame=0,beeps=0;
  const ranges={inspiracao:[2,8],pausaCheia:[0,8],expiracao:[2,10],pausaVazia:[0,5]};
  const defaults={inspiracao:'4',pausaCheia:'1',expiracao:'6',pausaVazia:'1',sessionDuration:'free',sessionCustomMinutes:'5'};
- const get=id=>{if(!nodes.has(id)){const n=new Node(id);n.value=defaults[id]??'';if(ranges[id])[n.min,n.max]=ranges[id];if(id==='protocolCurrent')n.textContent='Diafragmática';if(id==='rpmReference')n.hidden=true;nodes.set(id,n);}return nodes.get(id)};
+ const get=id=>{if(!nodes.has(id)){const n=new Node(id);n.value=defaults[id]??'';if(ranges[id])[n.min,n.max]=ranges[id];if(id==='protocolCurrent')n.textContent='Diafragmática';if(['rpmReference','agendaGoogleBranch','agendaGoogle','agendaLocalTitle','agendaLocalHelp','toracicoProtocolos'].includes(id))n.hidden=true;nodes.set(id,n);}return nodes.get(id)};
  const doc={body:new Node('body'),getElementById:get,createElement:()=>new Node(),querySelectorAll:selector=>selector==='.protocol'?protocols:[],querySelector:()=>new Node(),addEventListener(){},documentElement:new Node('html'),hidden:false,visibilityState:'visible'};
  let audioPrefs=null;const audio={unlock,setRunning(){},phase(){},stop(){},complete(){beeps++},configure(p){audioPrefs={...p};return true},preferences:()=>audioPrefs||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}};
  const context=vm.createContext({window:{localStorage:storage,createRespiratoryAudio:()=>audio,addEventListener(){},innerWidth:400,innerHeight:800},document:doc,localStorage:storage,performance:{now:()=>clock},navigator:{userAgent:'test',platform:'',maxTouchPoints:0},requestAnimationFrame(fn){frames.set(++frame,fn);return frame},cancelAnimationFrame:id=>frames.delete(id),setTimeout,clearTimeout,console,location,URLSearchParams});
@@ -202,9 +202,16 @@ test('Professional mode exposes Google Calendar and both navigation labels witho
  const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=fisioterapeuta'};
  const p=page(undefined,undefined,location);
  assert.equal(p.get('agendaGoogle').hidden,false);
- assert.match(p.get('agendaToggleLabel').textContent,/Google Agenda/);
+ assert.equal(p.get('agendaGoogleBranch').hidden,false);
+ assert.equal(p.get('agendaLocalTitle').hidden,false);
+ assert.equal(p.get('agendaLocalBranch').open,false);
+ assert.equal(p.get('protocolDropdown').classList.contains('open'),true);
+ assert.equal(p.get('toracicoProtocolos').hidden,false);
  assert.match(p.get('protocolToggleLabel').textContent,/1 a 4/);
  const academic=page(undefined,undefined,{...location,search:'?percurso=fisioterapia'});
- assert.equal(academic.get('agendaToggleLabel').textContent,'');
+ assert.equal(academic.get('agendaGoogleBranch').hidden,true);
+ assert.equal(academic.get('agendaLocalTitle').hidden,true);
+ assert.equal(academic.get('toracicoProtocolos').hidden,true);
+ assert.equal(academic.get('protocolDropdown').classList.contains('open'),false);
  assert.equal(academic.get('protocolToggleLabel').textContent,'');
 });
