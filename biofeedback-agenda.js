@@ -13,7 +13,7 @@
   if(!Object.hasOwn(NAMES,input.protocol))throw Error('Escolha um protocolo.');
   const times=PRESETS[input.protocol]?[...PRESETS[input.protocol]]:input.times;
   const ranges=[[2,8],[0,8],[2,10],[0,5]];
-  if(!Array.isArray(times)||times.length!==4||times.some((v,i)=>!Number.isInteger(v)||v<ranges[i][0]||v>ranges[i][1]))throw Error('Copie um ritmo válido da sessão.');
+  if(!Array.isArray(times)||times.length!==4||times.some((v,i)=>!Number.isFinite(v)||!Number.isInteger(v*2)||v<ranges[i][0]||v>ranges[i][1]))throw Error('Copie um ritmo válido da sessão.');
   if(input.minutes!==null&&(!Number.isInteger(input.minutes)||input.minutes<1||input.minutes>180))throw Error('A duração deve ser livre ou de 1 a 180 minutos inteiros.');
   const audio=input.audio;
   if(!audio||!['off','continuous','voice','chime'].includes(audio.mode)||!['recorded','device'].includes(audio.voiceSource)||!Number.isFinite(audio.volume)||audio.volume<0||audio.volume>100)throw Error('Escolha um guia sonoro e um volume válidos.');
@@ -44,7 +44,7 @@
    $('agendaCustomWrap').hidden=$('agendaDuration').value!=='custom';$('agendaVoiceWrap').hidden=$('agendaAudioMode').value!=='voice';
    $('agendaVolumeValue').textContent=$('agendaVolume').value+'%';
    const times=PRESETS[$('agendaProtocol').value]||copiedTimes;
-   $('agendaRhythm').textContent='Ritmo: '+times.join('–')+' s (inspirar · pausa · expirar · pausa).';
+   $('agendaRhythm').textContent='Ritmo: '+times.map(seconds=>seconds.toLocaleString('pt-BR')).join('–')+' s (inspirar · pausa · expirar · pausa).';
   }
   function fill(plan){
    $('agendaEnabled').checked=plan.enabled;dayNodes.forEach(n=>n.checked=plan.days.includes(+n.value));$('agendaTime').value=plan.time;

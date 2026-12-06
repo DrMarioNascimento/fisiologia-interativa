@@ -24,3 +24,15 @@ test('Saving and restoring the agenda works without network and failed writes pr
  fail=true;assert.throws(()=>first.save({...base(),time:'21:00'}));assert.equal(first.get().time,'08:30');
  data.set('respiratoryAgenda.v1','bad json');assert.equal(createStore(storage).get(),null);
 });
+test('Custom half-second rhythms survive an agenda save and reload',()=>{
+ const data=new Map();
+ const storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+ const times=[3.5,0,4.5,1.5];
+ const plan={...base(),protocol:'custom',times};
+ createStore(storage).save(plan);
+ assert.deepEqual(createStore(storage).get().times,times);
+ assert.deepEqual(normalize({...plan,times:[3.5,0.5,4.5,1.5]}).times,[3.5,0.5,4.5,1.5]);
+ for(const invalid of [3.25,'3.5',null,NaN,Infinity,8.5]){
+  assert.throws(()=>normalize({...plan,times:[invalid,0,4.5,1.5]}));
+ }
+});

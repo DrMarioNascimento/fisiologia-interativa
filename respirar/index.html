@@ -277,33 +277,33 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <div class="slider-box">
             <div class="slider-head">
               <span class="slider-name">Inspiração</span>
-              <span class="slider-value"><span id="valorInspiracao">4</span>,0 s</span>
+              <span class="slider-value"><span id="valorInspiracao">4,0</span> s</span>
             </div>
-            <input id="inspiracao" aria-label="Inspiração" type="range" min="2" max="8" value="4" step="1">
+            <input id="inspiracao" aria-label="Inspiração" type="range" min="2" max="8" value="4" step="0.5">
           </div>
 
           <div class="slider-box">
             <div class="slider-head">
               <span class="slider-name">Após inspirar</span>
-              <span class="slider-value"><span id="valorPausaCheia">1</span>,0 s</span>
+              <span class="slider-value"><span id="valorPausaCheia">1,0</span> s</span>
             </div>
-            <input id="pausaCheia" aria-label="Pausa após inspirar" type="range" min="0" max="8" value="1" step="1">
+            <input id="pausaCheia" aria-label="Pausa após inspirar" type="range" min="0" max="8" value="1" step="0.5">
           </div>
 
           <div class="slider-box">
             <div class="slider-head">
               <span class="slider-name">Expiração</span>
-              <span class="slider-value"><span id="valorExpiracao">6</span>,0 s</span>
+              <span class="slider-value"><span id="valorExpiracao">6,0</span> s</span>
             </div>
-            <input id="expiracao" aria-label="Expiração" type="range" min="2" max="10" value="6" step="1">
+            <input id="expiracao" aria-label="Expiração" type="range" min="2" max="10" value="6" step="0.5">
           </div>
 
           <div class="slider-box">
             <div class="slider-head">
               <span class="slider-name">Após expirar</span>
-              <span class="slider-value"><span id="valorPausaVazia">1</span>,0 s</span>
+              <span class="slider-value"><span id="valorPausaVazia">1,0</span> s</span>
             </div>
-            <input id="pausaVazia" aria-label="Pausa após expirar" type="range" min="0" max="5" value="1" step="1">
+            <input id="pausaVazia" aria-label="Pausa após expirar" type="range" min="0" max="5" value="1" step="0.5">
           </div>
         </div>
         <p class="ritmo-nota" id="notaRitmo"></p>
@@ -464,17 +464,17 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
 
     function atualizarControles(){
-      r.valorInspiracao.textContent=r.inspiracao.value;
-      r.valorPausaCheia.textContent=r.pausaCheia.value;
-      r.valorExpiracao.textContent=r.expiracao.value;
-      r.valorPausaVazia.textContent=r.pausaVazia.value;
       const v=valores(),total=v.inspiracao+v.pausaCheia+v.expiracao+v.pausaVazia;
       const fr=60/total,nf=(n,d)=>n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+      r.valorInspiracao.textContent=nf(v.inspiracao,1);
+      r.valorPausaCheia.textContent=nf(v.pausaCheia,1);
+      r.valorExpiracao.textContent=nf(v.expiracao,1);
+      r.valorPausaVazia.textContent=nf(v.pausaVazia,1);
       r.rpm.textContent=nf(fr,1);
       const ie=v.expiracao/v.inspiracao;
       r.rpmSub.textContent=`Frequência programada · I:E 1:${nf(ie,1)}`;
       const fr1=Math.round(fr*10)/10,ressonante=fr1>=5.5&&fr1<=6.5;
-      r.notaRitmo.textContent=`Ritmo atual: ${nf(fr,1)} irpm (${nf(fr/60,2)} Hz) · ciclo de ${total} s · I:E 1:${nf(ie,1)} (inspiração ${v.inspiracao} s : expiração ${v.expiracao} s)`+(ressonante?" · faixa de respiração ressonante.":".");
+      r.notaRitmo.textContent=`Ritmo atual: ${nf(fr,1)} irpm (${nf(fr/60,2)} Hz) · ciclo de ${nf(total,1)} s · I:E 1:${nf(ie,1)} (inspiração ${nf(v.inspiracao,1)} s : expiração ${nf(v.expiracao,1)} s)`+(ressonante?" · faixa de respiração ressonante.":".");
       r.notaRitmo.classList.toggle("ressonante",ressonante);
       atualizarSliders();
     }

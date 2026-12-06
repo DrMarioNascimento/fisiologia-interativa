@@ -55,7 +55,7 @@
     function rhythmText(item) {
       const times=Array.isArray(item.times)?item.times:[];
       const total=times.reduce((sum,t)=>sum+(Number.isFinite(t)?t:0),0);
-      return (item.name||'Personalizado')+' · '+times.join('–')+' s'+(total>0?' · '+(60/total).toLocaleString('pt-BR',{maximumFractionDigits:1})+' resp./min':'');
+      return (item.name||'Personalizado')+' · '+times.map(seconds=>seconds.toLocaleString('pt-BR')).join('–')+' s'+(total>0?' · '+(60/total).toLocaleString('pt-BR',{maximumFractionDigits:1})+' resp./min':'');
     }
     function showRecord(container,record,historyItem=false) {
       const title=document.createElement('p');title.className='session-record-title';
