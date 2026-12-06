@@ -99,6 +99,7 @@
       pause(elapsedMs,cycles){update(elapsedMs,cycles);live.textContent='Sessão pausada · '+(model.current?.targetMs===null?'tempo realizado '+time(elapsedMs):'restam '+time(Math.max(0,(model.current?.targetMs||0)-elapsedMs),true));lastText='';},
       resume(){lastText='';},
       reset(elapsedMs,cycles){if(model.active){model.update(elapsedMs,cycles);finish('reset');}setActive(false);},
+      complete(elapsedMs,cycles){if(model.active){model.update(elapsedMs,cycles);finish('completed');}},
       end(elapsedMs,cycles){model.update(elapsedMs,cycles);const current=model.current;finish(current&&(current.targetMs===null||current.elapsedMs>=current.targetMs)?'completed':'manual');},
       rhythmChanged(elapsedMs){model.rhythmChanged(rhythm(),elapsedMs);},
       get active(){return model.active;}

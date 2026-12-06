@@ -90,10 +90,10 @@
     apostila:prefixo + 'assets/leituras/Variabilidade_Experimental_Guia_Visual.pdf?v=modelos-animais'
   };
   const guiaToracico = {
-    t:'Guia Respiratório Pós-Cirurgia Torácica — Fisioterapeuta',
+    t:'Biofeedback Respiratório — Versão Fisioterapeuta',
     cat:'Conteúdo de Aprofundamento',
-    obj:'Selecione procedimento, acesso e objetivo. Configure e pré-visualize uma sessão respiratória com o motor de biofeedback.',
-    href:prefixo + 'guia-respiratorio-toracico-fisioterapeuta.html'
+    obj:'Abra o biofeedback completo e carregue protocolos respiratórios para o pré e pós-operatório de cirurgias torácicas.',
+    href:prefixo + 'biofeedback-respiratorio-smartphone.html?percurso=fisioterapia&versao=fisioterapeuta'
   };
   const extras = [ecg, espiro, plet, variab, experimental];
   if (D.curso === 'fi') extras.push(guiaToracico);

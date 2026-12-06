@@ -26,7 +26,7 @@ test('Storage failure keeps a usable summary and prevents duplicate saves',()=>{
 class Node {
  constructor(id=''){this.id=id;this.value='';this.checked=false;this.textContent='';this.children=[];this.events={};this.hidden=false;this.options=[];this.min='0';this.max='10';const classes=new Set();this.classList={add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,on)=>{if(on===undefined)on=!classes.has(x);on?classes.add(x):classes.delete(x);return on}};this.style={setProperty(){}};}
  addEventListener(type,fn){(this.events[type]??=[]).push(fn)}
- setAttribute(name,value){this[name]=value}append(...nodes){this.children.push(...nodes)}replaceChildren(...nodes){this.children=nodes}
+ setAttribute(name,value){this[name]=value}append(...nodes){this.children.push(...nodes)}prepend(...nodes){this.children.unshift(...nodes)}replaceChildren(...nodes){this.children=nodes}
  querySelector(){return this.button??=new Node('button')}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
 }
 function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>true, location){
@@ -75,15 +75,19 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  assert.equal(p.get('pausar').disabled,false);
 });
 
-test('Professional preview uses the same half-second timer, rests between series and ends at the intended cycle count',async()=>{
- const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia',
-  hash:'#guiaToracico=1&times=3.5,0,4.5,1.5&reps=1&sets=2&rest=2'};
+test('Professional protocol loads into the complete biofeedback, rests between series and saves the completed session',async()=>{
+ const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=fisioterapeuta'};
  const p=page(undefined,undefined,location);
- assert.equal(p.get('toracicoPreview').hidden,false);
- assert.equal(p.get('protocolDropdown').hidden,true);
- assert.equal(p.get('agendaDropdown').hidden,true);
- assert.match(p.get('toracicoPreviewInfo').textContent,/3,5 \/ 0,0 \/ 4,5 \/ 1,5/);
+ assert.equal(p.get('profissionalSubtitle').hidden,false);
+ assert.equal(p.get('agendaDropdown').hidden,false);
+ assert.equal(p.get('audioDropdown').hidden,false);
+ assert.equal(p.get('configDropdown').hidden,false);
+ assert.equal(p.call('aplicarPlanoClinico({name:"Inválido",times:[3.25,0,4.5,1.5],reps:1,sets:2,rest:2})'),false);
+ assert.equal(p.call('aplicarPlanoClinico({name:"Modelo clínico",times:[3.5,0,4.5,1.5],reps:1,sets:2,rest:2})'),true);
+ assert.equal(p.get('protocolCurrent').textContent,'Modelo clínico');
+ assert.equal(p.get('inspiracao').value,'3.5');
  await p.call('iniciar()');
+ assert.equal(p.get('inspiracao').disabled,true);
  for(let time=500;time<=21000;time+=500){
   p.tick(time);
   if(time===3500)assert.equal(p.get('fase').textContent,'INSPIRAR');
@@ -93,10 +97,10 @@ test('Professional preview uses the same half-second timer, rests between series
  }
  assert.equal(p.get('ciclos').textContent,2);
  assert.equal(p.get('fase').textContent,'CONCLUÍDA');
+ assert.equal(p.get('inspiracao').disabled,false);
  assert.equal(p.pending,0);
- assert.deepEqual(p.history(),[]);
- const invalid=page(undefined,undefined,{...location,hash:location.hash.replace('3.5','3.25')});
- await invalid.call('iniciar()');
- assert.equal(invalid.get('iniciar').disabled,true);
- assert.equal(invalid.pending,0);
+ assert.equal(p.history()[0].status,'completed');
+ assert.deepEqual(p.history()[0].rhythms[0].times,[3.5,0,4.5,1.5]);
+ const general=page(undefined,undefined,{...location,search:'?percurso=fisioterapia'});
+ assert.equal(general.call('profissional'),false);
 });
