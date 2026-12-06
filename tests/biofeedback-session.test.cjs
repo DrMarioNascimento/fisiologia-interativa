@@ -218,7 +218,7 @@ test('Professional mode exposes Google Calendar and both navigation labels witho
 });
 
 test('Professional guide adapts the same four steps to the selected situation',()=>{
- const nodes=new Map(), applied=[], contextChanges=[];let configurations=0;
+ const nodes=new Map(), applied=[], contextChanges=[];
  class Choice extends Node{replaceChildren(...nodes){super.replaceChildren(...nodes);this.value=nodes[0]?.value??'';}}
  const frame={querySelector(selector){
   if(!nodes.has(selector))nodes.set(selector,new Choice(selector));
@@ -228,7 +228,7 @@ test('Professional guide adapts the same four steps to the selected situation',(
  const runtime=vm.createContext({window:{respiratoryRhythm:require('../biofeedback-session.js')},document,localStorage:memory(),Option:class{constructor(label,value){Object.assign(this,{label,value});}}});
  const source=fs.readFileSync(path.join(root,'guia-respiratorio-toracico.js'),'utf8').replace(/export function /g,'function ');
  vm.runInContext(source,runtime);
- runtime.montarProtocolos(frame,{apply:p=>{applied.push(p);return true;},state:()=>({times:[2,0,3,1],plan:null,busy:false}),openConfiguration:()=>{configurations++;return true;},changeContext:info=>contextChanges.push(info.acute)});
+ runtime.montarProtocolos(frame,{apply:p=>{applied.push(p);return true;},state:()=>({times:[2,0,3,1],plan:null,busy:false}),changeContext:info=>contextChanges.push(info.acute)});
  const el=id=>frame.querySelector('#'+id);
  const select=(id,value)=>{const e=el(id);e.value=value;e.events.change[0]();};
  const list=()=>el('torModels').children;
@@ -240,6 +240,7 @@ test('Professional guide adapts the same four steps to the selected situation',(
  const thoracic=list().find(item=>item.id==='article');assert.match(thoracic.children[0].textContent,/Familiarização/);thoracic.children[0].events.click[0]();
  assert.deepEqual(JSON.parse(JSON.stringify(applied[0].times)),[4,3,6,0]);
  assert.equal(thoracic.children.length,2);
+ assert.ok(!list().some(item=>item.id==='button'));
  select('torSituation','toracicaPos');select('torProcedure','lobectomia');select('torAccess','vats');
  assert.equal(el('torSurgicalContext').hidden,true);
  assert.match(list().find(item=>item.id==='article').children[0].textContent,/Expansão/);
@@ -248,13 +249,13 @@ test('Professional guide adapts the same four steps to the selected situation',(
  assert.equal(el('torSurgicalBox').hidden,true);assert.equal(el('torContextBox').hidden,false);
  select('torContext','programada');select('torObjective','relaxamento');
  assert.ok(!list().some(item=>item.id==='a'));
- list().find(item=>item.textContent==='Abrir Configuração da Respiração').events.click[0]();
- assert.equal(configurations,1);assert.equal(applied.length,1);
+ assert.ok(!list().some(item=>item.id==='button'));
+ assert.equal(applied.length,1);
  select('torContext','aguda');assert.equal(contextChanges.at(-1),true);assert.equal(el('torObjective').disabled,true);assert.equal(list().length,1);assert.match(list()[0].textContent,/não é indicado para crise/);
  select('torProcedure','fibrose');select('torContext','programada');select('torObjective','secrecoes');assert.equal(contextChanges.at(-1),false);
  assert.ok(!list().some(item=>item.id==='a'));assert.equal(applied.length,1);
  select('torSituation','pre');select('torProcedure','abdominal');select('torContext','orientacao');select('torObjective','treino');
- assert.equal(el('torSurgicalBox').hidden,true);assert.ok(list().some(item=>item.textContent==='Abrir Configuração da Respiração'));
+ assert.equal(el('torSurgicalBox').hidden,true);assert.ok(!list().some(item=>item.id==='button'));
 });
 
 test('Support references sit before the signature and stay empty until a topic is selected',()=>{

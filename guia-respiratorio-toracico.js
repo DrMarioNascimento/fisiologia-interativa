@@ -87,7 +87,7 @@ export function montarReferencias(host){
   host.hidden=false;
 }
 
-export function montarProtocolos(host,{apply,state,openConfiguration,changeContext}){
+export function montarProtocolos(host,{apply,state,changeContext}){
   host.innerHTML = `
     <style>
       #toracicoProtocolos { display:grid; gap:12px; margin-bottom:14px; }
@@ -231,12 +231,6 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
       info.className='tor-secondary';
       info.textContent='O profissional define os tempos. Esta seleção não prescreve um exercício nem substitui o plano de cuidado.';
       list.append(info);
-      const configure=document.createElement('button');
-      configure.type='button';configure.textContent='Abrir Configuração da Respiração';
-      configure.addEventListener('click',()=>{
-        if(!openConfiguration?.())status.textContent='Encerre a sessão atual antes de ajustar a configuração.';
-      });
-      list.append(configure);
     } else {
       const available=modelos.filter(model=>model.procedures.includes(procedure.value)&&
         (!access.value||!model.cases||model.cases.includes(access.value))&&(!objective.value||model.objective===objective.value)&&
@@ -250,25 +244,6 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
       message.className='tor-secondary';
       message.textContent='Os modelos disponíveis não cobrem esta combinação. Você pode definir o ritmo na Configuração da Respiração e guardá-lo para este procedimento.';
       list.append(message);
-    }
-    if(!local||local.legacy){
-      const save=document.createElement('button');
-      save.type='button';
-      save.textContent='Guardar a configuração atual como modelo';
-      save.addEventListener('click',()=>{
-        if(state().busy){
-          status.textContent='Encerre a sessão atual antes de guardar o modelo.';
-          return;
-        }
-        const plan=thoracic()?state().plan:null;
-        $('torReps').value=plan?.reps??'';
-        $('torSets').value=plan?.sets??1;
-        $('torRest').value=plan?.rest??0;
-        adjustments.hidden=false;
-        adjustments.open=true;
-        $('torReps').focus();
-      });
-      list.append(save);
     }
   }
   function updateDetails(){

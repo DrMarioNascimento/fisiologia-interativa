@@ -536,16 +536,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       agendaUI?.refresh?.();
     }
 
-    function abrirConfiguracaoProfissional(){
-      if(executando||inicioClinicoBloqueado)return false;
-      const config=document.getElementById("configDropdown");
-      config.classList.add("open");
-      const botao=document.querySelector('[data-target="configDropdown"]');
-      botao.setAttribute("aria-expanded","true");
-      botao.focus?.();
-      return true;
-    }
-
     function estadoClinico(){
       return {plan:planoClinico,times:ritmo.read(),busy:executando};
     }
@@ -1006,9 +996,9 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   <script type="module">
     if(profissional){
       const host=document.getElementById("toracicoProtocolos");
-      import("./guia-respiratorio-toracico.js?v=7")
+      import("./guia-respiratorio-toracico.js?v=8")
         .then(({montarProtocolos,montarReferencias})=>{
-          montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,openConfiguration:abrirConfiguracaoProfissional,changeContext:trocarContextoProfissional});
+          montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,changeContext:trocarContextoProfissional});
           montarReferencias(document.getElementById("referenciasApoio"));
         })
         .catch(()=>{host.textContent="Os protocolos para atendimento não carregaram. Recarregue a página para tentar novamente.";});
