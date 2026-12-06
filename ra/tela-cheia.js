@@ -1,17 +1,7 @@
-/* TELA CHEIA NO IPHONE — "Ampliar" que funciona em qualquer aparelho.
-
-   O Safari do iPhone só põe vídeo em tela cheia: `elemento.requestFullscreen()`
-   não existe ou falha para o palco 3D, e o botão Ampliar das bancadas não fazia
-   nada. Onde a API de verdade existe (PC, Android, iPad), este arquivo não age.
-
-   Onde ela falta, simula: o elemento pedido passa a ocupar a tela inteira
-   (position: fixed, respeitando notch e barra inferior), `document.fullscreenElement`
-   passa a apontar para ele e o evento `fullscreenchange` é disparado. Assim o
-   código de cada bancada (que já chama requestFullscreen/exitFullscreen e ouve
-   fullscreenchange) funciona sem mudança. Se o botão Ampliar fica fora do palco,
-   aparece um botão "Reduzir" próprio para sair.
-
-   COMO INCLUIR: script clássico, antes dos módulos da página. */
+/* Ampliar a bancada sem instalar o site nem exigir orientação específica.
+   Usa a API nativa onde disponível. Sem suporte nativo, amplia o palco
+   dentro da área disponível da página, mantendo um controle de saída.
+   Incluir como script clássico antes dos módulos da bancada. */
 (function () {
   'use strict';
   var raiz = document.documentElement;
