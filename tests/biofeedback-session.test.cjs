@@ -173,3 +173,11 @@ test('The user edition retains its current default, units and protocol captions'
  assert.equal(p.get('rpm').previousElementSibling.textContent,'Ritmo definido');
  assert.equal(p.protocols.find(button=>button.dataset.preset==='repouso12').querySelector('.protocol-seq').textContent,'');
 });
+
+for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html'])test(file+': scheduled phase timing does not drift on irregular frames',async()=>{
+ const p=page(file);
+ p.protocols.find(button=>button.dataset.preset==='repouso12').events.click[0]();
+ await p.call('iniciar()');
+ for(let time=17;time<=60017;time+=17)p.tick(time);
+ assert.equal(p.get('ciclos').textContent,12);
+});

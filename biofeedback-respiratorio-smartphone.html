@@ -576,10 +576,10 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       sessionUI.update(elapsed,ciclos);
       if(p>=1&&descansando){
         descansando=false;
-        inicioFase=t;
+        inicioFase+=f.dur*1000;
       }else if(p>=1){
         faseAtual++;
-        inicioFase=t;
+        inicioFase+=f.dur*1000;
         if(navigator.vibrate)navigator.vibrate(25);
         if(faseAtual>=lista.length){
           faseAtual=0;
