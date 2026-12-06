@@ -62,6 +62,8 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 .session-panel{grid-column:1/-1}.session-panel label:not(.session-sound){display:block;font-size:13px;margin:12px 0 8px;color:#bed1df}.session-panel select,.session-panel input[type=number]{box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #67899f;border-radius:12px;background:#112838;color:#eef8ff;font:inherit;font-size:14px}.session-panel select:focus-visible,.session-panel input:focus-visible{outline:3px solid #8bc4ff;outline-offset:3px}.session-sound{display:flex;align-items:center;gap:10px;min-height:44px;margin:12px 0;font-size:13px;color:#bed1df}.session-sound input{width:20px;height:20px}.session-live{font-size:14px;color:var(--accent-light);text-align:center;min-height:20px;margin:12px 0 0;font-variant-numeric:tabular-nums}.session-summary,.session-record{padding:14px;border:1px solid #436578;border-radius:18px;border-left:5px solid var(--accent-light);background:linear-gradient(140deg,#102531,#1c3444);margin:14px 0;overflow-wrap:anywhere}.session-summary h2{font-size:17px;margin:0 0 10px}.session-summary p,.session-record p{font-size:13px;line-height:1.6;color:#c1d6e1;margin:7px 0}.session-record .session-record-title{font-weight:700;color:#e8f3f9}.session-history{margin-top:18px;padding:12px;border:1px solid #436578;border-radius:18px}.session-history summary{cursor:pointer;min-height:30px;font-size:14px}.session-history{max-height:500px;overflow:auto}.session-panel [hidden]{display:none!important}
 </style><style id="agenda-style">
 .agenda-panel{min-width:0}.agenda-label{display:block;color:#bed1df;font-size:13px;margin:14px 0 8px}.agenda-panel select,.agenda-panel input[type=time],.agenda-panel input[type=number]{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #67899f;border-radius:12px;background:#112838;color:#eef8ff;font:inherit;font-size:14px}.agenda-panel :is(select,input,button):focus-visible{outline:3px solid #8bc4ff;outline-offset:3px}.agenda-check{display:flex;align-items:center;gap:10px;min-height:44px;margin:12px 0;font-size:13px;color:#bed1df}.agenda-panel input[type=checkbox]{width:20px;height:20px;accent-color:#8bc4ff}.agenda-days{margin:14px 0;padding:8px 12px 12px;display:flex;flex-wrap:wrap;gap:6px;border:1px solid #436578;border-left:5px solid #8bc4ff;border-radius:18px}.agenda-days legend{font-size:13px;color:#bed1df;padding:0 5px}.agenda-days label{display:flex;align-items:center;gap:5px;min-height:44px;font-size:13px;color:#d7e8f1}.agenda-next{font-size:14px;line-height:1.5;color:#9ce6b9;margin:10px 0;overflow-wrap:anywhere}.agenda-panel input[type=range]{width:100%;height:44px;accent-color:#8bc4ff}.agenda-panel [hidden]{display:none!important}
+.agenda-panel input[type=date]{box-sizing:border-box;width:100%;min-height:44px;padding:10px;border:1px solid #67899f;border-radius:12px;background:#112838;color:#eef8ff;font:inherit;font-size:14px;color-scheme:dark}
+.agenda-section-title{font-size:15px;color:#eef8ff;margin:8px 0}.agenda-google{margin-top:18px;padding-top:14px;border-top:1px solid #436578}.agenda-google button{margin-top:12px}.agenda-google #agendaGoogleStatus:not(:empty){margin-top:8px}
 @media(max-width:999px){.agenda-panel{grid-column:1/-1}}
 </style>
 <style>
@@ -176,6 +178,10 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     <section id="agendaDropdown" class="dropdown-card card agenda-panel">
       <button class="dropdown-toggle" data-target="agendaDropdown" type="button"><span class="left"><span aria-hidden="true">▦</span><span>Minha agenda</span></span><span><span id="agendaCurrent" class="dropdown-current">Não configurada</span><span class="chevron" aria-hidden="true">▼</span></span></button>
       <div class="dropdown-content">
+        <div id="agendaLocalHeading" hidden>
+          <h3 class="agenda-section-title">Neste aparelho: horário fixo semanal</h3>
+          <p class="ritmo-nota">Escolha um horário e os dias da semana em que ele se repete. Toque em Salvar agenda para guardar a rotina neste navegador.</p>
+        </div>
         <p id="agendaSummary" class="ritmo-nota"></p><p id="agendaNext" class="agenda-next"></p>
         <label class="agenda-check"><input id="agendaEnabled" type="checkbox" checked> Agenda ativa</label>
         <fieldset class="agenda-days"><legend>Dias da semana</legend>
@@ -201,6 +207,20 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         <button id="agendaStart" class="resp-audio-preview" type="button" disabled>Iniciar sessão planejada</button>
         <p id="agendaStatus" class="ritmo-nota" role="status"></p>
         <p class="ritmo-nota">A agenda fica salva neste aparelho. Você pode iniciar quando preferir. As notificações com o aplicativo fechado serão acrescentadas na versão nativa.</p>
+        <form id="agendaGoogle" class="agenda-google" action="https://calendar.google.com/calendar/r/eventedit" method="get" target="_blank" rel="noopener noreferrer" aria-labelledby="agendaGoogleTitle" hidden>
+          <h3 id="agendaGoogleTitle" class="agenda-section-title">Google Agenda: agendar por atendimento</h3>
+          <p class="ritmo-nota">Escolha a data e o horário de cada atendimento. O evento abre com o resumo do protocolo carregado para você revisar e salvar no Google Agenda. Isso não altera a rotina semanal deste aparelho.</p>
+          <p class="ritmo-nota">Não inclua nome, diagnóstico ou outros dados que identifiquem o paciente.</p>
+          <label class="agenda-label" for="agendaGoogleDate">Data do atendimento</label><input id="agendaGoogleDate" type="date" required>
+          <label class="agenda-label" for="agendaGoogleTime">Horário do atendimento</label><input id="agendaGoogleTime" type="time" required>
+          <label class="agenda-label" for="agendaGoogleDuration">Duração do atendimento em minutos</label><input id="agendaGoogleDuration" type="number" min="1" max="180" step="1" inputmode="numeric" required>
+          <input type="hidden" name="action" value="TEMPLATE">
+          <input type="hidden" name="text" value="Sessão de fisioterapia">
+          <input type="hidden" name="dates" id="agendaGoogleDates">
+          <input type="hidden" name="details" id="agendaGoogleDetails">
+          <button class="resp-audio-preview" type="submit">Adicionar ao Google Agenda</button>
+          <p id="agendaGoogleStatus" class="ritmo-nota" role="status"></p>
+        </form>
       </div>
     </section>
 
@@ -874,7 +894,39 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       else if(document.visibilityState==="visible"&&executando&&!pausado)bloquearTela();
     });
 
+    function dadosEventoGoogle(data,hora,minutos,{nome,times,plan}){
+      const [ano,mes,dia]=data.split("-").map(Number);
+      const [hh,mm]=hora.split(":").map(Number);
+      const inicio=new Date(ano,mes-1,dia,hh,mm);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||!/^\d{2}:\d{2}$/.test(hora)||
+        inicio.getFullYear()!==ano||inicio.getMonth()!==mes-1||inicio.getDate()!==dia||
+        inicio.getHours()!==hh||inicio.getMinutes()!==mm||!Number.isInteger(minutos)||minutos<1||minutos>180)return null;
+      const fim=new Date(inicio.getTime()+minutos*60000);
+      const formato=instante=>instante.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+      const rotulos=["Inspiração","Pausa após inspirar","Expiração","Pausa após expirar"];
+      const linhas=["Protocolo respiratório: "+nome,...rotulos.map((rotulo,i)=>rotulo+": "+times[i].toLocaleString("pt-BR")+" s")];
+      if(plan)linhas.push("Ciclos por série: "+plan.reps,"Séries: "+plan.sets,"Descanso entre séries: "+plan.rest.toLocaleString("pt-BR")+" s");
+      return {dates:formato(inicio)+"/"+formato(fim),details:linhas.join("\n")};
+    }
+
     if(profissional){
+      document.getElementById("agendaLocalHeading").hidden=false;
+      const agendaGoogle=document.getElementById("agendaGoogle");
+      const campo=id=>document.getElementById("agendaGoogle"+id);
+      agendaGoogle.hidden=false;
+      agendaGoogle.addEventListener("submit",event=>{
+        const {plan,times}=estadoClinico();
+        const dados=dadosEventoGoogle(campo("Date").value,campo("Time").value,campo("Duration").valueAsNumber,
+          {nome:r.protocolCurrent.textContent,times,plan});
+        if(!dados){
+          event.preventDefault();
+          campo("Status").textContent="Confira a data, o horário e a duração do atendimento.";
+          return;
+        }
+        campo("Dates").value=dados.dates;
+        campo("Details").value=dados.details;
+        campo("Status").textContent="Revise e salve o evento na guia do Google Agenda.";
+      });
       document.title="Biofeedback Respiratório — Versão Fisioterapeuta";
       const app=document.querySelector(".app");
       app.classList.add("biofeedback-profissional");
