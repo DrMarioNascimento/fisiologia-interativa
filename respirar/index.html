@@ -141,6 +141,11 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 </style>
 
 <style>
+  /* Keep the programmed rate legible in the indicator grid at every width. */
+  .indicators .metric-rhythm { display:grid; grid-template-rows:auto minmax(1.6em,auto) auto; align-content:start; gap:4px; min-width:0; }
+  .indicators .metric-rhythm .metric-title { line-height:1.2; }
+  .indicators .metric-rhythm .metric-value { margin:0; align-self:center; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .indicators .metric-rhythm .metric-sub { display:block; line-height:1.25; }
   .rpm-reference { margin-top:12px; font-size:12px; line-height:1.5; }
   .rpm-reference[hidden] { display:none!important; }
   .rpm-reference summary { cursor:pointer; padding:9px 0; color:var(--accent-light,#d8ebf5); }
@@ -212,9 +217,9 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <div class="metric-sub">Estado respiratório</div>
         </div>
 
-        <div class="metric">
-          <div class="metric-title" title="Incursões respiratórias por minuto (irpm)">Incursões/min</div>
-          <div id="rpm" class="metric-value">…</div>
+        <div class="metric metric-rhythm" role="group" aria-labelledby="rpmTitle">
+          <div id="rpmTitle" class="metric-title" title="Incursões respiratórias por minuto (irpm)">Incursões/min</div>
+          <div id="rpm" class="metric-value" aria-live="polite" aria-atomic="true">…</div>
           <div class="metric-sub" id="rpmSub">Frequência programada</div>
         </div>
 
@@ -490,7 +495,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       "inspiracao","pausaCheia","expiracao","pausaVazia",
       "valorInspiracao","valorPausaCheia","valorExpiracao","valorPausaVazia",
       "ringProgress","sphereWrap","display","fase","tempoFase","instrucao","bloqueioClinico",
-      "faseCard","rpm","rpmReference","ciclos","tempoSessao","iniciar","pausar","resetar",
+      "faseCard","rpm","rpmTitle","rpmReference","ciclos","tempoSessao","iniciar","pausar","resetar",
       "telaCheia","protocolCurrent","rpmSub","notaRitmo"
     ];
     const r=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
@@ -498,10 +503,11 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     let executando=false,pausado=false,frameId=null,faseAtual=0,inicioFase=0;
     let tempoAntesPausa=0,ciclos=0,inicioSessao=0,tempoSessaoAcumulado=0,wakeLock=null;
     let presetAtivo=null,startRequest=0;
-    const percursoParams=typeof location!=="undefined"&&location.pathname.endsWith("/biofeedback-respiratorio-smartphone.html")
-      ? new URLSearchParams(location.search) : null;
-    const profissional=percursoParams?.get("percurso")==="fisioterapia"&&percursoParams.get("versao")==="fisioterapeuta";
-    const versaoUsuario=percursoParams?.get("percurso")==="fisioterapia"&&percursoParams.get("versao")==="usuario";
+    // The edition is explicit; the course parameter only controls navigation and theme.
+    const edicao=typeof location!=="undefined"&&location.pathname.endsWith("/biofeedback-respiratorio-smartphone.html")
+      ? new URLSearchParams(location.search).get("versao") : null;
+    const profissional=edicao==="fisioterapeuta";
+    const versaoUsuario=edicao==="usuario";
     let planoClinico=null, descansando=false, inicioClinicoBloqueado=false;
     const avisoCrise="Biofeedback indisponível nesta situação. Siga o plano assistencial e a avaliação da equipe.";
     const {presets:PRESETS,defaultPreset,userFrequencyUnit,rhythmIds,bindRhythm,measureRespiratoryCycle,formatRate,renderPresetCard}=window.respiratoryRhythm;
@@ -537,8 +543,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         bloquearAjustes(false);
         planoClinico=null;
         aplicarRitmoInicial();
-        marcarPreset(presetDosValores());
-        atualizarControles();
       }
       if(tinhaPlano||(acute&&executando))void resetar();
       else if(estavaBloqueado!==acute)r.iniciar.disabled=acute||(executando&&!pausado);
@@ -803,6 +807,8 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 
     function aplicarRitmoInicial(){
       ritmo.write(PRESETS[defaultPreset].times);
+      marcarPreset(defaultPreset);
+      atualizarControles();
     }
 
     function resetTudo(){
@@ -810,9 +816,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       planoClinico=null;
       aplicarRitmoInicial();
       r.modoSwitch.checked=false;
-      marcarPreset(presetDosValores());
       aplicarPaleta();
-      atualizarControles();
       resetar();
     }
 
@@ -945,8 +949,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     if(versaoUsuario){
       document.title="Biofeedback Respiratório — Versão para o usuário";
       document.querySelector(".app").classList.add("biofeedback-usuario");
-      r.rpm.previousElementSibling.textContent="Movimentação torácica";
-      r.rpm.previousElementSibling.removeAttribute("title");
       r.faseCard.previousElementSibling.textContent="Fase atual";
       r.faseCard.nextElementSibling.hidden=true;
       r.ciclos.previousElementSibling.textContent="Ciclos";
@@ -954,7 +956,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       r.tempoSessao.previousElementSibling.textContent="Tempo";
       r.tempoSessao.nextElementSibling.textContent="Da sessão";
     }
-    if(profissional){
+    function prepararAgendaProfissional(){
       document.getElementById("agendaLocalTitle").hidden=false;
       document.getElementById("agendaLocalHelp").hidden=false;
       document.getElementById("agendaLocalBranch").open=false;
@@ -962,7 +964,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       const agendaGoogle=document.getElementById("agendaGoogle");
       const campo=id=>document.getElementById("agendaGoogle"+id);
       agendaGoogle.hidden=false;
-      document.getElementById("protocolToggleLabel").textContent="Protocolos Respiratórios · 1 a 4";
       agendaGoogle.addEventListener("submit",event=>{
         if(inicioClinicoBloqueado){
           event.preventDefault();
@@ -981,24 +982,26 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         campo("Details").value=dados.details;
         campo("Status").textContent="Revise e salve o evento na guia do Google Agenda.";
       });
+    }
+    function prepararInterfaceProfissional(){
       document.title="Biofeedback Respiratório — Versão Fisioterapeuta";
-      const app=document.querySelector(".app");
-      app.classList.add("biofeedback-profissional");
+      document.querySelector(".app").classList.add("biofeedback-profissional");
+      document.getElementById("protocolToggleLabel").textContent="Protocolos Respiratórios · 1 a 4";
       const protocolos=document.getElementById("protocolDropdown");
       protocolos.classList.add("open");
       document.querySelector('[data-target="protocolDropdown"]').setAttribute("aria-expanded","true");
       document.getElementById("toracicoProtocolos").hidden=false;
+      prepararAgendaProfissional();
     }
+    if(profissional)prepararInterfaceProfissional();
     aplicarPaleta();
     aplicarRitmoInicial();
-    marcarPreset(presetDosValores());
-    atualizarControles();
     resetar();
   </script>
   <script type="module">
     if(profissional){
       const host=document.getElementById("toracicoProtocolos");
-      import("./guia-respiratorio-toracico.js?v=12")
+      import("./guia-respiratorio-toracico.js?v=13")
         .then(({montarProtocolos,montarReferencias})=>{
           montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,changeContext:trocarContextoProfissional});
           montarReferencias(document.getElementById("referenciasApoio"));

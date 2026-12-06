@@ -57,10 +57,10 @@ const trainingGoals=[['controle','Controle respiratório'],['relaxamento','Relax
 const scheduled=[['programada','Sessão programada'],['aguda','Crise ou piora aguda']];
 const otherProcedures=[['abdominal','Cirurgia abdominal'],['ortopedica','Cirurgia ortopédica'],['outra','Outro procedimento']];
 const contexts={
-  condicao:{label:'Condição respiratória',choices:respiratoryCases,contextLabel:'Situação clínica',contexts:scheduled,goals:clinicalGoals},
+  condicao:{label:'Condição respiratória',choiceLabel:'Condição respiratória',choices:respiratoryCases,contextLabel:'Situação clínica',contexts:scheduled,goals:clinicalGoals},
   pre:{label:'Pré-operatório não torácico',choices:otherProcedures,contextLabel:'Etapa do atendimento',contexts:[['orientacao','Orientação pré-operatória'],['pratica','Prática supervisionada']],goals:trainingGoals},
   pos:{label:'Pós-operatório não torácico',choices:otherProcedures,contextLabel:'Etapa do atendimento',contexts:[['hospital','Internação'],['seguimento','Acompanhamento após a alta']],goals:trainingGoals},
-  treino:{label:'Relaxamento ou treino respiratório',choices:[['individual','Sessão individual'],['grupo','Sessão em grupo']],contextLabel:'Forma de prática',contexts:[['supervisionada','Supervisionada'],['orientada','Já orientada pelo profissional']],goals:trainingGoals}
+  treino:{label:'Relaxamento ou treino respiratório',choiceLabel:'Tipo de sessão',choices:[['individual','Sessão individual'],['grupo','Sessão em grupo']],contextLabel:'Forma de prática',contexts:[['supervisionada','Supervisionada'],['orientada','Já orientada pelo profissional']],goals:trainingGoals}
 };
 
 export function montarReferencias(host){
@@ -147,8 +147,7 @@ function criarMenuEtapa($,id,menus){
   return {menu,close,setOptions,sync};
 }
 
-export function montarProtocolos(host,{apply,state,changeContext}){
-  host.innerHTML = `
+const markupProtocolos = `
     <style>
       #toracicoProtocolos { display:grid; gap:12px; margin-bottom:14px; }
       #toracicoProtocolos[hidden], #toracicoProtocolos [hidden] { display:none!important; }
@@ -236,6 +235,9 @@ export function montarProtocolos(host,{apply,state,changeContext}){
     </details>
     <h3>Protocolos gerais</h3>
   `;
+
+export function montarProtocolos(host,{apply,state,changeContext}){
+  host.innerHTML=markupProtocolos;
   const {measureRespiratoryCycle,formatRate}=window.respiratoryRhythm;
   const $ = id=>host.querySelector('#'+id);
   const situation=$('torSituation'), procedure=$('torProcedure'), access=$('torAccess'), objective=$('torObjective');
@@ -252,7 +254,8 @@ export function montarProtocolos(host,{apply,state,changeContext}){
   function syncMenus(){for(const menu of menus.values())menu.sync();}
   const stage=()=>etapasToracicas[situation.value];
   const thoracic=()=>Boolean(stage());
-  const ready=()=>procedure.value&&(thoracic()||context.value&&context.value!=='aguda'&&objective.value);
+  const acute=()=>!thoracic()&&context.value==='aguda';
+  const ready=()=>Boolean(procedure.value&&(thoracic()||context.value&&!acute()&&objective.value));
   const key=()=>thoracic()
     ? `guiaToracico.integrado.v2.${situation.value}.${procedure.value}.${access.value}`
     : `guiaRespiratorio.profissional.v1.${situation.value}.${procedure.value}.${context.value}.${objective.value}`;
@@ -311,7 +314,7 @@ export function montarProtocolos(host,{apply,state,changeContext}){
     list.replaceChildren();
     if(!procedure.value)return;
     if(!thoracic()){
-      if(context.value==='aguda'){
+      if(acute()){
         const alert=document.createElement('p');
         alert.textContent='Este guia não é indicado para crise ou piora aguda. Siga o plano assistencial e a avaliação da equipe.';
         list.append(alert);
@@ -347,41 +350,42 @@ export function montarProtocolos(host,{apply,state,changeContext}){
     menus.get('torSide').close();
   }
   function changed(){
-    changeContext?.({acute:!thoracic()&&context.value==='aguda'});
+    changeContext?.({acute:acute()});
     adjustments.hidden=true;
     status.textContent='';
     syncMenus();
     render();
   }
-  situation.addEventListener('change',()=>{
-    const selected=situation.value, info=contexts[selected], surgical=thoracic();
-    $('torProcedureBox').hidden=!selected;
-    $('torProcedureLabel').textContent=surgical?'Procedimento':selected==='condicao'?'Condição respiratória':selected==='treino'?'Tipo de sessão':'Procedimento';
-    setOptions(procedure,'Selecione',surgical?Object.entries(procedures).map(([id,[name]])=>[id,name]):info?.choices||[],'torProcedure');
-    $('torSurgicalBox').hidden=true;
-    $('torContextBox').hidden=true;
-    $('torObjectiveBox').hidden=true;
-    $('torContextLabel').textContent=info?.contextLabel||'Contexto';
-    setOptions(context,'Selecione',info?.contexts||[],'torContext');
-    setOptions(objective,surgical?'Todos os objetivos':'Selecione',surgical?surgeryGoals:info?.goals||[],'torObjective');
-    changed();
-  });
-  procedure.addEventListener('change',()=>{
+  function updateProcedure(){
     const selected=Boolean(procedure.value), surgical=thoracic();
     $('torSurgicalBox').hidden=!selected||!surgical;
     const preparacao=$('torSurgicalContext');
-    preparacao.hidden=stage()!=='Pré-operatório';
+    preparacao.hidden=!selected||stage()!=='Pré-operatório';
     preparacao.textContent=preparacao.hidden?'':'Preparação para os exercícios respiratórios do pós-operatório.';
     $('torContextBox').hidden=!selected||surgical;
     $('torObjectiveBox').hidden=!selected;
     context.value='';context.disabled=!selected||surgical;
-    objective.value='';objective.disabled=!surgical;
-    setOptions(access,'Todas as vias',(surgical?procedures[procedure.value]?.[1]||[]:[]).map(id=>[id,accesses[id][0]]),'torAccess');
+    objective.value='';objective.disabled=!selected||!surgical;
+    const paths=surgical?procedures[procedure.value]?.[1]||[]:[];
+    setOptions(access,'Todas as vias',paths.map(id=>[id,accesses[id][0]]),'torAccess');
     access.disabled=!selected||!surgical;
     $('torDetails').open=false;
     updateDetails();
     changed();
-  });
+  }
+  function updateSituation(){
+    const selected=situation.value, info=contexts[selected], surgical=thoracic();
+    $('torProcedureBox').hidden=!selected;
+    $('torProcedureLabel').textContent=info?.choiceLabel||'Procedimento';
+    const choices=surgical?Object.entries(procedures).map(([id,[name]])=>[id,name]):info?.choices||[];
+    setOptions(procedure,'Selecione',choices,'torProcedure');
+    $('torContextLabel').textContent=info?.contextLabel||'Contexto';
+    setOptions(context,'Selecione',info?.contexts||[],'torContext');
+    setOptions(objective,surgical?'Todos os objetivos':'Selecione',surgical?surgeryGoals:info?.goals||[],'torObjective');
+    updateProcedure();
+  }
+  situation.addEventListener('change',updateSituation);
+  procedure.addEventListener('change',updateProcedure);
   access.addEventListener('change',()=>{updateDetails();changed();});
   objective.addEventListener('change',changed);
   context.addEventListener('change',()=>{

@@ -176,12 +176,23 @@ test('Diaphragmatic preset completes ten cycles in one minute without programmed
  for(let t=125;t<=60000;t+=125){p.tick(t);assert.equal(Number(p.get('ciclos').textContent),Math.floor(t/6000));}
 });
 
+test('The same labelled three-row indicator is inside every published grid',()=>{
+ for(const file of ['biofeedback-respiratorio.html','biofeedback-respiratorio-smartphone.html','respirar/index.html']){
+  const html=fs.readFileSync(path.join(root,file),'utf8');
+  const grid=html.match(/<aside class="indicators card">([\s\S]+?)<\/aside>/)?.[1];
+  assert.ok(grid,file);
+  assert.match(grid,/<div class="metric metric-rhythm" role="group" aria-labelledby="rpmTitle">\s*<div id="rpmTitle"[^>]+>Incursões\/min<\/div>\s*<div id="rpm"[^>]+aria-live="polite"[^>]*>…<\/div>\s*<div class="metric-sub" id="rpmSub">/);
+  assert.match(html,/\.indicators \.metric-rhythm \.metric-sub \{ display:block;/);
+ }
+});
+
 test('All five web editions share the same default, presets, half-second settings and reset',()=>{
  const mobile='/biofeedback-respiratorio-smartphone.html';
  const modes=[
   ['biofeedback-respiratorio.html'],['biofeedback-respiratorio-smartphone.html'],
   [undefined,{pathname:mobile,search:'?percurso=fisioterapia&versao=fisioterapeuta'}],
-  [undefined,{pathname:mobile,search:'?percurso=fisioterapia&versao=usuario'}],['respirar/index.html']
+  [undefined,{pathname:mobile,search:'?percurso=fisioterapia&versao=usuario'}],
+  [undefined,{pathname:mobile,search:'?versao=usuario'}],['respirar/index.html']
  ];
  const sliders=['inspiracao','pausaCheia','expiracao','pausaVazia'];
  for(const [file,location] of modes){
@@ -201,14 +212,19 @@ test('All five web editions share the same default, presets, half-second setting
    const el=p.get(sliders[i]);el.value=String(v);el.events.input[0]();
   }
   assert.deepEqual(values(),[2,.5,3,.5]);assert.equal(p.get('rpm').textContent,'10');
-  p.call('resetTudo()');assert.deepEqual(values(),[2,0,3,1]);
+  // Changing just the hold changes the grid; a different combination that totals 5 s restores 12.
+  for(const [id,v,expected] of [['pausaCheia',0,'10,9'],['expiracao',2.5,'12']]){
+   const el=p.get(id);el.value=String(v);el.events.input[0]();
+   assert.equal(p.get('rpm').textContent,expected);
+  }
+  p.call('resetTudo()');assert.equal(p.get('rpm').textContent,'10');assert.deepEqual(values(),[2,0,3,1]);
   if(user){
-   assert.equal(p.get('rpmSub').textContent,'Por minuto · ritmo programado');
-   assert.equal(p.get('rpm').previousElementSibling.textContent,'Movimentação torácica');
+   assert.equal(p.get('rpmSub').textContent,'Por minuto');
+   assert.equal(p.get('rpmTitle').textContent,'Movimentação torácica');
    assert.match(p.get('notaRitmo').textContent,/movimentações torácicas\/min/);
    assert.doesNotMatch(p.get('notaRitmo').textContent,/irpm|incursões/);
    assert.equal(p.get('rpmReference').hidden,true);
-  }
+  }else assert.equal(p.get('rpmTitle').textContent,'Incursões/min');
  }
 });
 

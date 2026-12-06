@@ -118,6 +118,11 @@ Plataformas:
 </style>
 
 <style>
+  /* Keep the programmed rate legible in the indicator grid at every width. */
+  .indicators .metric-rhythm { display:grid; grid-template-rows:auto minmax(1.6em,auto) auto; align-content:start; gap:4px; min-width:0; }
+  .indicators .metric-rhythm .metric-title { line-height:1.2; }
+  .indicators .metric-rhythm .metric-value { margin:0; align-self:center; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .indicators .metric-rhythm .metric-sub { display:block; line-height:1.25; }
   .rpm-reference { margin-top:12px; font-size:12px; line-height:1.5; }
   .rpm-reference[hidden] { display:none!important; }
   .rpm-reference summary { cursor:pointer; padding:9px 0; color:var(--accent-light,#d8ebf5); }
@@ -178,9 +183,9 @@ Plataformas:
           <div class="metric-sub">Estado respiratório</div>
         </div>
 
-        <div class="metric">
-          <div class="metric-title" title="Incursões respiratórias por minuto (irpm)">Incursões/min</div>
-          <div id="rpm" class="metric-value">…</div>
+        <div class="metric metric-rhythm" role="group" aria-labelledby="rpmTitle">
+          <div id="rpmTitle" class="metric-title" title="Incursões respiratórias por minuto (irpm)">Incursões/min</div>
+          <div id="rpm" class="metric-value" aria-live="polite" aria-atomic="true">…</div>
           <div class="metric-sub" id="rpmSub">Frequência programada</div>
         </div>
 
@@ -406,7 +411,7 @@ Plataformas:
   </main>
 
   <script src="biofeedback-audio.js?v=20261124-playback"></script>
-  <script src="biofeedback-session.js?v=20261206-ritmo-unificado"></script>
+  <script src="biofeedback-session.js?v=20261206-grid-ritmo"></script>
   <script src="biofeedback-agenda.js?v=20261206-tempos-salvos"></script>
   <script>
     const ids=[
@@ -414,7 +419,7 @@ Plataformas:
       "inspiracao","pausaCheia","expiracao","pausaVazia",
       "valorInspiracao","valorPausaCheia","valorExpiracao","valorPausaVazia",
       "ringProgress","sphereWrap","display","fase","tempoFase","instrucao",
-      "faseCard","rpm","rpmReference","ciclos","tempoSessao","iniciar","pausar","resetar",
+      "faseCard","rpm","rpmTitle","rpmReference","ciclos","tempoSessao","iniciar","pausar","resetar",
       "telaCheia","protocolCurrent","rpmSub","notaRitmo"
     ];
     const r=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
@@ -657,14 +662,14 @@ Plataformas:
 
     function aplicarRitmoInicial(){
       ritmo.write(PRESETS[defaultPreset].times);
+      marcarPreset(defaultPreset);
+      atualizarControles();
     }
 
     function resetTudo(){
       aplicarRitmoInicial();
       r.modoSwitch.checked=false;
-      marcarPreset(presetDosValores());
       aplicarPaleta();
-      atualizarControles();
       resetar();
     }
 
@@ -779,8 +784,6 @@ Plataformas:
 
     aplicarPaleta();
     aplicarRitmoInicial();
-    marcarPreset(presetDosValores());
-    atualizarControles();
     resetar();
   </script>
 </body>

@@ -130,9 +130,23 @@
   }
   const fixed = (value,digits) => value.toLocaleString('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 
+  function bindGridIndicator(controls,userVersion) {
+    // A tab with an older HTML shell may fetch the new script during a deployment.
+    const title=controls.rpmTitle||controls.rpm.previousElementSibling;
+    title.textContent=userVersion?'Movimentação torácica':'Incursões/min';
+    if(userVersion)title.removeAttribute('title');
+    return ({total,fr})=>{
+      const value=formatRate(fr);
+      if(controls.rpm.textContent!==value)controls.rpm.textContent=value;
+      const detail=userVersion?'Por minuto':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
+      if(controls.rpmSub.textContent!==detail)controls.rpmSub.textContent=detail;
+    };
+  }
+
   function bindRhythm(controls,{userVersion=false}={}) {
     const outputs = ['valorInspiracao','valorPausaCheia','valorExpiracao','valorPausaVazia'];
     controls.rpmReference.hidden=userVersion;
+    const renderGrid=bindGridIndicator(controls,userVersion);
     const read = () => rhythmIds.map(id=>Number(controls[id].value));
     function write(times) {
       rhythmIds.forEach((id,i)=>{controls[id].value=String(times[i]);});
@@ -157,10 +171,11 @@
       return Object.keys(presets).find(id=>presets[id].times.every((time,i)=>time===times[i]))||null;
     }
     function render() {
-      const times=read(),[inspiration,,expiration]=times,{total,fr}=measureRespiratoryCycle(times);
+      const times=read(),[inspiration,,expiration]=times;
+      const measurement=measureRespiratoryCycle(times);
+      const {total,fr}=measurement;
       outputs.forEach((id,i)=>{controls[id].textContent=fixed(times[i],1);});
-      controls.rpm.textContent=formatRate(fr);
-      controls.rpmSub.textContent=userVersion?'Por minuto · ritmo programado':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
+      renderGrid(measurement);
       const roundedRate=Math.round(fr*10)/10, resonant=roundedRate>=5.5&&roundedRate<=6.5;
       controls.notaRitmo.textContent=
         `Ritmo atual: ${fixed(fr,1)} ${userVersion?userFrequencyUnit:"irpm"} (${fixed(fr/60,2)} Hz) · ciclo de ${fixed(total,1)} s · I:E 1:${fixed(expiration/inspiration,1)} (inspiração ${fixed(inspiration,1)} s : expiração ${fixed(expiration,1)} s)`+
