@@ -168,6 +168,7 @@ export function montarProtocolos(host,{apply,state,changeContext}){
       #toracicoProtocolos .tor-list article { display:grid; gap:7px; }
       #toracicoProtocolos .tor-list button { background:#1f4d57; text-align:left; font-weight:700; }
       #toracicoProtocolos .tor-secondary { color:#d0e2ec; font-size:.875rem; }
+      #toracicoProtocolos #torSurgicalContext { margin:10px 0 6px; line-height:1.45; }
       #toracicoProtocolos .tor-tools { display:grid; gap:6px; margin-top:6px; }
       #toracicoProtocolos .tor-choice { margin:6px 0 0; min-width:0; }
       #toracicoProtocolos .tor-choice summary { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:48px; padding:9px 12px; font-weight:600; background:#153840; border:1px solid #69a9ab; border-radius:13px; list-style:none; }

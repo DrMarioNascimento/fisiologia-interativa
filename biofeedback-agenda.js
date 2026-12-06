@@ -4,7 +4,7 @@
  const KEY='respiratoryAgenda.v1';
  const engine=root?.respiratoryRhythm||(typeof module==='object'?require('./biofeedback-session.js'):null);
  if(!engine)return;
- const {presets:PRESETS,measureRespiratoryCycle,formatRate}=engine;
+ const {presets:PRESETS,defaultPreset,measureRespiratoryCycle,formatRate}=engine;
  const NAMES={...Object.fromEntries(Object.entries(PRESETS).map(([id,preset])=>[id,preset.name])),custom:'Personalizado'};
  const DAYS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
  function normalize(input){
@@ -35,18 +35,18 @@
   try{const value=storage?.getItem(KEY);if(value)plan=normalize(JSON.parse(value));}catch(_){}
   return {get:()=>plan&&normalize(plan),save(input){const next=normalize(input);if(!storage)throw Error('O navegador não permitiu salvar a agenda.');try{storage.setItem(KEY,JSON.stringify(next));}catch(_){throw Error('O navegador não permitiu salvar a agenda. Suas escolhas anteriores foram preservadas.');}plan=next;return normalize(plan);}};
  }
- function createUI({getCurrent,startPlan,isBusy,showFrequency=true}){
+ function createUI({getCurrent,startPlan,isBusy,frequencyUnit='irpm'}){
   const $=id=>document.getElementById(id);let storage;try{storage=window.localStorage;}catch(_){}
   const store=createStore(storage),status=$('agendaStatus'),start=$('agendaStart'),summary=$('agendaSummary'),next=$('agendaNext');
   const dayNodes=[0,1,2,3,4,5,6].map(d=>$('agendaDay'+d));
-  let copiedTimes=[4,1,6,1],voiceURI='',starting=false,timer=null;
+  let copiedTimes=[...PRESETS[defaultPreset].times],voiceURI='',starting=false,timer=null;
   const audioNames={off:'Desligado',continuous:'Tom suave contínuo',voice:'Voz em português',chime:'Sinal discreto'};
   function form(){return {enabled:$('agendaEnabled').checked,days:dayNodes.filter(n=>n.checked).map(n=>+n.value),time:$('agendaTime').value,protocol:$('agendaProtocol').value,times:copiedTimes,minutes:$('agendaDuration').value==='free'?null:$('agendaDuration').value==='custom'?+$('agendaMinutes').value:+$('agendaDuration').value,endSound:$('agendaEndSound').checked,audio:{mode:$('agendaAudioMode').value,voiceSource:$('agendaVoiceSource').value,voiceURI,volume:+$('agendaVolume').value}};}
   function fields(){
    $('agendaCustomWrap').hidden=$('agendaDuration').value!=='custom';$('agendaVoiceWrap').hidden=$('agendaAudioMode').value!=='voice';
    $('agendaVolumeValue').textContent=$('agendaVolume').value+'%';
    const times=PRESETS[$('agendaProtocol').value]?.times||copiedTimes;
-   $('agendaRhythm').textContent='Ritmo: '+times.map(seconds=>seconds.toLocaleString('pt-BR')).join('–')+' s (inspirar · pausa · expirar · pausa)'+(showFrequency?' · '+formatRate(measureRespiratoryCycle(times).fr)+' irpm':'')+'.';
+   $('agendaRhythm').textContent='Ritmo: '+times.map(seconds=>seconds.toLocaleString('pt-BR')).join('–')+' s (inspirar · pausa · expirar · pausa) · '+formatRate(measureRespiratoryCycle(times).fr)+' '+frequencyUnit+'.';
   }
   function fill(plan){
    $('agendaEnabled').checked=plan.enabled;dayNodes.forEach(n=>n.checked=plan.days.includes(+n.value));$('agendaTime').value=plan.time;

@@ -176,15 +176,40 @@ test('Diaphragmatic preset completes ten cycles in one minute without programmed
  for(let t=125;t<=60000;t+=125){p.tick(t);assert.equal(Number(p.get('ciclos').textContent),Math.floor(t/6000));}
 });
 
-test('The user edition starts with the updated Diaphragmatic pace but retains units and concise captions',()=>{
- const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=usuario'};
- const p=page(undefined,undefined,location);
- assert.equal(p.get('protocolCurrent').textContent,'Diafragmática');
- assert.equal(p.get('rpm').textContent,'10');
- assert.equal(p.get('rpmSub').textContent,'resp./min');
- assert.equal(p.get('rpm').previousElementSibling.textContent,'Ritmo definido');
- assert.equal(p.get('rpmReference').hidden,true);
- assert.equal(p.protocols.find(button=>button.dataset.preset==='repouso12').querySelector('.protocol-seq').textContent,'');
+test('All five web editions share the same default, presets, half-second settings and reset',()=>{
+ const mobile='/biofeedback-respiratorio-smartphone.html';
+ const modes=[
+  ['biofeedback-respiratorio.html'],['biofeedback-respiratorio-smartphone.html'],
+  [undefined,{pathname:mobile,search:'?percurso=fisioterapia&versao=fisioterapeuta'}],
+  [undefined,{pathname:mobile,search:'?percurso=fisioterapia&versao=usuario'}],['respirar/index.html']
+ ];
+ const sliders=['inspiracao','pausaCheia','expiracao','pausaVazia'];
+ for(const [file,location] of modes){
+  const p=page(file,undefined,location), user=location?.search.includes('versao=usuario');
+  const values=()=>sliders.map(id=>Number(p.get(id).value));
+  assert.equal(p.get('protocolCurrent').textContent,'Ritmo guiado');
+  assert.deepEqual(values(),[2,0,3,1]);
+  for(const button of p.protocols){
+   const preset=presets[button.dataset.preset];
+   button.events.click[0]();
+   assert.deepEqual(values(),preset.times);
+   assert.equal(p.get('rpm').textContent,require('../biofeedback-session.js').formatRate(60/preset.times.reduce((a,b)=>a+b,0)));
+   assert.equal(button.querySelector('.protocol-seq').textContent,preset.times.map(v=>v.toLocaleString('pt-BR')).join(' • '));
+   assert.match(button.querySelector('.protocol-rate').textContent,user?/ por min$/:/ irpm$/);
+  }
+  for(const [i,v] of [2,.5,3,.5].entries()){
+   const el=p.get(sliders[i]);el.value=String(v);el.events.input[0]();
+  }
+  assert.deepEqual(values(),[2,.5,3,.5]);assert.equal(p.get('rpm').textContent,'10');
+  p.call('resetTudo()');assert.deepEqual(values(),[2,0,3,1]);
+  if(user){
+   assert.equal(p.get('rpmSub').textContent,'Por minuto · ritmo programado');
+   assert.equal(p.get('rpm').previousElementSibling.textContent,'Movimentação torácica');
+   assert.match(p.get('notaRitmo').textContent,/movimentações torácicas\/min/);
+   assert.doesNotMatch(p.get('notaRitmo').textContent,/irpm|incursões/);
+   assert.equal(p.get('rpmReference').hidden,true);
+  }
+ }
 });
 
 for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html'])test(file+': scheduled phase timing does not drift on irregular frames',async()=>{

@@ -453,7 +453,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <p>O valor no card é o ritmo programado do exercício, não uma medição da respiração nem um diagnóstico.</p>
           <small>Faixa de 12 a 20: <a href="https://www.gov.br/saude/pt-br/composicao/saes/samu-192/publicacoes/protocolo-de-suporte-basico-de-vida-1-2.pdf#page=163" target="_blank" rel="noopener noreferrer">SAMU 192, BP12</a>. No slide de Porto, <cite>Semiologia Médica</cite>, 8ª ed., 2019, o destaque é 14 a 16.</small>
         </details>
-        <p class="ritmo-nota"><strong>Respiração ressonante:</strong> cerca de 5,5–6 respirações por minuto (≈ 0,1 Hz) maximiza a variabilidade da frequência cardíaca, porque a arritmia sinusal respiratória entra em ressonância com o barorreflexo. O protocolo Coerência (5-0-5-0) corresponde a 6 irpm.</p>
+        <p class="ritmo-nota"><strong>Respiração ressonante:</strong> cerca de 5,5–6 respirações por minuto (≈ 0,1 Hz) maximiza a variabilidade da frequência cardíaca, porque a arritmia sinusal respiratória entra em ressonância com o barorreflexo. O protocolo Coerência (5-0-5-0) corresponde a 6 ciclos por minuto.</p>
         <p class="ritmo-nota"><strong>Diafragmática:</strong> deixe o abdome subir e descer suavemente, sem forçar. O ritmo de 2,5 s para inspirar e 3,5 s para expirar, sem pausas, é um ponto de partida ajustável. <strong>I:E</strong> compara a duração da inspiração com a da expiração, sem as pausas.</p>
         <button id="resetAll" class="reset-inline" type="button">↻ Redefinir tudo</button>
       </div>
@@ -504,7 +504,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     const versaoUsuario=percursoParams?.get("percurso")==="fisioterapia"&&percursoParams.get("versao")==="usuario";
     let planoClinico=null, descansando=false, inicioClinicoBloqueado=false;
     const avisoCrise="Biofeedback indisponível nesta situação. Siga o plano assistencial e a avaliação da equipe.";
-    const {presets:PRESETS,rhythmIds,bindRhythm,measureRespiratoryCycle,formatRate}=window.respiratoryRhythm;
+    const {presets:PRESETS,defaultPreset,userFrequencyUnit,rhythmIds,bindRhythm,measureRespiratoryCycle,formatRate,renderPresetCard}=window.respiratoryRhythm;
     const ritmo=bindRhythm(r,{userVersion:versaoUsuario});
     const {phases:fases,matchingPreset:presetDosValores,render:atualizarControles,updateSliders:atualizarSliders}=ritmo;
 
@@ -567,7 +567,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
 
     const sessionUI=window.createRespiratorySessionUI?window.createRespiratorySessionUI({
-      frequencyUnit:versaoUsuario?"resp./min":"irpm",
+      frequencyUnit:versaoUsuario?userFrequencyUnit:"irpm",
       rhythm:()=>({name:r.protocolCurrent.textContent,times:ritmo.read()}),
       onEnd:encerrarSessao,
       onSoundChange:()=>{void respiratoryAudio.unlock(true);}
@@ -771,7 +771,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       }
     }
     const agendaUI=window.createRespiratoryAgendaUI?window.createRespiratoryAgendaUI({
-      showFrequency:!versaoUsuario,
+      frequencyUnit:versaoUsuario?userFrequencyUnit:"irpm",
       getCurrent:()=>({protocol:presetAtivo||'custom',times:ritmo.read(),...sessionUI.configuration?.(),audio:respiratoryAudio.preferences?.()||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}}),
       isBusy:()=>executando||r.iniciar.disabled,
       startPlan:iniciarAgenda
@@ -802,7 +802,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
 
     function aplicarRitmoInicial(){
-      ritmo.write(PRESETS[versaoUsuario?"diafragmatica":"guiado10"].times);
+      ritmo.write(PRESETS[defaultPreset].times);
     }
 
     function resetTudo(){
@@ -829,14 +829,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     document.querySelectorAll(".protocol").forEach(btn=>{
       const preset=PRESETS[btn.dataset.preset];
       if(!preset)return;
-      if(!versaoUsuario){
-        const times=preset.times.map(formatRate).join(" • ");
-        const rate=formatRate(measureRespiratoryCycle(preset.times).fr);
-        const rateLine=btn.querySelector(".protocol-rate");
-        rateLine.textContent=`${rate} irpm`;
-        rateLine.hidden=false;
-        btn.querySelector(".protocol-seq").textContent=times;
-      }
+      renderPresetCard(btn,preset,{userVersion:versaoUsuario});
       btn.addEventListener("click",()=>{
         if(planoClinico&&executando)return;
         planoClinico=null;
@@ -952,7 +945,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     if(versaoUsuario){
       document.title="Biofeedback Respiratório — Versão para o usuário";
       document.querySelector(".app").classList.add("biofeedback-usuario");
-      r.rpm.previousElementSibling.textContent="Ritmo definido";
+      r.rpm.previousElementSibling.textContent="Movimentação torácica";
       r.rpm.previousElementSibling.removeAttribute("title");
       r.faseCard.previousElementSibling.textContent="Fase atual";
       r.faseCard.nextElementSibling.hidden=true;
@@ -1005,7 +998,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   <script type="module">
     if(profissional){
       const host=document.getElementById("toracicoProtocolos");
-      import("./guia-respiratorio-toracico.js?v=11")
+      import("./guia-respiratorio-toracico.js?v=12")
         .then(({montarProtocolos,montarReferencias})=>{
           montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,changeContext:trocarContextoProfissional});
           montarReferencias(document.getElementById("referenciasApoio"));

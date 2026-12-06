@@ -120,6 +120,14 @@
     return {total,fr:60/total};
   }
   const formatRate = value => value.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const defaultPreset='guiado10';
+  const userFrequencyUnit='movimentações torácicas/min';
+  function renderPresetCard(button,preset,{userVersion=false}={}){
+    const rate=button.querySelector('.protocol-rate');
+    rate.textContent=formatRate(measureRespiratoryCycle(preset.times).fr)+(userVersion?' por min':' irpm');
+    rate.hidden=false;
+    button.querySelector('.protocol-seq').textContent=preset.times.map(formatRate).join(' • ');
+  }
   const fixed = (value,digits) => value.toLocaleString('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 
   function bindRhythm(controls,{userVersion=false}={}) {
@@ -152,17 +160,17 @@
       const times=read(),[inspiration,,expiration]=times,{total,fr}=measureRespiratoryCycle(times);
       outputs.forEach((id,i)=>{controls[id].textContent=fixed(times[i],1);});
       controls.rpm.textContent=formatRate(fr);
-      controls.rpmSub.textContent=userVersion?'resp./min':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
+      controls.rpmSub.textContent=userVersion?'Por minuto · ritmo programado':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
       const roundedRate=Math.round(fr*10)/10, resonant=roundedRate>=5.5&&roundedRate<=6.5;
       controls.notaRitmo.textContent=
-        `Ritmo atual: ${fixed(fr,1)} ${userVersion?"resp./min":"irpm"} (${fixed(fr/60,2)} Hz) · ciclo de ${fixed(total,1)} s · I:E 1:${fixed(expiration/inspiration,1)} (inspiração ${fixed(inspiration,1)} s : expiração ${fixed(expiration,1)} s)`+
+        `Ritmo atual: ${fixed(fr,1)} ${userVersion?userFrequencyUnit:"irpm"} (${fixed(fr/60,2)} Hz) · ciclo de ${fixed(total,1)} s · I:E 1:${fixed(expiration/inspiration,1)} (inspiração ${fixed(inspiration,1)} s : expiração ${fixed(expiration,1)} s)`+
         (resonant?' · faixa de respiração ressonante.':'.');
       controls.notaRitmo.classList.toggle('ressonante',resonant);
       updateSliders();
     }
     return {read,write,updateSliders,phases,matchingPreset,render};
   }
-  const rhythmEngine=Object.freeze({presets,rhythmIds,bindRhythm,measureRespiratoryCycle,formatRate});
+  const rhythmEngine=Object.freeze({presets,defaultPreset,userFrequencyUnit,rhythmIds,bindRhythm,measureRespiratoryCycle,formatRate,renderPresetCard});
   if(typeof module==='object'&&module.exports)module.exports={createModel,...rhythmEngine};
   if(root){
     root.createRespiratorySessionUI=createUI;
