@@ -76,6 +76,41 @@ Plataformas:
 <style id="agenda-style">
 .agenda-panel{min-width:0}.agenda-label{display:block;color:#bed1df;font-size:13px;margin:14px 0 8px}.agenda-panel select,.agenda-panel input[type=time],.agenda-panel input[type=number]{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #67899f;border-radius:12px;background:#112838;color:#eef8ff;font:inherit;font-size:14px}.agenda-panel :is(select,input,button):focus-visible{outline:3px solid #8bc4ff;outline-offset:3px}.agenda-check{display:flex;align-items:center;gap:10px;min-height:44px;margin:12px 0;font-size:13px;color:#bed1df}.agenda-panel input[type=checkbox]{width:20px;height:20px;accent-color:#8bc4ff}.agenda-days{margin:14px 0;padding:8px 12px 12px;display:flex;flex-wrap:wrap;gap:6px;border:1px solid #436578;border-left:5px solid #8bc4ff;border-radius:18px}.agenda-days legend{font-size:13px;color:#bed1df;padding:0 5px}.agenda-days label{display:flex;align-items:center;gap:5px;min-height:44px;font-size:13px;color:#d7e8f1}.agenda-next{font-size:14px;line-height:1.5;color:#9ce6b9;margin:10px 0;overflow-wrap:anywhere}.agenda-panel input[type=range]{width:100%;height:44px;accent-color:#8bc4ff}.agenda-panel [hidden]{display:none!important}
 @media(max-width:999px){.agenda-panel{grid-column:1/-1}}
+</style><style id="respiratory-focus-style">
+  html.resp-focus, html.resp-focus body { overflow:hidden; overscroll-behavior:none }
+  html.resp-focus .app>.main-layout {
+    position:fixed!important; inset:0!important; width:100%!important; height:100vh!important;
+    height:100dvh!important; z-index:2147483646; background:#071019; overflow:hidden;
+  }
+  html.resp-focus .app>.main-layout>.visual-card {
+    display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(6px,1.5vh,14px);
+    width:100%; height:100%; min-height:0!important; margin:0; border:0; border-radius:0!important;
+    padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    overflow:auto;
+  }
+  html.resp-focus .visual-card>.visual-heading, html.resp-focus .visual-card .control-capsule>#resetar { display:none }
+  html.resp-focus .visual-card>.orbital { flex:none; width:min(78vw,54vh,560px); width:min(78vw,max(96px,calc(100dvh - 230px)),560px); max-width:none; margin:8px 0 }
+  html.resp-focus .visual-card .display-time { font-size:clamp(32px, min(10vw,11vh),102px) }
+  html.resp-focus .visual-card .display-phase { font-size:clamp(9px,1.9vh,17px) }
+  html.resp-focus .visual-card>.control-capsule { order:6; margin:0; padding:6px 10px; width:min(100%,300px); justify-content:center }
+  html.resp-focus .visual-card .icon-btn { min-width:44px; min-height:44px; height:44px }
+  html.resp-focus .visual-card>.instruction { min-height:0; margin:0; max-width:58ch; text-align:center }
+  html.resp-focus .visual-card>.session-live { order:1; margin:0; min-height:0 }
+  html.resp-focus .visual-card>.orbital { order:3 }
+  html.resp-focus .visual-card>.instruction { order:4 }
+  #respFocusMode[hidden], #respFocusElapsed[hidden] { display:none!important }
+  #respFocusMode { order:0; z-index:1 }
+  #respFocusMode>.chronometer { margin:0; padding:4px 10px; gap:8px; flex-wrap:nowrap }
+  #respFocusMode .chrono-title { display:none }
+  #respFocusMode .chrono-label { min-height:44px; display:flex; align-items:center }
+  #respFocusElapsed { order:2; display:flex; align-items:baseline; gap:8px; font-size:13px; color:#d7e8f1 }
+  #respFocusElapsed #tempoSessao { margin:0; font-size:20px; font-variant-numeric:tabular-nums }
+  @media (orientation:landscape) and (max-height:520px) {
+    html.resp-focus .app>.main-layout>.visual-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto auto auto auto; align-content:center; align-items:center; justify-items:center }
+    html.resp-focus .visual-card>.orbital { order:initial; grid-area:1/1/6/2; width:min(40vw,72vh,400px); width:min(40vw,72dvh,400px) }
+    html.resp-focus .visual-card>:is(#respFocusMode,#respFocusElapsed,.session-live,.instruction,.control-capsule) { grid-column:2 }
+    html.resp-focus .visual-card .display-time { font-size:clamp(28px,13vh,64px) }
+  }
 </style></head>
 <body>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
@@ -87,9 +122,11 @@ Plataformas:
           <button id="iniciar" class="icon-btn primary" title="Iniciar" aria-label="Iniciar">▶</button>
           <button id="pausar" class="icon-btn" title="Pausar" aria-label="Pausar" disabled><span class="pause-icon" aria-hidden="true"></span></button>
           <button id="resetar" class="icon-btn danger" title="Resetar" aria-label="Resetar">↻</button>
-          <button id="telaCheia" class="icon-btn" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+          <button id="telaCheia" class="icon-btn" type="button" title="Tela cheia" aria-label="Tela cheia" aria-pressed="false"><svg width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><defs><g id="respFocusEnter"><path d="M15 3h6v6m-12 12H3v-6M21 3l-7 7M3 21l7-7"/></g><g id="respFocusExit"><path d="M21 3l-7 7m0-6v6h6M3 21l7-7m0 6v-6H4"/></g></defs><use href="#respFocusEnter"/></svg></button>
         </div>
 
+        <div id="respFocusMode" hidden></div>
+        <div id="respFocusElapsed" hidden><span>Tempo decorrido</span></div>
         <p id="sessionLive" class="session-live" role="timer" aria-live="off">Tempo livre</p>
         <div class="orbital">
           <div class="ring-track"></div>
@@ -690,50 +727,66 @@ Plataformas:
     r.resetar.addEventListener("click",resetar);
     r.resetAll.addEventListener("click",resetTudo);
 
+    // The trolley's native fullscreen toggle, with an in-page fallback for restricted browsers.
+    const focoPainel=document.querySelector(".main-layout");
+    const focoModo=document.getElementById("respFocusMode");
+    const focoTempo=document.getElementById("respFocusElapsed");
+    const cronometro=document.querySelector(".chronometer");
+    const focoIcone=r.telaCheia.querySelector("use");
+    const focoRaiz=document.documentElement;
+    let focoAtivo=false,focoNativo=false,focoInertes=[],lugarModo=null,lugarTempo=null;
+    const telaNativa=()=>document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement;
+    function ajustarFoco(ativo){
+      if(focoAtivo===ativo)return;
+      focoAtivo=ativo;
+      focoRaiz.classList.toggle("resp-focus",ativo);
+      r.telaCheia.title=ativo?"Sair da tela cheia":"Tela cheia";
+      r.telaCheia.setAttribute("aria-label",r.telaCheia.title);
+      r.telaCheia.setAttribute("aria-pressed",String(ativo));
+      focoIcone.setAttribute("href",ativo?"#respFocusExit":"#respFocusEnter");
+      if(ativo){
+        lugarModo=document.createComment("cronômetro original");
+        lugarTempo=document.createComment("tempo original");
+        cronometro.before(lugarModo);r.tempoSessao.before(lugarTempo);
+        focoModo.append(cronometro);focoTempo.append(r.tempoSessao);
+        focoModo.hidden=false;focoTempo.hidden=false;
+        focoInertes=[...focoPainel.parentElement.children].filter(el=>el!==focoPainel&&!el.inert);
+        focoInertes.forEach(el=>{el.inert=true;});
+      }else{
+        lugarModo.replaceWith(cronometro);lugarTempo.replaceWith(r.tempoSessao);
+        focoModo.hidden=true;focoTempo.hidden=true;
+        focoInertes.forEach(el=>{el.inert=false;});focoInertes=[];
+      }
+      r.telaCheia.focus({preventScroll:true});
+    }
+    async function sairTelaCheia(){
+      ajustarFoco(false);
+      if(telaNativa()!==focoPainel)return;
+      const sair=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
+      try{if(sair)await sair.call(document);}catch(_){/* Escape remains available to the browser. */}
+    }
     async function alternarTelaCheia(){
-      const doc=document;
-      const el=document.documentElement;
-      const ativo=
-        doc.fullscreenElement ||
-        doc.webkitFullscreenElement ||
-        doc.msFullscreenElement;
-
-      try{
-        if(!ativo){
-          if(el.requestFullscreen){
-            await el.requestFullscreen();
-          }else if(el.webkitRequestFullscreen){
-            el.webkitRequestFullscreen();
-          }else if(el.msRequestFullscreen){
-            el.msRequestFullscreen();
-          }
-        }else{
-          if(doc.exitFullscreen){
-            await doc.exitFullscreen();
-          }else if(doc.webkitExitFullscreen){
-            doc.webkitExitFullscreen();
-          }else if(doc.msExitFullscreen){
-            doc.msExitFullscreen();
-          }
-        }
-      }catch(e){
-        console.warn("Tela cheia indisponível neste navegador.",e);
+      if(focoAtivo){await sairTelaCheia();return;}
+      ajustarFoco(true);
+      const entrar=focoPainel.requestFullscreen||focoPainel.webkitRequestFullscreen||focoPainel.msRequestFullscreen;
+      if(!entrar)return;
+      try{await entrar.call(focoPainel);}catch(_){/* Keep the focused in-page layout. */}
+    }
+    function conferirTelaNativa(){
+      if(telaNativa()===focoPainel){
+        focoNativo=true;
+        if(!focoAtivo)void sairTelaCheia();
+      }else if(focoNativo){
+        focoNativo=false;ajustarFoco(false);
       }
     }
-
-    function atualizarBotaoTelaCheia(){
-      const ativo=
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.msFullscreenElement;
-
-      r.telaCheia.title=ativo?"Sair da tela cheia":"Tela cheia";
-      r.telaCheia.setAttribute("aria-label",ativo?"Sair da tela cheia":"Tela cheia");
-    }
-
     r.telaCheia.addEventListener("click",alternarTelaCheia);
-    document.addEventListener("fullscreenchange",atualizarBotaoTelaCheia);
-    document.addEventListener("webkitfullscreenchange",atualizarBotaoTelaCheia);
+    ["fullscreenchange","webkitfullscreenchange","MSFullscreenChange"].forEach(tipo=>document.addEventListener(tipo,conferirTelaNativa));
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&focoAtivo&&!telaNativa()){
+        event.preventDefault();void sairTelaCheia();
+      }
+    });
 
     document.addEventListener("visibilitychange",()=>{
       if(document.hidden&&executando&&!pausado)pausar();

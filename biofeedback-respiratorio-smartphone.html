@@ -32,7 +32,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 .app{width:100%;max-width:520px;grid-template-columns:minmax(0,1fr);gap:12px;padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .app>*{min-width:0}.main-layout{grid-row:auto;grid-column:1}.header{padding:18px;gap:12px;display:block}.brand small{font-size:9px}.brand h1{font-size:25px;line-height:1.15;margin-top:6px}.chronometer{margin-top:15px;gap:8px;padding:7px 12px;flex-wrap:nowrap;justify-content:space-between}.chrono-title{display:none}.chrono-label{min-height:44px;display:flex;align-items:center;font-size:12px}.ios-switch{width:52px;height:44px}.ios-slider{top:7px;bottom:7px}.ios-slider:before{width:22px;height:22px}.ios-switch input:checked+.ios-slider:before{transform:translateX(21px)}
 .visual-card{min-height:0;padding:17px 16px 22px}.visual-heading{font-size:9px}.orbital{width:min(100% - 20px,340px,47svh);margin:25px 0 20px}.sphere-wrap{contain:layout style}.sphere{box-shadow:inset -13px -22px 30px #0009,inset 4px 4px 11px #c6f0ff66,inset -2px -1px 4px #d4f3ff66,0 17px 22px #0009,0 0 23px #326da333}.display-phase{font-size:11px}.display-time{font-size:52px}.instruction{font-size:13px;min-height:40px;max-width:330px;padding:0}.control-capsule{width:100%;max-width:310px;justify-content:space-between;gap:12px;margin-top:14px;padding:12px}.icon-btn{width:54px;min-width:44px;height:52px;flex:1}.indicators{grid-template-columns:1fr 1fr;padding:14px;gap:10px}.metric{padding:12px}.metric-value{font-size:27px;margin:5px 0}.metric-sub{display:block;font-size:10px}#faseCard{font-size:23px}.protocol-grid{grid-template-columns:1fr 1fr;gap:13px}.protocol{min-height:70px}.protocol-name{font-size:13px}.dropdown-toggle{min-height:56px;font-size:13px;flex-wrap:wrap}.dropdown-current{display:inline-block;font-size:11px}.sliders-row{grid-template-columns:1fr;gap:12px}.slider-box{padding:12px 16px 6px}.slider-head{margin:0}.slider-name{font-size:13px}.slider-value{font-size:14px}.slider-box input[type=range]{height:44px;border:0;border-radius:0;background:linear-gradient(90deg,var(--accent-dark),var(--accent-light)) left center/var(--fill,0%) 10px no-repeat,linear-gradient(#030b13,#122737) center/100% 10px no-repeat;box-shadow:none;touch-action:pan-y}.slider-box input::-webkit-slider-thumb{width:30px;height:30px}.slider-box input::-moz-range-thumb{width:28px;height:28px}.signature{font-size:10px;padding:10px}
-.fullscreen-modal{display:none;position:fixed;inset:0;z-index:100;padding: max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));align-items:center;justify-content:center}.fullscreen-modal.open{display:flex}.fullscreen-backdrop{position:absolute;inset:0;background:#020710dc;backdrop-filter:blur(8px)}.fullscreen-dialog{position:relative;max-width:420px;width:100%;max-height:100%;overflow:auto;border:1px solid #496272;border-radius:24px;background:linear-gradient(145deg,#263e50,#101d29);padding:28px 22px;box-shadow:inset 0 1px 0 #fff3,0 25px 65px #000b}.modal-close{position:absolute;right:10px;top:10px;width:44px;height:44px;border:1px solid #4f697b;background:#152c3c;border-radius:12px;font-size:27px}.modal-icon{margin:10px auto 20px;width:60px;height:60px;display:grid;place-items:center;border-radius:17px;background:#0c1c29;box-shadow:inset 0 3px 9px #0007}.phone-shape{width:23px;height:36px;border:2px solid #9cceeb;border-radius:6px}.fullscreen-dialog h2{font-size:20px;line-height:1.3;padding-right:18px}.modal-intro{font-size:14px;color:#aec6d4;line-height:1.6}.modal-steps{list-style:none;padding:0;display:grid;gap:12px}.modal-steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:14px;line-height:1.5}.step-number{width:28px;height:28px;border-radius:50%;background:#142938;display:grid;place-items:center;color:#a0ddf0}.modal-confirm{width:100%;min-height:48px;margin-top:12px;border-radius:12px;border:1px solid #8ac7bc;background:linear-gradient(#4b9b8d,#225e57);box-shadow:inset 0 1px 0 #fff4,0 4px 0 #061b19}.modal-open{overflow:hidden}
 @media(max-width:360px){.brand h1{font-size:23px}.app{padding-left:10px;padding-right:10px}.visual-heading{font-size:8px}.display-time{font-size:44px}.display-phase{font-size:9px}.dropdown-toggle{font-size:12px}.orbital{width:min(100% - 20px,44svh)}}
 @media(orientation:landscape) and (max-height:500px){.orbital{width:min(60svh,250px)}.display-time{font-size:40px}.display-phase{font-size:9px}}
 @media(hover:none){.icon-btn:hover:enabled,.protocol:hover{transform:none;filter:none}}
@@ -76,7 +75,42 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     .biofeedback-profissional .main-layout { grid-row:3/6; }
   }
 </style>
-</head>
+<style id="respiratory-focus-style">
+  html.resp-focus, html.resp-focus body { overflow:hidden; overscroll-behavior:none }
+  html.resp-focus .app>.main-layout {
+    position:fixed!important; inset:0!important; width:100%!important; height:100vh!important;
+    height:100dvh!important; z-index:2147483646; background:#071019; overflow:hidden;
+  }
+  html.resp-focus .app>.main-layout>.visual-card {
+    display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(6px,1.5vh,14px);
+    width:100%; height:100%; min-height:0!important; margin:0; border:0; border-radius:0!important;
+    padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    overflow:auto;
+  }
+  html.resp-focus .visual-card>.visual-heading, html.resp-focus .visual-card .control-capsule>#resetar { display:none }
+  html.resp-focus .visual-card>.orbital { flex:none; width:min(78vw,54vh,560px); width:min(78vw,max(96px,calc(100dvh - 230px)),560px); max-width:none; margin:8px 0 }
+  html.resp-focus .visual-card .display-time { font-size:clamp(32px, min(10vw,11vh),102px) }
+  html.resp-focus .visual-card .display-phase { font-size:clamp(9px,1.9vh,17px) }
+  html.resp-focus .visual-card>.control-capsule { order:6; margin:0; padding:6px 10px; width:min(100%,300px); justify-content:center }
+  html.resp-focus .visual-card .icon-btn { min-width:44px; min-height:44px; height:44px }
+  html.resp-focus .visual-card>.instruction { min-height:0; margin:0; max-width:58ch; text-align:center }
+  html.resp-focus .visual-card>.session-live { order:1; margin:0; min-height:0 }
+  html.resp-focus .visual-card>.orbital { order:3 }
+  html.resp-focus .visual-card>.instruction { order:4 }
+  #respFocusMode[hidden], #respFocusElapsed[hidden] { display:none!important }
+  #respFocusMode { order:0; z-index:1 }
+  #respFocusMode>.chronometer { margin:0; padding:4px 10px; gap:8px; flex-wrap:nowrap }
+  #respFocusMode .chrono-title { display:none }
+  #respFocusMode .chrono-label { min-height:44px; display:flex; align-items:center }
+  #respFocusElapsed { order:2; display:flex; align-items:baseline; gap:8px; font-size:13px; color:#d7e8f1 }
+  #respFocusElapsed #tempoSessao { margin:0; font-size:20px; font-variant-numeric:tabular-nums }
+  @media (orientation:landscape) and (max-height:520px) {
+    html.resp-focus .app>.main-layout>.visual-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto auto auto auto; align-content:center; align-items:center; justify-items:center }
+    html.resp-focus .visual-card>.orbital { order:initial; grid-area:1/1/6/2; width:min(40vw,72vh,400px); width:min(40vw,72dvh,400px) }
+    html.resp-focus .visual-card>:is(#respFocusMode,#respFocusElapsed,.session-live,.instruction,.control-capsule) { grid-column:2 }
+    html.resp-focus .visual-card .display-time { font-size:clamp(28px,13vh,64px) }
+  }
+</style></head>
 <body>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
 
@@ -87,9 +121,11 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <button id="iniciar" class="icon-btn primary" title="Iniciar" aria-label="Iniciar">▶</button>
           <button id="pausar" class="icon-btn" title="Pausar" aria-label="Pausar" disabled><span class="pause-icon" aria-hidden="true"></span></button>
           <button id="resetar" class="icon-btn danger" title="Resetar" aria-label="Resetar">↻</button>
-          <button id="telaCheia" class="icon-btn" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+          <button id="telaCheia" class="icon-btn" type="button" title="Tela cheia" aria-label="Tela cheia" aria-pressed="false"><svg width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><defs><g id="respFocusEnter"><path d="M15 3h6v6m-12 12H3v-6M21 3l-7 7M3 21l7-7"/></g><g id="respFocusExit"><path d="M21 3l-7 7m0-6v6h6M3 21l7-7m0 6v-6H4"/></g></defs><use href="#respFocusEnter"/></svg></button>
         </div>
 
+        <div id="respFocusMode" hidden></div>
+        <div id="respFocusElapsed" hidden><span>Tempo decorrido</span></div>
         <p id="sessionLive" class="session-live" role="timer" aria-live="off">Tempo livre</p>
         <div class="orbital">
           <div class="ring-track"></div>
@@ -346,41 +382,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       </div>
     </section>
 
-    <div id="fullscreenModal" class="fullscreen-modal" aria-hidden="true">
-      <div class="fullscreen-backdrop" data-close-modal></div>
-
-      <section class="fullscreen-dialog" role="dialog" aria-modal="true" aria-labelledby="fullscreenModalTitle">
-        <button id="closeFullscreenModal" class="modal-close" type="button" aria-label="Fechar">×</button>
-
-        <div class="modal-icon" aria-hidden="true">
-          <span class="phone-shape"></span>
-        </div>
-
-        <h2 id="fullscreenModalTitle">Usar em tela cheia no iPhone</h2>
-        <p class="modal-intro">
-          O Safari do iPhone não permite tela cheia real para páginas HTML comuns.
-          Para abrir o simulador com aparência de aplicativo:
-        </p>
-
-        <ol class="modal-steps">
-          <li>
-            <span class="step-number">1</span>
-            <span>Toque no botão <strong>Compartilhar</strong> do Safari.</span>
-          </li>
-          <li>
-            <span class="step-number">2</span>
-            <span>Escolha <strong>Adicionar à Tela de Início</strong>.</span>
-          </li>
-          <li>
-            <span class="step-number">3</span>
-            <span>Abra o ícone criado na Tela de Início.</span>
-          </li>
-        </ol>
-
-        <button id="understoodFullscreenModal" class="modal-confirm" type="button">Entendi</button>
-      </section>
-    </div>
-
     <footer class="signature">
       Prof. Mário César Nascimento. PhD ©
     </footer>
@@ -396,7 +397,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       "valorInspiracao","valorPausaCheia","valorExpiracao","valorPausaVazia",
       "ringProgress","sphereWrap","display","fase","tempoFase","instrucao",
       "faseCard","rpm","ciclos","tempoSessao","iniciar","pausar","resetar",
-      "telaCheia","protocolCurrent","rpmSub","notaRitmo","fullscreenModal","closeFullscreenModal","understoodFullscreenModal"
+      "telaCheia","protocolCurrent","rpmSub","notaRitmo"
     ];
     const r=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
 
@@ -798,96 +799,66 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     r.resetAll.addEventListener("click",resetTudo);
     document.getElementById("resetAllConfig").addEventListener("click",resetTudo);
 
-    function abrirFullscreenModal(){
-      r.fullscreenModal.classList.add("open");
-      r.fullscreenModal.setAttribute("aria-hidden","false");
-      document.body.classList.add("modal-open");
-      setTimeout(()=>r.understoodFullscreenModal.focus(),120);
-    }
-
-    function fecharFullscreenModal(){
-      r.fullscreenModal.classList.remove("open");
-      r.fullscreenModal.setAttribute("aria-hidden","true");
-      document.body.classList.remove("modal-open");
-      r.telaCheia.focus();
-    }
-
-    function navegadorIOS(){
-      return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-        (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
-    }
-
-    function executandoComoApp(){
-      return window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone===true;
-    }
-
-    async function alternarTelaCheia(){
-      const doc=document;
-      const el=document.documentElement;
-      const ativo=
-        doc.fullscreenElement ||
-        doc.webkitFullscreenElement ||
-        doc.msFullscreenElement;
-
-      if(navegadorIOS() && !executandoComoApp() && !ativo){
-        abrirFullscreenModal();
-        return;
-      }
-
-      try{
-        if(!ativo){
-          if(el.requestFullscreen){
-            await el.requestFullscreen();
-          }else if(el.webkitRequestFullscreen){
-            el.webkitRequestFullscreen();
-          }else if(el.msRequestFullscreen){
-            el.msRequestFullscreen();
-          }else{
-            abrirFullscreenModal();
-          }
-        }else{
-          if(doc.exitFullscreen){
-            await doc.exitFullscreen();
-          }else if(doc.webkitExitFullscreen){
-            doc.webkitExitFullscreen();
-          }else if(doc.msExitFullscreen){
-            doc.msExitFullscreen();
-          }
-        }
-      }catch(e){
-        abrirFullscreenModal();
-      }
-    }
-
-    r.telaCheia.addEventListener("click",alternarTelaCheia);
-    r.closeFullscreenModal.addEventListener("click",fecharFullscreenModal);
-    r.understoodFullscreenModal.addEventListener("click",fecharFullscreenModal);
-
-    r.fullscreenModal.addEventListener("click",event=>{
-      if(event.target.hasAttribute("data-close-modal")){
-        fecharFullscreenModal();
-      }
-    });
-
-    document.addEventListener("keydown",event=>{
-      if(event.key==="Escape" && r.fullscreenModal.classList.contains("open")){
-        fecharFullscreenModal();
-      }
-    });
-
-
-    function atualizarBotaoTelaCheia(){
-      const ativo=
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.msFullscreenElement;
+    // The trolley's native fullscreen toggle, with an in-page fallback for restricted browsers.
+    const focoPainel=document.querySelector(".main-layout");
+    const focoModo=document.getElementById("respFocusMode");
+    const focoTempo=document.getElementById("respFocusElapsed");
+    const cronometro=document.querySelector(".chronometer");
+    const focoIcone=r.telaCheia.querySelector("use");
+    const focoRaiz=document.documentElement;
+    let focoAtivo=false,focoNativo=false,focoInertes=[],lugarModo=null,lugarTempo=null;
+    const telaNativa=()=>document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement;
+    function ajustarFoco(ativo){
+      if(focoAtivo===ativo)return;
+      focoAtivo=ativo;
+      focoRaiz.classList.toggle("resp-focus",ativo);
       r.telaCheia.title=ativo?"Sair da tela cheia":"Tela cheia";
-      r.telaCheia.setAttribute("aria-label",ativo?"Sair da tela cheia":"Tela cheia");
+      r.telaCheia.setAttribute("aria-label",r.telaCheia.title);
+      r.telaCheia.setAttribute("aria-pressed",String(ativo));
+      focoIcone.setAttribute("href",ativo?"#respFocusExit":"#respFocusEnter");
+      if(ativo){
+        lugarModo=document.createComment("cronômetro original");
+        lugarTempo=document.createComment("tempo original");
+        cronometro.before(lugarModo);r.tempoSessao.before(lugarTempo);
+        focoModo.append(cronometro);focoTempo.append(r.tempoSessao);
+        focoModo.hidden=false;focoTempo.hidden=false;
+        focoInertes=[...focoPainel.parentElement.children].filter(el=>el!==focoPainel&&!el.inert);
+        focoInertes.forEach(el=>{el.inert=true;});
+      }else{
+        lugarModo.replaceWith(cronometro);lugarTempo.replaceWith(r.tempoSessao);
+        focoModo.hidden=true;focoTempo.hidden=true;
+        focoInertes.forEach(el=>{el.inert=false;});focoInertes=[];
+      }
+      r.telaCheia.focus({preventScroll:true});
     }
-
-    document.addEventListener("fullscreenchange",atualizarBotaoTelaCheia);
-    document.addEventListener("webkitfullscreenchange",atualizarBotaoTelaCheia);
+    async function sairTelaCheia(){
+      ajustarFoco(false);
+      if(telaNativa()!==focoPainel)return;
+      const sair=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
+      try{if(sair)await sair.call(document);}catch(_){/* Escape remains available to the browser. */}
+    }
+    async function alternarTelaCheia(){
+      if(focoAtivo){await sairTelaCheia();return;}
+      ajustarFoco(true);
+      const entrar=focoPainel.requestFullscreen||focoPainel.webkitRequestFullscreen||focoPainel.msRequestFullscreen;
+      if(!entrar)return;
+      try{await entrar.call(focoPainel);}catch(_){/* Keep the focused in-page layout. */}
+    }
+    function conferirTelaNativa(){
+      if(telaNativa()===focoPainel){
+        focoNativo=true;
+        if(!focoAtivo)void sairTelaCheia();
+      }else if(focoNativo){
+        focoNativo=false;ajustarFoco(false);
+      }
+    }
+    r.telaCheia.addEventListener("click",alternarTelaCheia);
+    ["fullscreenchange","webkitfullscreenchange","MSFullscreenChange"].forEach(tipo=>document.addEventListener(tipo,conferirTelaNativa));
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"&&focoAtivo&&!telaNativa()){
+        event.preventDefault();void sairTelaCheia();
+      }
+    });
 
     document.addEventListener("visibilitychange",()=>{
       if(document.hidden&&executando&&!pausado)pausar();
