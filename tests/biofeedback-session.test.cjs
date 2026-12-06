@@ -29,13 +29,14 @@ class Node {
  setAttribute(name,value){this[name]=value}append(...nodes){this.children.push(...nodes)}replaceChildren(...nodes){this.children=nodes}
  querySelector(){return this.button??=new Node('button')}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
 }
-function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>true){
+function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>true, location){
  const nodes=new Map(),storage=memory(),frames=new Map();let clock=0,frame=0,beeps=0;
+ const ranges={inspiracao:[2,8],pausaCheia:[0,8],expiracao:[2,10],pausaVazia:[0,5]};
  const defaults={inspiracao:'4',pausaCheia:'1',expiracao:'6',pausaVazia:'1',sessionDuration:'free',sessionCustomMinutes:'5'};
- const get=id=>{if(!nodes.has(id)){const n=new Node(id);n.value=defaults[id]??'';if(id==='protocolCurrent')n.textContent='Diafragmática';nodes.set(id,n);}return nodes.get(id)};
- const doc={getElementById:get,createElement:()=>new Node(),querySelectorAll:()=>[],querySelector:()=>new Node(),addEventListener(){},documentElement:new Node('html'),hidden:false,visibilityState:'visible'};
+ const get=id=>{if(!nodes.has(id)){const n=new Node(id);n.value=defaults[id]??'';if(ranges[id])[n.min,n.max]=ranges[id];if(id==='protocolCurrent')n.textContent='Diafragmática';nodes.set(id,n);}return nodes.get(id)};
+ const doc={body:new Node('body'),getElementById:get,createElement:()=>new Node(),querySelectorAll:()=>[],querySelector:()=>new Node(),addEventListener(){},documentElement:new Node('html'),hidden:false,visibilityState:'visible'};
  let audioPrefs=null;const audio={unlock,setRunning(){},phase(){},stop(){},complete(){beeps++},configure(p){audioPrefs={...p};return true},preferences:()=>audioPrefs||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}};
- const context=vm.createContext({window:{localStorage:storage,createRespiratoryAudio:()=>audio,addEventListener(){},innerWidth:400,innerHeight:800},document:doc,localStorage:storage,performance:{now:()=>clock},navigator:{userAgent:'test',platform:'',maxTouchPoints:0},requestAnimationFrame(fn){frames.set(++frame,fn);return frame},cancelAnimationFrame:id=>frames.delete(id),setTimeout,clearTimeout,console});
+ const context=vm.createContext({window:{localStorage:storage,createRespiratoryAudio:()=>audio,addEventListener(){},innerWidth:400,innerHeight:800},document:doc,localStorage:storage,performance:{now:()=>clock},navigator:{userAgent:'test',platform:'',maxTouchPoints:0},requestAnimationFrame(fn){frames.set(++frame,fn);return frame},cancelAnimationFrame:id=>frames.delete(id),setTimeout,clearTimeout,console,location,URLSearchParams});
  vm.runInContext(fs.readFileSync(path.join(root,'biofeedback-session.js'),'utf8'),context);
  const html=fs.readFileSync(path.join(root,file),'utf8'),main=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].find(m=>!m[1].includes('src=')&&m[2].includes('const ids='))[2];vm.runInContext(main,context);
  return {get,storage,context,call:s=>vm.runInContext(s,context),setClock:t=>{clock=t},tick(t){clock=t;const callbacks=[...frames.values()];frames.clear();callbacks.forEach(f=>f(t))},get audioPrefs(){return audioPrefs},get beeps(){return beeps},get pending(){return frames.size},history:()=>JSON.parse(storage.getItem('respiratorySessionHistory.v1')||'[]')};
@@ -72,4 +73,30 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  p.tick(1000);
  assert.equal(p.get('fase').textContent,'INSPIRAR');
  assert.equal(p.get('pausar').disabled,false);
+});
+
+test('Professional preview uses the same half-second timer, rests between series and ends at the intended cycle count',async()=>{
+ const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia',
+  hash:'#guiaToracico=1&times=3.5,0,4.5,1.5&reps=1&sets=2&rest=2'};
+ const p=page(undefined,undefined,location);
+ assert.equal(p.get('toracicoPreview').hidden,false);
+ assert.equal(p.get('protocolDropdown').hidden,true);
+ assert.equal(p.get('agendaDropdown').hidden,true);
+ assert.match(p.get('toracicoPreviewInfo').textContent,/3,5 \/ 0,0 \/ 4,5 \/ 1,5/);
+ await p.call('iniciar()');
+ for(let time=500;time<=21000;time+=500){
+  p.tick(time);
+  if(time===3500)assert.equal(p.get('fase').textContent,'INSPIRAR');
+  if(time===4000)assert.equal(p.get('fase').textContent,'EXPIRAR');
+  if(time===10000)assert.equal(p.get('fase').textContent,'DESCANSAR');
+  if(time===12000)assert.equal(p.get('fase').textContent,'INSPIRAR');
+ }
+ assert.equal(p.get('ciclos').textContent,2);
+ assert.equal(p.get('fase').textContent,'CONCLUÍDA');
+ assert.equal(p.pending,0);
+ assert.deepEqual(p.history(),[]);
+ const invalid=page(undefined,undefined,{...location,hash:location.hash.replace('3.5','3.25')});
+ await invalid.call('iniciar()');
+ assert.equal(invalid.get('iniciar').disabled,true);
+ assert.equal(invalid.pending,0);
 });

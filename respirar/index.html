@@ -63,11 +63,22 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 </style><style id="agenda-style">
 .agenda-panel{min-width:0}.agenda-label{display:block;color:#bed1df;font-size:13px;margin:14px 0 8px}.agenda-panel select,.agenda-panel input[type=time],.agenda-panel input[type=number]{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid #67899f;border-radius:12px;background:#112838;color:#eef8ff;font:inherit;font-size:14px}.agenda-panel :is(select,input,button):focus-visible{outline:3px solid #8bc4ff;outline-offset:3px}.agenda-check{display:flex;align-items:center;gap:10px;min-height:44px;margin:12px 0;font-size:13px;color:#bed1df}.agenda-panel input[type=checkbox]{width:20px;height:20px;accent-color:#8bc4ff}.agenda-days{margin:14px 0;padding:8px 12px 12px;display:flex;flex-wrap:wrap;gap:6px;border:1px solid #436578;border-left:5px solid #8bc4ff;border-radius:18px}.agenda-days legend{font-size:13px;color:#bed1df;padding:0 5px}.agenda-days label{display:flex;align-items:center;gap:5px;min-height:44px;font-size:13px;color:#d7e8f1}.agenda-next{font-size:14px;line-height:1.5;color:#9ce6b9;margin:10px 0;overflow-wrap:anywhere}.agenda-panel input[type=range]{width:100%;height:44px;accent-color:#8bc4ff}.agenda-panel [hidden]{display:none!important}
 @media(max-width:999px){.agenda-panel{grid-column:1/-1}}
+</style>
+<style>
+  #toracicoPreview { grid-column:1/-1; padding:16px; }
+  #toracicoPreview h2 { margin:0 0 8px; font-size:1.1rem; }
+  #toracicoPreview p { margin:8px 0; }
+  .toracico-preview [hidden], .toracico-preview .session-history { display:none!important; }
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="ef-simuladores.css"><style>[hidden]{display:none!important}.app-offline{padding:16px}.app-offline h2{font-size:16px;margin:0 0 10px}.app-offline p{font-size:13px;color:#b9d0df;line-height:1.6}.app-offline button{min-height:44px;border:1px solid #64879d;border-radius:12px;background:linear-gradient(#36576c,#172d3e);padding:10px 14px;margin:6px 4px 0 0}.app-offline .offline-actions{display:flex;flex-direction:column;align-items:flex-start;gap:24px;margin-top:20px}.app-offline .offline-actions button{margin:0}.app-offline .offline-actions details{align-self:stretch;margin:0!important}.app-offline summary{padding:10px 12px;min-height:44px;box-sizing:border-box}.app-offline li{font-size:13px;line-height:1.7;color:#b9d0df}</style></head>
 <body>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
 
   <main class="app">
+    <section id="toracicoPreview" class="card" hidden>
+      <h2>Prévia da sessão · Fisioterapeuta</h2>
+      <p id="toracicoPreviewInfo"></p>
+      <a href="guia-respiratorio-toracico-fisioterapeuta.html">Voltar à configuração</a>
+    </section>
     <section class="main-layout">
       <section class="visual-card card"><div class="visual-heading"><span>Guia respiratório</span><span>Ritmo visual</span></div>
         <div class="control-capsule" aria-label="Controles do simulador">
@@ -379,6 +390,25 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     let executando=false,pausado=false,frameId=null,faseAtual=0,inicioFase=0;
     let tempoAntesPausa=0,ciclos=0,inicioSessao=0,tempoSessaoAcumulado=0,wakeLock=null;
     let presetAtivo=null,startRequest=0;
+    const previewIds=["inspiracao","pausaCheia","expiracao","pausaVazia"];
+    const previewParams=typeof location!=="undefined"&&location.pathname.endsWith("/biofeedback-respiratorio-smartphone.html")
+      ? new URLSearchParams(location.hash.slice(1)) : null;
+    const previewRequested=previewParams?.get("guiaToracico")==="1"&&new URLSearchParams(location.search).get("percurso")==="fisioterapia";
+    const previewPlan=previewRequested?lerPrevia(previewParams):null;
+    let descansando=false;
+    function lerPrevia(params){
+      const parts=(params.get("times")||"").split(",");
+      const times=parts.map(Number);
+      const reps=Number(params.get("reps")),sets=Number(params.get("sets")),rest=Number(params.get("rest"));
+      if(parts.length!==4||parts.some((part,i)=>{
+        const el=r[previewIds[i]],value=times[i];
+        return !part.trim()||!Number.isInteger(value*2)||value<+el.min||value>+el.max;
+      }))return null;
+      if(!Number.isInteger(reps)||reps<1||reps>200||!Number.isInteger(sets)||sets<1||sets>20)return null;
+      if(!Number.isInteger(rest*2)||rest<0||rest>600)return null;
+      return {times,reps,sets,rest};
+    }
+
     const respiratoryAudio=window.createRespiratoryAudio
       ? window.createRespiratoryAudio({onChange:sincronizarAudio})
       : {unlock(){},phase(){},stop(){},setRunning(){}};
@@ -387,10 +417,10 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       document.getElementById("respAudioStatus").textContent="Guia sonoro indisponível. Recarregue a página para tentar novamente; o ritmo visual continua funcionando.";
     }
     function sincronizarAudio(){
-      if(executando&&!pausado)respiratoryAudio.phase(fases()[faseAtual],Math.max(0,(performance.now()-inicioFase)/1000));
+      if(executando&&!pausado&&!descansando)respiratoryAudio.phase(fases()[faseAtual],Math.max(0,(performance.now()-inicioFase)/1000));
     }
 
-    const sessionUI=window.createRespiratorySessionUI?window.createRespiratorySessionUI({
+    const sessionUI=!previewRequested&&window.createRespiratorySessionUI?window.createRespiratorySessionUI({
       rhythm:()=>({name:r.protocolCurrent.textContent,times:[+r.inspiracao.value,+r.pausaCheia.value,+r.expiracao.value,+r.pausaVazia.value]}),
       onEnd:encerrarSessao,
       onSoundChange:()=>{void respiratoryAudio.unlock(true);}
@@ -411,7 +441,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       respiratoryAudio.setRunning(false);
       if(automatico&&sessionUI.soundEnabled())respiratoryAudio.complete?.();
       r.iniciar.disabled=false;r.pausar.disabled=true;r.fase.textContent=automatico?'CONCLUÍDA':'ENCERRADA';r.faseCard.textContent=automatico?'Concluída':'Encerrada';
-      r.tempoFase.textContent='0,0';r.tempoSessao.textContent=formatarTempo(elapsed);r.instrucao.textContent=automatico?'Sessão concluída. Respire livremente. O resumo está em Minha sessão.':'Sessão encerrada. O resumo está em Minha sessão.';
+      r.tempoFase.textContent='0,0';r.tempoSessao.textContent=formatarTempo(elapsed);r.instrucao.textContent=previewRequested?'Prévia concluída. Respire livremente.':automatico?'Sessão concluída. Respire livremente. O resumo está em Minha sessão.':'Sessão encerrada. O resumo está em Minha sessão.';
       r.sphereWrap.style.transform='scale(.82)';r.display.style.transform=`scale(${1/.82})`;r.ringProgress.style.setProperty('--angle','0deg');
       void liberarTela();
     }
@@ -498,10 +528,13 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     function animar(t){
       if(!executando||pausado)return;
 
-      const lista=fases(),f=lista[faseAtual];
+      const lista=fases();
+      const f=descansando
+        ? {nome:"DESCANSAR",card:"Descanso entre séries",dur:previewPlan.rest,a:.82,b:.82,texto:"Respire livremente antes da próxima série."}
+        : lista[faseAtual];
       const dec=(t-inicioFase)/1000;
       const p=Math.min(dec/f.dur,1);
-      respiratoryAudio.phase(f,dec);
+      if(!descansando)respiratoryAudio.phase(f,dec);
       const valor=modo()==="progressivo"?Math.min(dec,f.dur):Math.max(f.dur-dec,0);
       const escala=f.a+(f.b-f.a)*p;
 
@@ -521,7 +554,10 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 
       const elapsed=tempoAtivo(t);
       sessionUI.update(elapsed,ciclos);
-      if(p>=1){
+      if(p>=1&&descansando){
+        descansando=false;
+        inicioFase=t;
+      }else if(p>=1){
         faseAtual++;
         inicioFase=t;
         if(navigator.vibrate)navigator.vibrate(25);
@@ -529,6 +565,14 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           faseAtual=0;
           ciclos++;
           r.ciclos.textContent=ciclos;
+          if(previewPlan&&ciclos===previewPlan.reps*previewPlan.sets){
+            concluirSessao(elapsed,true);
+            return;
+          }
+          if(previewPlan&&previewPlan.rest>0&&ciclos%previewPlan.reps===0){
+            descansando=true;
+            respiratoryAudio.stop();
+          }
           if(sessionUI.update(elapsed,ciclos,true)){concluirSessao(elapsed,true);return;}
         }
       }
@@ -536,6 +580,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
 
     async function iniciar(){
+      if(previewRequested&&!previewPlan)return;
       if(!executando&&!sessionUI.canStart())return;
       startRequest++;
       respiratoryAudio.setRunning(true);
@@ -550,7 +595,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         inicioFase=performance.now()-tempoAntesPausa;
         inicioSessao=performance.now();
       }else if(!executando){
-        executando=true;pausado=false;faseAtual=0;
+        executando=true;pausado=false;faseAtual=0;descansando=false;
         ciclos=0;tempoAntesPausa=0;tempoSessaoAcumulado=0;r.ciclos.textContent="0";
         sessionUI.start();
         inicioFase=performance.now();inicioSessao=performance.now();
@@ -582,18 +627,18 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       sessionUI.reset(tempoAtivo(),ciclos);
       startRequest++;
       respiratoryAudio.setRunning(false);
-      executando=false;pausado=false;cancelAnimationFrame(frameId);
+      executando=false;pausado=false;descansando=false;cancelAnimationFrame(frameId);
       faseAtual=0;ciclos=0;tempoAntesPausa=0;tempoSessaoAcumulado=0;
       r.ciclos.textContent="0";
       r.tempoSessao.textContent="00:00";
       r.fase.textContent="PRONTO";
       r.faseCard.textContent="Pronto";
       r.tempoFase.textContent=modo()==="progressivo"?"0,0":valores().inspiracao.toFixed(1).replace(".",",");
-      r.instrucao.textContent="Respire de forma confortável e sem esforço.";
+      r.instrucao.textContent=previewRequested?"Confira os tempos e inicie a prévia quando estiver pronto.":"Respire de forma confortável e sem esforço.";
       r.sphereWrap.style.transform="scale(.82)";
       r.display.style.transform=`scale(${1/.82})`;
       r.ringProgress.style.setProperty("--angle","0deg");
-      r.iniciar.disabled=false;
+      r.iniciar.disabled=previewRequested&&!previewPlan;
       r.pausar.disabled=true;
       await liberarTela();
     }
@@ -615,7 +660,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       }
     }
     const PRESETS={coerencia:[5,0,5,0],relaxamento:[4,0,6,0],"478":[4,7,8,0],diafragmatica:[4,1,6,1]};
-    const agendaUI=window.createRespiratoryAgendaUI?window.createRespiratoryAgendaUI({
+    const agendaUI=!previewRequested&&window.createRespiratoryAgendaUI?window.createRespiratoryAgendaUI({
       getCurrent:()=>({protocol:presetAtivo||'custom',times:[+r.inspiracao.value,+r.pausaCheia.value,+r.expiracao.value,+r.pausaVazia.value],...sessionUI.configuration?.(),audio:respiratoryAudio.preferences?.()||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}}),
       isBusy:()=>executando||r.iniciar.disabled,
       startPlan:iniciarAgenda
@@ -818,6 +863,17 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       else if(document.visibilityState==="visible"&&executando&&!pausado)bloquearTela();
     });
 
+    if(previewRequested){
+      document.body.classList.add("toracico-preview");
+      ["protocolDropdown","agendaDropdown","configDropdown","sessionDropdown","resetAll"].forEach(id=>document.getElementById(id).hidden=true);
+      document.querySelector(".brand h1").textContent="Guia Respiratório Pós-Cirurgia Torácica";
+      document.getElementById("toracicoPreview").hidden=false;
+      document.getElementById("toracicoPreviewInfo").textContent=previewPlan
+        ? `${previewPlan.sets} série(s) · ${previewPlan.reps} ciclo(s) por série` + (previewPlan.sets>1?` · ${previewPlan.rest.toLocaleString("pt-BR")} s entre séries`:"")
+          + " · " + previewPlan.times.map(time=>time.toLocaleString("pt-BR",{minimumFractionDigits:1})).join(" / ") + " s (inspirar / pausa / expirar / pausa)"
+        : "Configuração incompleta. Volte ao guia para preparar a sessão.";
+      if(previewPlan)previewPlan.times.forEach((time,i)=>r[previewIds[i]].value=String(time));
+    }
     aplicarPaleta();
     marcarPreset(presetDosValores());
     atualizarControles();

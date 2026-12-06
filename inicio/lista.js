@@ -89,10 +89,18 @@
     apostilaTxt:'Abrir apostila de variabilidade experimental (PDF) ↗',
     apostila:prefixo + 'assets/leituras/Variabilidade_Experimental_Guia_Visual.pdf?v=modelos-animais'
   };
+  const guiaToracico = {
+    t:'Guia Respiratório Pós-Cirurgia Torácica — Fisioterapeuta',
+    cat:'Conteúdo de Aprofundamento',
+    obj:'Selecione procedimento, acesso e objetivo. Configure e pré-visualize uma sessão respiratória com o motor de biofeedback.',
+    href:prefixo + 'guia-respiratorio-toracico-fisioterapeuta.html'
+  };
+  const extras = [ecg, espiro, plet, variab, experimental];
+  if (D.curso === 'fi') extras.push(guiaToracico);
   function render() {
     const q = norm(search.value.trim());
     let total = 0;
-    const showOptional = (filtro === 'todos' || filtro === 'optativo') && (!q || norm([ecg.t, ecg.obj, espiro.t, espiro.obj, plet.t, plet.obj, variab.t, variab.obj, experimental.t, experimental.obj, optativo.nome, 'eletrocardiograma espirometria pletismografia variabilidade frequencia cardiaca barorreflexo hrv volumes residual curvas pulmonar aprofundamento'].join(' ')).includes(q));
+    const showOptional = (filtro === 'todos' || filtro === 'optativo') && (!q || norm([...extras.flatMap(item => [item.t, item.obj]), optativo.nome, 'eletrocardiograma espirometria pletismografia variabilidade frequencia cardiaca barorreflexo hrv volumes residual curvas pulmonar aprofundamento'].join(' ')).includes(q));
     list.innerHTML = D.unidades.filter(u => filtro === 'todos' || filtro === u.id).map(u => {
       const sims = u.sims.filter(s => !q || norm([s.t, s.obj, s.cat, u.nome].join(' ')).includes(q));
       const pratica = u.pratica && (!q || norm([u.nome, u.desc].join(' ')).includes(q));
@@ -113,9 +121,9 @@
       </section>`;
     }).join('') + (showOptional ? `<section class="unit" id="u-optativo" style="--c:${cor('optativo')}" aria-labelledby="h-optativo">
         <div class="unit-side rv"><h3 id="h-optativo">${esc(optativo.nome)}</h3><p>${esc(optativo.desc)}</p></div>
-        <div class="cards">${card(optativo, ecg, 0)}${card(optativo, espiro, 1)}${card(optativo, plet, 2)}${card(optativo, variab, 3)}${card(optativo, experimental, 4)}</div>
+        <div class="cards">${extras.map((item, index) => card(optativo, item, index)).join('')}</div>
       </section>` : '');
-    if (showOptional) total += 5;
+    if (showOptional) total += extras.length;
     document.getElementById('empty').hidden = total > 0;
   }
   list.addEventListener('click', e => {
