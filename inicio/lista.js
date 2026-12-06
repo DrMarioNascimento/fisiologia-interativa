@@ -96,7 +96,13 @@
     href:prefixo + 'biofeedback-respiratorio-smartphone.html?percurso=fisioterapia&versao=fisioterapeuta'
   };
   const extras = [ecg, espiro, plet, variab, experimental];
-  if (D.curso === 'fi') extras.push(guiaToracico);
+  const biofeedbackUsuario = {
+    t:'Biofeedback Respiratório — Versão para o usuário',
+    cat:'Conteúdo de Aprofundamento',
+    obj:'Acompanhe a esfera no celular, com letras maiores e os mesmos recursos do biofeedback para smartphone.',
+    href:prefixo + 'biofeedback-respiratorio-smartphone.html?percurso=fisioterapia&versao=usuario'
+  };
+  if (D.curso === 'fi') extras.push(guiaToracico, biofeedbackUsuario);
   function render() {
     const q = norm(search.value.trim());
     let total = 0;

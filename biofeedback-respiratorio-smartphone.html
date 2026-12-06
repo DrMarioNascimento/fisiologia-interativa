@@ -110,7 +110,28 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     html.resp-focus .visual-card>:is(#respFocusMode,#respFocusElapsed,.session-live,.instruction,.control-capsule) { grid-column:2 }
     html.resp-focus .visual-card .display-time { font-size:clamp(28px,13vh,64px) }
   }
-</style></head>
+</style><style id="estilo-versao-usuario">
+  .biofeedback-usuario .brand h1 { font-size:clamp(1.65rem,6.2vw,2.1rem) }
+  .biofeedback-usuario .brand small { font-size:.875rem }
+  .biofeedback-usuario #usuarioSubtitle { margin:.45rem 0 0; color:var(--accent-light); font-size:1rem; font-weight:700 }
+  .biofeedback-usuario :is(.dropdown-toggle,.slider-name,.protocol-name,.section-title) { font-size:1.0625rem;line-height:1.3 }
+  .biofeedback-usuario :is(.dropdown-current,.slider-value,.chrono-label,.agenda-label,.agenda-check,.agenda-days label,.agenda-days legend,.agenda-next,.metric-title,.metric-sub,.session-live,.ritmo-nota,.session-panel label,.session-history summary,#respFocusElapsed) { font-size:1rem;line-height:1.42;overflow-wrap:anywhere }
+  .biofeedback-usuario :is(.dropdown-content label,.dropdown-content select,.dropdown-content input:not([type=range]):not([type=checkbox]),.dropdown-content button,.dropdown-content summary,.instruction,.resp-audio-preview,.reset-all) { font-size:1rem;line-height:1.4 }
+  .biofeedback-usuario .instruction { font-size:1.125rem;text-align:center }
+  .biofeedback-usuario .display-phase { font-size:clamp(.9rem,3.5vw,1.1rem);letter-spacing:.07em }
+  .biofeedback-usuario .display-time { font-size:clamp(3rem,11vw,4rem) }
+  .biofeedback-usuario .display-unit { font-size:1rem }
+  .biofeedback-usuario .chronometer { justify-content:center;gap:8px }
+  .biofeedback-usuario .ios-switch { flex:0 0 52px }
+  html.resp-focus .biofeedback-usuario .visual-card>.orbital { width:min(78vw,max(96px,calc(100dvh - 266px)),560px) }
+  html.resp-focus .biofeedback-usuario .visual-card .display-time { font-size:clamp(2rem,min(12vw,11vh),6rem) }
+  html.resp-focus .biofeedback-usuario .visual-card .display-phase { font-size:clamp(.75rem,3.2vw,1.05rem) }
+  @media (orientation:landscape) and (max-height:520px) {
+    html.resp-focus .biofeedback-usuario .visual-card>.orbital { width:min(40vw,72dvh,400px) }
+    html.resp-focus .biofeedback-usuario .visual-card .display-time { font-size:clamp(1.8rem,12vh,4rem) }
+  }
+</style>
+</head>
 <body>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
 
@@ -121,7 +142,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <button id="iniciar" class="icon-btn primary" title="Iniciar" aria-label="Iniciar"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M7 4.6a.7.7 0 0 1 1.06-.6l12 7.4a.7.7 0 0 1 0 1.2l-12 7.4a.7.7 0 0 1-1.06-.6z"/></svg></button>
           <button id="pausar" class="icon-btn" title="Pausar" aria-label="Pausar" disabled><span class="pause-icon" aria-hidden="true"></span></button>
           <button id="resetar" class="icon-btn danger" title="Resetar" aria-label="Resetar">↻</button>
-          <button id="telaCheia" class="icon-btn" type="button" title="Tela cheia" aria-label="Tela cheia" aria-pressed="false"><svg width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><defs><g id="respFocusEnter"><path d="M15 3h6v6m-12 12H3v-6M21 3l-7 7M3 21l7-7"/></g><g id="respFocusExit"><path d="M21 3l-7 7m0-6v6h6M3 21l7-7m0 6v-6H4"/></g></defs><use href="#respFocusEnter"/></svg></button>
+          <button id="telaCheia" class="icon-btn" type="button" title="Tela cheia" aria-label="Tela cheia" aria-pressed="false"><svg width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><defs><g id="respFocusEnter"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></g><g id="respFocusExit"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></g></defs><use href="#respFocusEnter"/></svg></button>
         </div>
 
         <div id="respFocusMode" hidden></div>
@@ -178,6 +199,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         <small>Fisiologia Interativa</small>
         <h1>Biofeedback Respiratório</h1>
         <p id="profissionalSubtitle" hidden>Versão Fisioterapeuta</p>
+        <p id="usuarioSubtitle" hidden>Versão para o usuário</p>
       </div>
 
       <div class="chronometer">
@@ -408,6 +430,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     const percursoParams=typeof location!=="undefined"&&location.pathname.endsWith("/biofeedback-respiratorio-smartphone.html")
       ? new URLSearchParams(location.search) : null;
     const profissional=percursoParams?.get("percurso")==="fisioterapia"&&percursoParams.get("versao")==="fisioterapeuta";
+    const versaoUsuario=percursoParams?.get("percurso")==="fisioterapia"&&percursoParams.get("versao")==="usuario";
     let planoClinico=null, descansando=false;
 
     function aplicarPlanoClinico(plan){
@@ -880,6 +903,11 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       return {dates:formato(inicio)+"/"+formato(fim),details:linhas.join("\n")};
     }
 
+    if(versaoUsuario){
+      document.title="Biofeedback Respiratório — Versão para o usuário";
+      document.querySelector(".app").classList.add("biofeedback-usuario");
+      document.getElementById("usuarioSubtitle").hidden=false;
+    }
     if(profissional){
       document.getElementById("agendaLocalHeading").hidden=false;
       const agendaGoogle=document.getElementById("agendaGoogle");
