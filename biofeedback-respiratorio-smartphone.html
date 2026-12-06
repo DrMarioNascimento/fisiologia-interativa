@@ -139,6 +139,18 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   .app #sessionDropdown .chronometer { width:fit-content; max-width:100%; margin:0 0 12px; flex-wrap:wrap }
   .app #configDropdown #resetAll { margin-top:12px }
 </style>
+
+<style>
+  .indicators .rpm-reference { grid-column:1/-1; padding:12px; border:1px solid #496878; border-radius:12px; color:#d8ebf5; background:#112532; font-size:12px; line-height:1.4; }
+  .indicators .rpm-reference[hidden] { display:none!important; }
+  .rpm-reference strong,.rpm-reference small { display:block; }
+  .rpm-reference dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:8px 0; gap:8px; }
+  .rpm-reference dl div { min-width:0; padding:5px; border-left:2px solid #58788b; overflow-wrap:anywhere; }
+  .rpm-reference dt { font-weight:700; color:#d6f0ff; }
+  .rpm-reference dd { margin:2px 0 0; color:#b9d0df; }
+  .rpm-reference [aria-current="true"] { border-color:var(--accent-light); background:#214257; }
+  .rpm-reference small { color:#b9d0df; font-size:11px; }
+</style>
 </head>
 <body data-biofeedback-sem-cabecalho>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
@@ -200,6 +212,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <div id="tempoSessao" class="metric-value">00:00</div>
           <div class="metric-sub">Minutos e segundos</div>
         </div>
+        <section id="rpmReference" class="rpm-reference" aria-label="Referência didática em repouso" hidden></section>
       </aside>
 
     <section id="sessionDropdown" class="dropdown-card card session-panel">
@@ -414,7 +427,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   </main>
 
   <script src="biofeedback-audio.js?v=20261124-playback"></script>
-  <script src="biofeedback-session.js?v=20261206-ritmo-compartilhado"></script>
+  <script src="biofeedback-session.js?v=20261206-referencia-semiologia"></script>
   <script src="biofeedback-agenda.js?v=20261206-ritmo-compartilhado"></script>
   <script>
     const ids=[
@@ -422,7 +435,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       "inspiracao","pausaCheia","expiracao","pausaVazia",
       "valorInspiracao","valorPausaCheia","valorExpiracao","valorPausaVazia",
       "ringProgress","sphereWrap","display","fase","tempoFase","instrucao",
-      "faseCard","rpm","ciclos","tempoSessao","iniciar","pausar","resetar",
+      "faseCard","rpm","rpmReference","ciclos","tempoSessao","iniciar","pausar","resetar",
       "telaCheia","protocolCurrent","rpmSub","notaRitmo"
     ];
     const r=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));

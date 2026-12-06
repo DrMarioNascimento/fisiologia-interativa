@@ -124,6 +124,20 @@
 
   function bindRhythm(controls,{userVersion=false}={}) {
     const outputs = ['valorInspiracao','valorPausaCheia','valorExpiracao','valorPausaVazia'];
+    const reference=controls.rpmReference;
+    const limits={low:12,restMin:14,restMax:16,high:20};
+    const ranges=[
+      {value:`&lt; ${limits.low}`,label:'Bradipneia',includes:rate=>rate<limits.low},
+      {value:`${limits.restMin}–${limits.restMax}`,label:'Destaque no slide',includes:rate=>rate>=limits.restMin&&rate<=limits.restMax},
+      {value:`&gt; ${limits.high}`,label:'Taquipneia',includes:rate=>rate>limits.high}
+    ];
+    if(!userVersion){
+      reference.innerHTML='<strong>Referência didática em repouso · irpm</strong><dl>'+
+        ranges.map(({value,label})=>`<div><dt>${value}</dt><dd>${label}</dd></div>`).join('')+
+        '</dl><small>Referência do slide · Porto, <cite>Semiologia Médica</cite>, 8ª ed., 2019.</small>';
+      reference.hidden=false;
+    }
+    const referenceRows=userVersion?[]:reference.querySelectorAll('dl div');
     const read = () => rhythmIds.map(id=>Number(controls[id].value));
     function write(times) {
       rhythmIds.forEach((id,i)=>{controls[id].value=String(times[i]);});
@@ -151,6 +165,7 @@
       const times=read(),[inspiration,,expiration]=times,{total,fr}=measureRespiratoryCycle(times);
       outputs.forEach((id,i)=>{controls[id].textContent=fixed(times[i],1);});
       controls.rpm.textContent=formatRate(fr);
+      referenceRows.forEach((row,i)=>row.setAttribute('aria-current',String(ranges[i].includes(fr))));
       controls.rpmSub.textContent=userVersion?'resp./min':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
       const roundedRate=Math.round(fr*10)/10, resonant=roundedRate>=5.5&&roundedRate<=6.5;
       controls.notaRitmo.textContent=

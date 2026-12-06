@@ -28,7 +28,7 @@ class Node {
  addEventListener(type,fn){(this.events[type]??=[]).push(fn)}
  get previousElementSibling(){return this.previousSibling??=new Node()}get nextElementSibling(){return this.nextSibling??=new Node()}
  setAttribute(name,value){this[name]=value}removeAttribute(name){delete this[name]}append(...nodes){this.children.push(...nodes)}prepend(...nodes){this.children.unshift(...nodes)}replaceChildren(...nodes){this.children=nodes}
- querySelector(){return this.button??=new Node('button')}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
+ querySelector(){return this.button??=new Node('button')}querySelectorAll(){return this.rows??=[new Node(),new Node(),new Node()]}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
 }
 function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>true, location){
  const html=fs.readFileSync(path.join(root,file),'utf8');
@@ -36,7 +36,7 @@ function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>t
  const nodes=new Map(),storage=memory(),frames=new Map();let clock=0,frame=0,beeps=0;
  const ranges={inspiracao:[2,8],pausaCheia:[0,8],expiracao:[2,10],pausaVazia:[0,5]};
  const defaults={inspiracao:'4',pausaCheia:'1',expiracao:'6',pausaVazia:'1',sessionDuration:'free',sessionCustomMinutes:'5'};
- const get=id=>{if(!nodes.has(id)){const n=new Node(id);n.value=defaults[id]??'';if(ranges[id])[n.min,n.max]=ranges[id];if(id==='protocolCurrent')n.textContent='Diafragmática';nodes.set(id,n);}return nodes.get(id)};
+ const get=id=>{if(!nodes.has(id)){const n=new Node(id);n.value=defaults[id]??'';if(ranges[id])[n.min,n.max]=ranges[id];if(id==='protocolCurrent')n.textContent='Diafragmática';if(id==='rpmReference')n.hidden=true;nodes.set(id,n);}return nodes.get(id)};
  const doc={body:new Node('body'),getElementById:get,createElement:()=>new Node(),querySelectorAll:selector=>selector==='.protocol'?protocols:[],querySelector:()=>new Node(),addEventListener(){},documentElement:new Node('html'),hidden:false,visibilityState:'visible'};
  let audioPrefs=null;const audio={unlock,setRunning(){},phase(){},stop(){},complete(){beeps++},configure(p){audioPrefs={...p};return true},preferences:()=>audioPrefs||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}};
  const context=vm.createContext({window:{localStorage:storage,createRespiratoryAudio:()=>audio,addEventListener(){},innerWidth:400,innerHeight:800},document:doc,localStorage:storage,performance:{now:()=>clock},navigator:{userAgent:'test',platform:'',maxTouchPoints:0},requestAnimationFrame(fn){frames.set(++frame,fn);return frame},cancelAnimationFrame:id=>frames.delete(id),setTimeout,clearTimeout,console,location,URLSearchParams});
@@ -171,6 +171,7 @@ test('The user edition retains its current default, units and protocol captions'
  assert.equal(p.get('rpm').textContent,'5');
  assert.equal(p.get('rpmSub').textContent,'resp./min');
  assert.equal(p.get('rpm').previousElementSibling.textContent,'Ritmo definido');
+ assert.equal(p.get('rpmReference').hidden,true);
  assert.equal(p.protocols.find(button=>button.dataset.preset==='repouso12').querySelector('.protocol-seq').textContent,'');
 });
 
@@ -180,4 +181,17 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  await p.call('iniciar()');
  for(let time=17;time<=60017;time+=17)p.tick(time);
  assert.equal(p.get('ciclos').textContent,12);
+});
+
+for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html','respirar/index.html'])test(file+': the teaching reference matches the slide and highlights the programmed rhythm',()=>{
+ const p=page(file),ref=p.get('rpmReference');
+ assert.equal(ref.hidden,false);
+ for(const content of ['&lt; 12','14–16','&gt; 20','Bradipneia','Taquipneia','Semiologia Médica'])assert.ok(ref.innerHTML.includes(content));
+ assert.equal(ref.rows[0]['aria-current'],'true');
+ p.get('pausaVazia').value='0';p.get('expiracao').value='2';p.get('expiracao').events.input[0]();
+ assert.equal(p.get('rpm').textContent,'15');
+ assert.equal(ref.rows[0]['aria-current'],'false');
+ assert.equal(ref.rows[1]['aria-current'],'true');
+ p.protocols.find(button=>button.dataset.preset==='repouso12').events.click[0]();
+ assert.ok(ref.rows.every(row=>row['aria-current']==='false'));
 });
