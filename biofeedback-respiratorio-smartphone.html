@@ -149,6 +149,14 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   .rpm-reference dd { margin:0 0 6px; }
   .rpm-reference p { margin:6px 0; }
 </style>
+
+<style>
+  .protocol .protocol-rate { color:var(--accent-light); font-size:12px; font-weight:700; line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .protocol .protocol-rate[hidden] { display:none!important; }
+  .protocol .protocol-seq { letter-spacing:0; font-size:clamp(9px,2.7vw,11px); line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .protocol .protocol-name { line-height:1.2; }
+  @media(max-width:360px){ .protocol .protocol-name { font-size:11px; } }
+</style>
 </head>
 <body data-biofeedback-sem-cabecalho>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
@@ -344,30 +352,36 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       </button>
 
       <div class="dropdown-content">
-        <div id="toracicoProtocolos" hidden><p role="status">Carregando os quatro passos de cirurgia torácica…</p></div>
+        <div id="toracicoProtocolos" hidden><p role="status">Carregando os quatro passos do atendimento…</p></div>
         <div class="protocol-grid">
           <button class="protocol" data-preset="guiado10">
             <span class="protocol-name">Ritmo guiado</span>
-            <span class="protocol-seq">10/min · 2 • 0 • 3 • 1</span>
+            <span class="protocol-rate" hidden></span>
+            <span class="protocol-seq">2 • 0 • 3 • 1</span>
           </button>
           <button class="protocol" data-preset="repouso12">
             <span class="protocol-name">Respiração em repouso</span>
-            <span class="protocol-seq">12/min · 2 • 0 • 2,5 • 0,5</span>
+            <span class="protocol-rate" hidden></span>
+            <span class="protocol-seq">2 • 0 • 2,5 • 0,5</span>
           </button>
           <button class="protocol" data-preset="coerencia">
             <span class="protocol-name">Coerência</span>
+            <span class="protocol-rate" hidden></span>
             <span class="protocol-seq">5 • 0 • 5 • 0</span>
           </button>
           <button class="protocol" data-preset="relaxamento">
             <span class="protocol-name">Relaxamento</span>
+            <span class="protocol-rate" hidden></span>
             <span class="protocol-seq">4 • 0 • 6 • 0</span>
           </button>
           <button class="protocol" data-preset="478">
             <span class="protocol-name">Técnica 4–7–8</span>
+            <span class="protocol-rate" hidden></span>
             <span class="protocol-seq">4 • 7 • 8 • 0</span>
           </button>
           <button class="protocol" data-preset="diafragmatica">
             <span class="protocol-name">Diafragmática</span>
+            <span class="protocol-rate" hidden></span>
             <span class="protocol-seq">4 • 1 • 6 • 1</span>
           </button>
         </div>
@@ -480,6 +494,16 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       if(!plan.times.every((time,i)=>Number.isInteger(time*2)&&time>=+r[rhythmIds[i]].min&&time<=+r[rhythmIds[i]].max))return false;
       planoClinico=plan;
       sincronizarRitmo(plan.times,null);
+      return true;
+    }
+
+    function abrirConfiguracaoProfissional(){
+      if(executando)return false;
+      const config=document.getElementById("configDropdown");
+      config.classList.add("open");
+      const botao=document.querySelector('[data-target="configDropdown"]');
+      botao.setAttribute("aria-expanded","true");
+      botao.focus?.();
       return true;
     }
 
@@ -768,7 +792,10 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       if(!versaoUsuario){
         const times=preset.times.map(formatRate).join(" • ");
         const rate=formatRate(measureRespiratoryCycle(preset.times).fr);
-        btn.querySelector(".protocol-seq").textContent=`${rate} irpm · ${times}`;
+        const rateLine=btn.querySelector(".protocol-rate");
+        rateLine.textContent=`${rate} irpm`;
+        rateLine.hidden=false;
+        btn.querySelector(".protocol-seq").textContent=times;
       }
       btn.addEventListener("click",()=>{
         if(planoClinico&&executando)return;
@@ -933,9 +960,9 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   <script type="module">
     if(profissional){
       const host=document.getElementById("toracicoProtocolos");
-      import("./guia-respiratorio-toracico.js?v=3")
-        .then(({montarProtocolos})=>montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico}))
-        .catch(()=>{host.textContent="Os protocolos cirúrgicos não carregaram. Recarregue a página para tentar novamente.";});
+      import("./guia-respiratorio-toracico.js?v=4")
+        .then(({montarProtocolos})=>montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,openConfiguration:abrirConfiguracaoProfissional}))
+        .catch(()=>{host.textContent="Os protocolos para atendimento não carregaram. Recarregue a página para tentar novamente.";});
     }
   </script>
 </body>

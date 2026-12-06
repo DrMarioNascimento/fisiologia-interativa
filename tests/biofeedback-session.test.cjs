@@ -28,7 +28,7 @@ class Node {
  addEventListener(type,fn){(this.events[type]??=[]).push(fn)}
  get previousElementSibling(){return this.previousSibling??=new Node()}get nextElementSibling(){return this.nextSibling??=new Node()}
  setAttribute(name,value){this[name]=value}removeAttribute(name){delete this[name]}append(...nodes){this.children.push(...nodes)}prepend(...nodes){this.children.unshift(...nodes)}replaceChildren(...nodes){this.children=nodes}
- querySelector(){return this.button??=new Node('button')}querySelectorAll(){return this.rows??=[new Node(),new Node(),new Node()]}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
+ querySelector(selector){this.selectors??=new Map();if(!this.selectors.has(selector))this.selectors.set(selector,new Node('button'));return this.selectors.get(selector)}querySelectorAll(){return this.rows??=[new Node(),new Node(),new Node()]}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
 }
 function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>true, location){
  const html=fs.readFileSync(path.join(root,file),'utf8');
@@ -131,7 +131,8 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
   button.events.click[0]();
   const id=button.dataset.preset;
   assert.equal(p.get('rpm').textContent,expected[id],id);
-  assert.ok(button.querySelector('.protocol-seq').textContent.startsWith(expected[id]+' irpm'));
+  assert.equal(button.querySelector('.protocol-rate').textContent,expected[id]+' irpm');
+  assert.equal(button.querySelector('.protocol-seq').textContent,presets[id].times.map(n=>n.toLocaleString('pt-BR')).join(' • '));
   assert.deepEqual(['inspiracao','pausaCheia','expiracao','pausaVazia'].map(key=>Number(p.get(key).value)),presets[id].times);
   assert.deepEqual(JSON.parse(p.call('JSON.stringify(fases().map(phase=>phase.dur))')),presets[id].times.filter(time=>time>0));
  }
@@ -214,4 +215,37 @@ test('Professional mode exposes Google Calendar and both navigation labels witho
  assert.equal(academic.get('toracicoProtocolos').hidden,true);
  assert.equal(academic.get('protocolDropdown').classList.contains('open'),false);
  assert.equal(academic.get('protocolToggleLabel').textContent,'');
+});
+
+test('Professional guide adapts the same four steps to the selected situation',()=>{
+ const nodes=new Map(), applied=[];let configurations=0;
+ class Choice extends Node{replaceChildren(...nodes){super.replaceChildren(...nodes);this.value=nodes[0]?.value??'';}}
+ const frame={querySelector(selector){
+  if(!nodes.has(selector))nodes.set(selector,new Choice(selector));
+  return nodes.get(selector);
+ }};
+ const document={createElement:tag=>new Node(tag)};
+ const runtime=vm.createContext({window:{respiratoryRhythm:require('../biofeedback-session.js')},document,localStorage:memory(),Option:class{constructor(label,value){Object.assign(this,{label,value});}}});
+ const source=fs.readFileSync(path.join(root,'guia-respiratorio-toracico.js'),'utf8').replace('export function montarProtocolos','function montarProtocolos');
+ vm.runInContext(source,runtime);
+ runtime.montarProtocolos(frame,{apply:p=>{applied.push(p);return true;},state:()=>({times:[2,0,3,1],plan:null,busy:false}),openConfiguration:()=>{configurations++;return true;}});
+ const el=id=>frame.querySelector('#'+id);
+ const select=(id,value)=>{const e=el(id);e.value=value;e.events.change[0]();};
+ const list=()=>el('torModels').children;
+ select('torSituation','toracica');assert.equal(el('torProcedure').children.find(x=>x.value==='lobectomia').label,'Lobectomia pulmonar');
+ select('torProcedure','lobectomia');assert.equal(el('torSurgicalBox').hidden,false);assert.equal(el('torContextBox').hidden,true);
+ select('torAccess','vats');select('torStage','Pré-operatório');select('torObjective','treino');
+ const thoracic=list().find(item=>item.id==='article');assert.match(thoracic.children[0].textContent,/Familiarização/);thoracic.children[0].events.click[0]();
+ assert.deepEqual(JSON.parse(JSON.stringify(applied[0].times)),[4,3,6,0]);
+ select('torSituation','condicao');select('torProcedure','asma');
+ assert.equal(el('torSurgicalBox').hidden,true);assert.equal(el('torContextBox').hidden,false);
+ select('torContext','programada');select('torObjective','relaxamento');
+ assert.ok(list().some(item=>item.id==='a'&&item.href.includes('ginasthma.org')));
+ list().find(item=>item.textContent==='Abrir Configuração da Respiração').events.click[0]();
+ assert.equal(configurations,1);assert.equal(applied.length,1);
+ select('torContext','aguda');assert.equal(el('torObjective').disabled,true);assert.equal(list().length,1);assert.match(list()[0].textContent,/não é indicado para crise/);
+ select('torProcedure','fibrose');select('torContext','programada');select('torObjective','secrecoes');
+ assert.ok(list().some(item=>item.id==='a'&&item.href.includes('cff.org')));assert.equal(applied.length,1);
+ select('torSituation','pre');select('torProcedure','abdominal');select('torContext','orientacao');select('torObjective','treino');
+ assert.equal(el('torSurgicalBox').hidden,true);assert.ok(list().some(item=>item.textContent==='Abrir Configuração da Respiração'));
 });
