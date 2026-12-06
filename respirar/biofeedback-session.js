@@ -34,7 +34,7 @@
     }
     return {start,update,rhythmChanged,finish,list:()=>copy(history),get active(){return !!current;},get current(){return current&&copy(current);}};
   }
-  function createUI({rhythm,onEnd,onSoundChange}) {
+  function createUI({rhythm,onEnd,onSoundChange,frequencyUnit="irpm"}) {
     const $=id=>document.getElementById(id);
     const duration=$('sessionDuration'),custom=$('sessionCustomMinutes'),customWrap=$('sessionCustomWrap'),sound=$('sessionEndSound');
     const live=$('sessionLive'),status=$('sessionStatus'),summary=$('sessionSummary'),summaryBody=$('sessionSummaryBody'),historyBody=$('sessionHistory'),end=$('sessionEnd');
@@ -54,8 +54,8 @@
     function setActive(active) {duration.disabled=active;custom.disabled=active;end.disabled=!active;}
     function rhythmText(item) {
       const times=Array.isArray(item.times)?item.times:[];
-      const total=times.reduce((sum,t)=>sum+(Number.isFinite(t)?t:0),0);
-      return (item.name||'Personalizado')+' · '+times.map(seconds=>seconds.toLocaleString('pt-BR')).join('–')+' s'+(total>0?' · '+(60/total).toLocaleString('pt-BR',{maximumFractionDigits:1})+' resp./min':'');
+      const {total,fr}=measureRespiratoryCycle(times);
+      return (item.name||'Personalizado')+' · '+times.map(seconds=>seconds.toLocaleString('pt-BR')).join('–')+' s'+(total>0?' · '+formatRate(fr)+' '+frequencyUnit:'');
     }
     function showRecord(container,record,historyItem=false) {
       const title=document.createElement('p');title.className='session-record-title';
@@ -105,14 +105,66 @@
       get active(){return model.active;}
     };
   }
-  // One full programmed cycle, including both pauses. This is not a measurement.
-  function measureRespiratoryCycle({inspiracao,pausaCheia,expiracao,pausaVazia}) {
-    const total=inspiracao+pausaCheia+expiracao+pausaVazia;
+  const rhythmIds = Object.freeze(['inspiracao','pausaCheia','expiracao','pausaVazia']);
+  const presets = Object.freeze({
+    guiado10: Object.freeze({name:'Ritmo guiado',times:Object.freeze([2,0,3,1])}),
+    repouso12: Object.freeze({name:'Respiração em repouso',times:Object.freeze([2,0,2.5,0.5])}),
+    coerencia: Object.freeze({name:'Coerência',times:Object.freeze([5,0,5,0])}),
+    relaxamento: Object.freeze({name:'Relaxamento',times:Object.freeze([4,0,6,0])}),
+    '478': Object.freeze({name:'Técnica 4–7–8',times:Object.freeze([4,7,8,0])}),
+    diafragmatica: Object.freeze({name:'Diafragmática',times:Object.freeze([4,1,6,1])})
+  });
+  // Each programmed breath contains one inspiration and one expiration, including both pauses.
+  function measureRespiratoryCycle(times) {
+    const total = times.reduce((sum,time)=>sum+time,0);
     return {total,fr:60/total};
   }
-  if(typeof module==='object'&&module.exports)module.exports={createModel,measureRespiratoryCycle};
+  const formatRate = value => value.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const fixed = (value,digits) => value.toLocaleString('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+
+  function bindRhythm(controls,{userVersion=false}={}) {
+    const outputs = ['valorInspiracao','valorPausaCheia','valorExpiracao','valorPausaVazia'];
+    const read = () => rhythmIds.map(id=>Number(controls[id].value));
+    function write(times) {
+      rhythmIds.forEach((id,i)=>{controls[id].value=String(times[i]);});
+    }
+    function updateSliders() {
+      rhythmIds.forEach(id=>{
+        const el=controls[id],min=Number(el.min),max=Number(el.max);
+        el.style.setProperty('--fill',((Number(el.value)-min)/(max-min)*100)+'%');
+      });
+    }
+    function phases() {
+      const [inspiration,hold,expiration,rest]=read();
+      return [
+        {nome:'INSPIRAR',card:'Inspiração',dur:inspiration,a:.82,b:1.42,texto:'Inspire suavemente pelo nariz.'},
+        {nome:'SEGURAR',card:'Pausa',dur:hold,a:1.42,b:1.42,texto:'Mantenha o ar sem fazer força.'},
+        {nome:'EXPIRAR',card:'Expiração',dur:expiration,a:1.42,b:.82,texto:'Expire lentamente e de forma contínua.'},
+        {nome:'PAUSAR',card:'Pausa',dur:rest,a:.82,b:.82,texto:'Relaxe antes do próximo ciclo.'}
+      ].filter(phase=>phase.dur>0);
+    }
+    function matchingPreset() {
+      const times=read();
+      return Object.keys(presets).find(id=>presets[id].times.every((time,i)=>time===times[i]))||null;
+    }
+    function render() {
+      const times=read(),[inspiration,,expiration]=times,{total,fr}=measureRespiratoryCycle(times);
+      outputs.forEach((id,i)=>{controls[id].textContent=fixed(times[i],1);});
+      controls.rpm.textContent=formatRate(fr);
+      controls.rpmSub.textContent=userVersion?'resp./min':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
+      const roundedRate=Math.round(fr*10)/10, resonant=roundedRate>=5.5&&roundedRate<=6.5;
+      controls.notaRitmo.textContent=
+        `Ritmo atual: ${fixed(fr,1)} irpm (${fixed(fr/60,2)} Hz) · ciclo de ${fixed(total,1)} s · I:E 1:${fixed(expiration/inspiration,1)} (inspiração ${fixed(inspiration,1)} s : expiração ${fixed(expiration,1)} s)`+
+        (resonant?' · faixa de respiração ressonante.':'.');
+      controls.notaRitmo.classList.toggle('ressonante',resonant);
+      updateSliders();
+    }
+    return {read,write,updateSliders,phases,matchingPreset,render};
+  }
+  const rhythmEngine=Object.freeze({presets,rhythmIds,bindRhythm,measureRespiratoryCycle,formatRate});
+  if(typeof module==='object'&&module.exports)module.exports={createModel,...rhythmEngine};
   if(root){
     root.createRespiratorySessionUI=createUI;
-    root.measureRespiratoryCycle=measureRespiratoryCycle;
+    root.respiratoryRhythm=rhythmEngine;
   }
 })(typeof window==='object'?window:null);

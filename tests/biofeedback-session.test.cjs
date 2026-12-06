@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const {createModel}=require('../biofeedback-session.js');
+const {createModel,presets}=require('../biofeedback-session.js');
 const root=path.resolve(__dirname,'..');
 const rhythm={name:'Diafragmática',times:[4,1,6,1]};
 const memory=()=>{const data=new Map();return {getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),data}};
@@ -26,7 +26,8 @@ test('Storage failure keeps a usable summary and prevents duplicate saves',()=>{
 class Node {
  constructor(id=''){this.id=id;this.value='';this.checked=false;this.textContent='';this.children=[];this.events={};this.hidden=false;this.options=[];this.min='0';this.max='10';const classes=new Set();this.classList={add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x),toggle:(x,on)=>{if(on===undefined)on=!classes.has(x);on?classes.add(x):classes.delete(x);return on}};this.style={setProperty(){}};}
  addEventListener(type,fn){(this.events[type]??=[]).push(fn)}
- setAttribute(name,value){this[name]=value}append(...nodes){this.children.push(...nodes)}prepend(...nodes){this.children.unshift(...nodes)}replaceChildren(...nodes){this.children=nodes}
+ get previousElementSibling(){return this.previousSibling??=new Node()}get nextElementSibling(){return this.nextSibling??=new Node()}
+ setAttribute(name,value){this[name]=value}removeAttribute(name){delete this[name]}append(...nodes){this.children.push(...nodes)}prepend(...nodes){this.children.unshift(...nodes)}replaceChildren(...nodes){this.children=nodes}
  querySelector(){return this.button??=new Node('button')}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
 }
 function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>true, location){
@@ -112,12 +113,12 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  const p=page(file);
  assert.equal(p.get('rpm').textContent,'10');
  assert.equal(p.get('protocolCurrent').textContent,'Ritmo guiado');
- assert.match(p.get('rpmSub').textContent,/ciclo de 6 s/);
+ assert.match(p.get('rpmSub').textContent,/1 incursão a cada 6 s/);
  p.get('expiracao').value='2.5';p.get('pausaVazia').value='0.5';
  p.call('marcarPreset(presetDosValores()); atualizarControles()');
  assert.equal(p.get('rpm').textContent,'12');
  assert.equal(p.get('protocolCurrent').textContent,'Respiração em repouso');
- assert.match(p.get('rpmSub').textContent,/ciclo de 5 s/);
+ assert.match(p.get('rpmSub').textContent,/1 incursão a cada 5 s/);
  p.call('resetTudo()');assert.equal(p.get('rpm').textContent,'10');
 });
 
@@ -128,12 +129,47 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  for(const button of p.protocols){
   assert.ok(Object.hasOwn(expected,button.dataset.preset));
   button.events.click[0]();
-  assert.equal(p.get('rpm').textContent,expected[button.dataset.preset],button.dataset.preset);
+  const id=button.dataset.preset;
+  assert.equal(p.get('rpm').textContent,expected[id],id);
+  assert.ok(button.querySelector('.protocol-seq').textContent.startsWith(expected[id]+' irpm'));
+  assert.deepEqual(['inspiracao','pausaCheia','expiracao','pausaVazia'].map(key=>Number(p.get(key).value)),presets[id].times);
+  assert.deepEqual(JSON.parse(p.call('JSON.stringify(fases().map(phase=>phase.dur))')),presets[id].times.filter(time=>time>0));
  }
  const resting=p.protocols.find(b=>b.dataset.preset==='repouso12');
  resting.events.click[0]();
  p.get('pausaVazia').value='1';
  p.get('pausaVazia').events.input[0]();
  assert.equal(p.get('rpm').textContent,'10,9');
- assert.match(p.get('rpmSub').textContent,/ciclo de 5,5 s/);
+ assert.match(p.get('rpmSub').textContent,/1 incursão a cada 5,5 s/);
+});
+
+test('Photographed professional rhythm runs six breaths in sixty seconds, and the resting preset runs twelve',async()=>{
+ const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=fisioterapeuta'};
+ const p=page(undefined,undefined,location);
+ const ids=['inspiracao','pausaCheia','expiracao','pausaVazia'];
+ [5,0,4,1].forEach((value,i)=>{
+  p.get(ids[i]).value=String(value);p.get(ids[i]).events.input[0]();
+ });
+ assert.equal(p.get('protocolCurrent').textContent,'Personalizado');
+ assert.equal(p.get('rpm').textContent,'6');
+ await p.call('iniciar()');
+ for(let time=250;time<=60000;time+=250)p.tick(time);
+ assert.equal(p.get('ciclos').textContent,6);
+ await p.call('resetar()');
+ p.protocols.find(button=>button.dataset.preset==='repouso12').events.click[0]();
+ assert.deepEqual(ids.map(id=>Number(p.get(id).value)),[2,0,2.5,0.5]);
+ assert.equal(p.get('rpm').textContent,'12');
+ await p.call('iniciar()');
+ for(let time=60250;time<=120000;time+=250)p.tick(time);
+ assert.equal(p.get('ciclos').textContent,12);
+});
+
+test('The user edition retains its current default, units and protocol captions',()=>{
+ const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=usuario'};
+ const p=page(undefined,undefined,location);
+ assert.equal(p.get('protocolCurrent').textContent,'Diafragmática');
+ assert.equal(p.get('rpm').textContent,'5');
+ assert.equal(p.get('rpmSub').textContent,'resp./min');
+ assert.equal(p.get('rpm').previousElementSibling.textContent,'Ritmo definido');
+ assert.equal(p.protocols.find(button=>button.dataset.preset==='repouso12').querySelector('.protocol-seq').textContent,'');
 });

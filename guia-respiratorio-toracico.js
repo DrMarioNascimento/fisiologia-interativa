@@ -93,6 +93,7 @@ export function montarProtocolos(host,{apply,state}){
     </details>
     <h3>Protocolos gerais</h3>
   `;
+  const {measureRespiratoryCycle,formatRate}=window.respiratoryRhythm;
   const $ = id=>host.querySelector('#'+id);
   const procedure=$('torProcedure'), access=$('torAccess'), objective=$('torObjective');
   const status=$('torStatus'), list=$('torModels'), adjustments=$('torAdjustments');
@@ -124,7 +125,7 @@ export function montarProtocolos(host,{apply,state}){
     detail.className='tor-secondary';
     detail.textContent=model.consultation
       ? 'Consulta profissional. A execução da técnica é orientada presencialmente.'
-      : `${model.stage||'Modelo local'} · ${model.times.map(nomeTempo).join(' / ')} s · ${model.reps} ciclos por série`;
+      : `${model.stage||'Modelo local'} · ${model.times.map(nomeTempo).join(' / ')} s · ${formatRate(measureRespiratoryCycle(model.times).fr)} irpm · ${model.reps} ciclos por série`;
     article.append(detail);
     if(model.source){
       const source=document.createElement('a');
