@@ -148,6 +148,16 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   .rpm-reference dt { font-weight:700; }
   .rpm-reference dd { margin:0 0 6px; }
   .rpm-reference p { margin:6px 0; }
+  #referenciasApoio { grid-column:1/-1; min-width:0; padding:4px 16px; }
+  #referenciasApoio[hidden] { display:none!important; }
+  #referenciasApoio[open] { padding-bottom:14px; }
+  #referenciasApoio summary { cursor:pointer; min-height:44px; padding:8px 0; font-weight:700; }
+  #referenciasApoio label { display:grid; gap:6px; }
+  #referenciasApoio select { min-height:44px; max-width:100%; width:100%; font:inherit; color:inherit; border:1px solid #67899f; border-radius:8px; padding:8px; background:#091a28; }
+  #torRefList ul { margin:10px 0; padding-inline-start:20px; }
+  #torRefList li { margin:6px 0; overflow-wrap:anywhere; }
+  #torRefList a { color:var(--accent-light,#d8ebf5); }
+  #torRefList p { margin:8px 0 0; font-size:.875rem; }
 </style>
 
 <style>
@@ -448,6 +458,14 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         <button id="resetAll" class="reset-inline" type="button">↻ Redefinir tudo</button>
       </div>
     </section>
+
+    <details class="card" id="referenciasApoio" hidden>
+      <summary>Referências de apoio</summary>
+      <label>Situação
+        <select id="torRefSituation"></select>
+      </label>
+      <div id="torRefList" aria-live="polite"></div>
+    </details>
 
     <footer class="signature">
       Mário César Nascimento ©
@@ -988,8 +1006,11 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   <script type="module">
     if(profissional){
       const host=document.getElementById("toracicoProtocolos");
-      import("./guia-respiratorio-toracico.js?v=5")
-        .then(({montarProtocolos})=>montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,openConfiguration:abrirConfiguracaoProfissional,changeContext:trocarContextoProfissional}))
+      import("./guia-respiratorio-toracico.js?v=6")
+        .then(({montarProtocolos,montarReferencias})=>{
+          montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,openConfiguration:abrirConfiguracaoProfissional,changeContext:trocarContextoProfissional});
+          montarReferencias(document.getElementById("referenciasApoio"));
+        })
         .catch(()=>{host.textContent="Os protocolos para atendimento não carregaram. Recarregue a página para tentar novamente.";});
     }
   </script>

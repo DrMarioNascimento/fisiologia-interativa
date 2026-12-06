@@ -20,12 +20,28 @@ const referencias = {
   cardiaca: 'https://www.providencehealthcare.org/sites/default/files/2025-04/Heart%20Surgery%20Manual.pdf#page=20',
   preparo: 'https://www.guysandstthomas.nhs.uk/health-information/physiotherapy-heart-surgery'
 };
+const etapasToracicas = {toracicaPre:'Pré-operatório', toracicaPos:'Pós-operatório'};
+const situacoesToracicas = Object.entries(etapasToracicas).map(([id,etapa])=>[id,etapa+' torácico']);
+const fontesPorSituacao = {
+  toracicaPre:[
+    ['NHS Golden Jubilee · Preparação para cirurgia pulmonar',referencias.preparoPulmonar],
+    ['Guy’s and St Thomas’ NHS · Fisioterapia e cirurgia cardíaca',referencias.preparo]
+  ],
+  toracicaPos:[
+    ['Norfolk and Norwich University Hospitals · Fisioterapia após cirurgia torácica',referencias.pulmonar],
+    ['Providence Health Care · Manual de cirurgia cardíaca',referencias.cardiaca]
+  ],
+  condicao:[
+    ['Asma · GINA: papel complementar dos exercícios respiratórios','https://ginasthma.org/wp-content/uploads/2026/05/GINA-2026-Strategy-Report-WMS.pdf#page=70'],
+    ['Fibrose cística · Cystic Fibrosis Foundation: cuidado individualizado','https://www.cff.org/medical-professionals/cf-airway-clearance-therapies-clinical-care-guidelines']
+  ]
+};
 const pulmonar = ['lobectomia','segmentectomia'], cardiaca = ['valvar','coronaria'];
 const modelos = [
-  {id:'pulmonar-pre', title:'Familiarização com pausa de 3 s', objective:'treino', stage:'Pré-operatório', procedures:pulmonar, cases:['toracotomia','vats','rats'], source:'preparoPulmonar', times:[4,3,6,0], reps:3},
-  {id:'pulmonar-pos', title:'Expansão com pausa de 3 s', objective:'expansao', stage:'Pós-operatório', procedures:pulmonar, cases:['toracotomia','vats','rats'], source:'pulmonar', times:[4,3,6,0], reps:3},
-  {id:'cardiaca-pos', title:'Expansão com pausa de 2 s', objective:'expansao', stage:'Pós-operatório', procedures:cardiaca, cases:['esternotomia','toracotomia','rats'], source:'cardiaca', times:[4,2,6,0], reps:5},
-  {id:'cardiaca-pre', title:'Familiarização com pausa de 2 s', objective:'treino', stage:'Pré-operatório', procedures:cardiaca, cases:['esternotomia','toracotomia','rats'], source:'preparo', times:[4,2,6,0], reps:3},
+  {id:'pulmonar-pre', title:'Familiarização com pausa de 3 s', objective:'treino', stage:'Pré-operatório', procedures:pulmonar, cases:['toracotomia','vats','rats'], times:[4,3,6,0], reps:3},
+  {id:'pulmonar-pos', title:'Expansão com pausa de 3 s', objective:'expansao', stage:'Pós-operatório', procedures:pulmonar, cases:['toracotomia','vats','rats'], times:[4,3,6,0], reps:3},
+  {id:'cardiaca-pos', title:'Expansão com pausa de 2 s', objective:'expansao', stage:'Pós-operatório', procedures:cardiaca, cases:['esternotomia','toracotomia','rats'], times:[4,2,6,0], reps:5},
+  {id:'cardiaca-pre', title:'Familiarização com pausa de 2 s', objective:'treino', stage:'Pré-operatório', procedures:cardiaca, cases:['esternotomia','toracotomia','rats'], times:[4,2,6,0], reps:3},
   {id:'tosse', title:'Tosse e expiração forçada', objective:'secrecoes', stage:'Pré ou pós-operatório', procedures:[...pulmonar,...cardiaca], consultation:true}
 ];
 const nomeTempo = value => value.toLocaleString('pt-BR',{minimumFractionDigits:1});
@@ -47,13 +63,36 @@ const contexts={
   treino:{label:'Relaxamento ou treino respiratório',choices:[['individual','Sessão individual'],['grupo','Sessão em grupo']],contextLabel:'Forma de prática',contexts:[['supervisionada','Supervisionada'],['orientada','Já orientada pelo profissional']],goals:trainingGoals}
 };
 
+export function montarReferencias(host){
+  const situacao=host.querySelector('#torRefSituation'), painel=host.querySelector('#torRefList');
+  const opcoes=[...situacoesToracicas,['condicao','Condição respiratória']];
+  situacao.replaceChildren(new Option('Selecione',''),...opcoes.map(([id,label])=>new Option(label,id)));
+  situacao.addEventListener('change',()=>{
+    painel.replaceChildren();
+    const fontes=fontesPorSituacao[situacao.value];
+    if(!fontes)return;
+    const lista=document.createElement('ul');
+    for(const [titulo,url] of fontes){
+      const item=document.createElement('li'), link=document.createElement('a');
+      link.textContent=titulo;link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+      item.append(link);lista.append(item);
+    }
+    painel.append(lista);
+    if(etapasToracicas[situacao.value]){
+      const nota=document.createElement('p');
+      nota.textContent='Nos modelos torácicos, a pausa e o número de ciclos se baseiam nas fontes. Os tempos de inspiração e expiração são ajustáveis.';
+      painel.append(nota);
+    }
+  });
+  host.hidden=false;
+}
+
 export function montarProtocolos(host,{apply,state,openConfiguration,changeContext}){
   host.innerHTML = `
     <style>
       #toracicoProtocolos { display:grid; gap:12px; margin-bottom:14px; }
       #toracicoProtocolos[hidden], #toracicoProtocolos [hidden] { display:none!important; }
       #toracicoProtocolos :is(h3,p) { margin:0; overflow-wrap:anywhere; }
-      #toracicoProtocolos a { color:var(--accent-light); }
       #toracicoProtocolos .tor-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
       @media(min-width:640px){ #toracicoProtocolos .tor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
       #toracicoProtocolos .tor-box { min-width:0; padding:10px; border:1px solid #57778a; border-radius:10px; background:#112838; color:#eef8ff; }
@@ -82,9 +121,7 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
         <label><span class="tor-num">3.</span> Via de acesso
           <select id="torAccess" disabled></select>
         </label>
-        <label>Etapa da cirurgia
-          <select id="torStage"><option value="">Pré e pós-operatório</option><option value="Pré-operatório">Pré-operatório</option><option value="Pós-operatório">Pós-operatório</option></select>
-        </label>
+        <p class="tor-secondary" id="torSurgicalContext" hidden></p>
         <details id="torDetails">
           <summary>Detalhes do acesso</summary>
           <p class="tor-secondary" id="torHint">Selecione a via para ver os campos pertinentes.</p>
@@ -120,15 +157,16 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
   const {measureRespiratoryCycle,formatRate}=window.respiratoryRhythm;
   const $ = id=>host.querySelector('#'+id);
   const situation=$('torSituation'), procedure=$('torProcedure'), access=$('torAccess'), objective=$('torObjective');
-  const stage=$('torStage'), context=$('torContext');
+  const context=$('torContext');
   const status=$('torStatus'), list=$('torModels'), adjustments=$('torAdjustments');
   const setOptions=(el,label,data)=>el.replaceChildren(new Option(label,''),...data.map(([value,title])=>new Option(title,value)));
-  const thoracic=()=>situation.value==='toracica';
+  const stage=()=>etapasToracicas[situation.value];
+  const thoracic=()=>Boolean(stage());
   const ready=()=>procedure.value&&(thoracic()||context.value&&context.value!=='aguda'&&objective.value);
   const key=()=>thoracic()
-    ? `guiaToracico.integrado.v1.${procedure.value}.${access.value}`
+    ? `guiaToracico.integrado.v2.${situation.value}.${procedure.value}.${access.value}`
     : `guiaRespiratorio.profissional.v1.${situation.value}.${procedure.value}.${context.value}.${objective.value}`;
-  setOptions(situation,'Selecione',[['toracica','Cirurgia torácica'],...Object.entries(contexts).map(([id,info])=>[id,info.label])]);
+  setOptions(situation,'Selecione',[...situacoesToracicas,...Object.entries(contexts).map(([id,info])=>[id,info.label])]);
   setOptions(access,'Todas as vias',[]);
 
   function readLocal(){
@@ -136,11 +174,13 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
       const raw=JSON.parse(localStorage.getItem(key()));
       if(validPlan(raw))return raw;
       if(!thoracic())return null;
+      const anterior=JSON.parse(localStorage.getItem(`guiaToracico.integrado.v1.${procedure.value}.${access.value}`));
+      if(validPlan(anterior)&&(!anterior.stage||anterior.stage===stage()))return {...anterior,legacy:!anterior.stage};
       for(const id of ['livre','continua','sustentada']){
         const previous=JSON.parse(localStorage.getItem(`guiaToracico.modelo.v1.${procedure.value}.${access.value}.${id}`));
         if(!previous)continue;
         const plan={...previous,times:['inspiracao','pausaCheia','expiracao','pausaVazia'].map(k=>previous[k])};
-        if(validPlan(plan))return plan;
+        if(validPlan(plan)&&(!plan.stage||plan.stage===stage()))return {...plan,legacy:!plan.stage};
       }
     }catch{}
     return null;
@@ -157,17 +197,6 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
       ? 'Consulta profissional. A execução da técnica é orientada presencialmente.'
       : `${model.stage||'Modelo local'} · ${model.times.map(nomeTempo).join(' / ')} s · ${formatRate(measureRespiratoryCycle(model.times).fr)} irpm · ${model.reps} ciclos por série`;
     article.append(detail);
-    if(model.source){
-      const source=document.createElement('a');
-      source.href=referencias[model.source];
-      source.target='_blank';
-      source.rel='noopener noreferrer';
-      source.textContent='Referência clínica';
-      const caption=document.createElement('p');
-      caption.className='tor-secondary';
-      caption.append('O guia reproduz o trecho de respiração ritmada. A pausa e os ciclos seguem a referência. Os tempos de entrada e saída do ar são ajustáveis. ',source);
-      article.append(caption);
-    }
     if(!model.consultation){
       title.type='button';
       title.addEventListener('click',()=>loadModel(model));
@@ -201,13 +230,6 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
       info.className='tor-secondary';
       info.textContent='O profissional define os tempos. Esta seleção não prescreve um exercício nem substitui o plano de cuidado.';
       list.append(info);
-      if(situation.value==='condicao'&&['asma','fibrose'].includes(procedure.value)){
-        const source=document.createElement('a');
-        const asthma=procedure.value==='asma';
-        source.href=asthma?'https://ginasthma.org/wp-content/uploads/2026/05/GINA-2026-Strategy-Report-WMS.pdf#page=70':'https://www.cff.org/medical-professionals/cf-airway-clearance-therapies-clinical-care-guidelines';
-        source.textContent=asthma?'Referência: GINA · papel complementar dos exercícios':'Referência: Cystic Fibrosis Foundation · cuidado individualizado';
-        source.target='_blank';source.rel='noopener noreferrer';list.append(source);
-      }
       const configure=document.createElement('button');
       configure.type='button';configure.textContent='Abrir Configuração da Respiração';
       configure.addEventListener('click',()=>{
@@ -217,18 +239,18 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
     } else {
       const available=modelos.filter(model=>model.procedures.includes(procedure.value)&&
         (!access.value||!model.cases||model.cases.includes(access.value))&&(!objective.value||model.objective===objective.value)&&
-        (!stage.value||model.consultation||model.stage===stage.value));
+        (model.consultation||model.stage===stage()));
       for(const model of available)addModel(model);
     }
     const local=readLocal();
-    if(local&&(!objective.value||objective.value===local.objective))addModel({...local,title:'Modelo guardado'});
+    if(local&&(!objective.value||objective.value===local.objective))addModel({...local,title:local.legacy?'Modelo guardado (sem etapa definida)':'Modelo guardado'});
     if(thoracic()&&!list.children.length){
       const message=document.createElement('p');
       message.className='tor-secondary';
       message.textContent='Os modelos disponíveis não cobrem esta combinação. Você pode definir o ritmo na Configuração da Respiração e guardá-lo para este procedimento.';
       list.append(message);
     }
-    if(!local){
+    if(!local||local.legacy){
       const save=document.createElement('button');
       save.type='button';
       save.textContent='Guardar a configuração atual como modelo';
@@ -273,17 +295,18 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
     $('torContextLabel').textContent=info?.contextLabel||'Contexto';
     setOptions(context,'Selecione',info?.contexts||[]);
     setOptions(objective,surgical?'Todos os objetivos':'Selecione',surgical?surgeryGoals:info?.goals||[]);
-    stage.value='';
     changed();
   });
   procedure.addEventListener('change',()=>{
     const selected=Boolean(procedure.value), surgical=thoracic();
     $('torSurgicalBox').hidden=!selected||!surgical;
+    const preparacao=$('torSurgicalContext');
+    preparacao.hidden=stage()!=='Pré-operatório';
+    preparacao.textContent=preparacao.hidden?'':'Preparação para os exercícios respiratórios do pós-operatório.';
     $('torContextBox').hidden=!selected||surgical;
     $('torObjectiveBox').hidden=!selected;
     context.value='';context.disabled=!selected||surgical;
     objective.value='';objective.disabled=!surgical;
-    stage.value='';
     setOptions(access,'Todas as vias',(surgical?procedures[procedure.value]?.[1]||[]:[]).map(id=>[id,accesses[id][0]]));
     access.disabled=!selected||!surgical;
     $('torDetails').open=false;
@@ -291,7 +314,6 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
     changed();
   });
   access.addEventListener('change',()=>{updateDetails();changed();});
-  stage.addEventListener('change',changed);
   objective.addEventListener('change',changed);
   context.addEventListener('change',()=>{
     objective.value='';
