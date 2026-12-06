@@ -141,15 +141,13 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 </style>
 
 <style>
-  .indicators .rpm-reference { grid-column:1/-1; padding:12px; border:1px solid #496878; border-radius:12px; color:#d8ebf5; background:#112532; font-size:12px; line-height:1.4; }
-  .indicators .rpm-reference[hidden] { display:none!important; }
-  .rpm-reference strong,.rpm-reference small { display:block; }
-  .rpm-reference dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:8px 0; gap:8px; }
-  .rpm-reference dl div { min-width:0; padding:5px; border-left:2px solid #58788b; overflow-wrap:anywhere; }
-  .rpm-reference dt { font-weight:700; color:#d6f0ff; }
-  .rpm-reference dd { margin:2px 0 0; color:#b9d0df; }
-  .rpm-reference [aria-current="true"] { border-color:var(--accent-light); background:#214257; }
-  .rpm-reference small { color:#b9d0df; font-size:11px; }
+  .rpm-reference { margin-top:12px; font-size:12px; line-height:1.5; }
+  .rpm-reference[hidden] { display:none!important; }
+  .rpm-reference summary { cursor:pointer; padding:9px 0; color:var(--accent-light,#d8ebf5); }
+  .rpm-reference dl { margin:6px 0; }
+  .rpm-reference dt { font-weight:700; }
+  .rpm-reference dd { margin:0 0 6px; }
+  .rpm-reference p { margin:6px 0; }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="ef-simuladores.css"><style>[hidden]{display:none!important}.app-offline{padding:16px}.app-offline h2{font-size:16px;margin:0 0 10px}.app-offline p{font-size:13px;color:#b9d0df;line-height:1.6}.app-offline button{min-height:44px;border:1px solid #64879d;border-radius:12px;background:linear-gradient(#36576c,#172d3e);padding:10px 14px;margin:6px 4px 0 0}.app-offline .offline-actions{display:flex;flex-direction:column;align-items:flex-start;gap:24px;margin-top:20px}.app-offline .offline-actions button{margin:0}.app-offline .offline-actions details{align-self:stretch;margin:0!important}.app-offline summary{padding:10px 12px;min-height:44px;box-sizing:border-box}.app-offline li{font-size:13px;line-height:1.7;color:#b9d0df}</style></head>
 <body data-biofeedback-sem-cabecalho>
@@ -212,7 +210,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <div id="tempoSessao" class="metric-value">00:00</div>
           <div class="metric-sub">Minutos e segundos</div>
         </div>
-        <section id="rpmReference" class="rpm-reference" aria-label="Referência didática em repouso" hidden></section>
       </aside>
 
     <section id="sessionDropdown" class="dropdown-card card session-panel">
@@ -243,8 +240,22 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     </section>
 
     <section id="agendaDropdown" class="dropdown-card card agenda-panel">
-      <button class="dropdown-toggle" data-target="agendaDropdown" type="button"><span class="left"><span aria-hidden="true">▦</span><span>Minha agenda</span></span><span><span id="agendaCurrent" class="dropdown-current">Não configurada</span><span class="chevron" aria-hidden="true">▼</span></span></button>
+      <button class="dropdown-toggle" data-target="agendaDropdown" type="button"><span class="left"><span aria-hidden="true">▦</span><span id="agendaToggleLabel">Minha agenda</span></span><span><span id="agendaCurrent" class="dropdown-current">Não configurada</span><span class="chevron" aria-hidden="true">▼</span></span></button>
       <div class="dropdown-content">
+        <form id="agendaGoogle" class="agenda-google" action="https://calendar.google.com/calendar/r/eventedit" method="get" target="_blank" rel="noopener noreferrer" aria-labelledby="agendaGoogleTitle" hidden>
+          <h3 id="agendaGoogleTitle" class="agenda-section-title">Google Agenda: agendar por atendimento</h3>
+          <p class="ritmo-nota">Escolha a data e o horário de cada atendimento. O evento abre com o resumo do protocolo carregado para você revisar e salvar no Google Agenda. Isso não altera a rotina semanal deste aparelho.</p>
+          <p class="ritmo-nota">Não inclua nome, diagnóstico ou outros dados que identifiquem o paciente.</p>
+          <label class="agenda-label" for="agendaGoogleDate">Data do atendimento</label><input id="agendaGoogleDate" type="date" required>
+          <label class="agenda-label" for="agendaGoogleTime">Horário do atendimento</label><input id="agendaGoogleTime" type="time" required>
+          <label class="agenda-label" for="agendaGoogleDuration">Duração do atendimento em minutos</label><input id="agendaGoogleDuration" type="number" min="1" max="180" step="1" inputmode="numeric" required>
+          <input type="hidden" name="action" value="TEMPLATE">
+          <input type="hidden" name="text" value="Sessão de fisioterapia">
+          <input type="hidden" name="dates" id="agendaGoogleDates">
+          <input type="hidden" name="details" id="agendaGoogleDetails">
+          <button class="resp-audio-preview" type="submit">Adicionar ao Google Agenda</button>
+          <p id="agendaGoogleStatus" class="ritmo-nota" role="status"></p>
+        </form>
         <div id="agendaLocalHeading" hidden>
           <h3 class="agenda-section-title">Neste aparelho: horário fixo semanal</h3>
           <p class="ritmo-nota">Escolha um horário e os dias da semana em que ele se repete. Toque em Salvar agenda para guardar a rotina neste navegador.</p>
@@ -274,20 +285,6 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         <button id="agendaStart" class="resp-audio-preview" type="button" disabled>Iniciar sessão planejada</button>
         <p id="agendaStatus" class="ritmo-nota" role="status"></p>
         <p class="ritmo-nota">A agenda fica salva neste aparelho. Você pode iniciar quando preferir. As notificações com o aplicativo fechado serão acrescentadas na versão nativa.</p>
-        <form id="agendaGoogle" class="agenda-google" action="https://calendar.google.com/calendar/r/eventedit" method="get" target="_blank" rel="noopener noreferrer" aria-labelledby="agendaGoogleTitle" hidden>
-          <h3 id="agendaGoogleTitle" class="agenda-section-title">Google Agenda: agendar por atendimento</h3>
-          <p class="ritmo-nota">Escolha a data e o horário de cada atendimento. O evento abre com o resumo do protocolo carregado para você revisar e salvar no Google Agenda. Isso não altera a rotina semanal deste aparelho.</p>
-          <p class="ritmo-nota">Não inclua nome, diagnóstico ou outros dados que identifiquem o paciente.</p>
-          <label class="agenda-label" for="agendaGoogleDate">Data do atendimento</label><input id="agendaGoogleDate" type="date" required>
-          <label class="agenda-label" for="agendaGoogleTime">Horário do atendimento</label><input id="agendaGoogleTime" type="time" required>
-          <label class="agenda-label" for="agendaGoogleDuration">Duração do atendimento em minutos</label><input id="agendaGoogleDuration" type="number" min="1" max="180" step="1" inputmode="numeric" required>
-          <input type="hidden" name="action" value="TEMPLATE">
-          <input type="hidden" name="text" value="Sessão de fisioterapia">
-          <input type="hidden" name="dates" id="agendaGoogleDates">
-          <input type="hidden" name="details" id="agendaGoogleDetails">
-          <button class="resp-audio-preview" type="submit">Adicionar ao Google Agenda</button>
-          <p id="agendaGoogleStatus" class="ritmo-nota" role="status"></p>
-        </form>
       </div>
     </section>
 
@@ -332,7 +329,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       <button class="dropdown-toggle" data-target="protocolDropdown">
         <span class="left">
           <span>🫁</span>
-          <span>Protocolos Respiratórios</span>
+          <span id="protocolToggleLabel">Protocolos Respiratórios</span>
         </span>
         <span>
           <span id="protocolCurrent" class="dropdown-current">Ritmo guiado</span>
@@ -415,6 +412,16 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           </div>
         </div>
         <p class="ritmo-nota" id="notaRitmo"></p>
+        <details id="rpmReference" class="rpm-reference" hidden>
+          <summary>Referência respiratória em repouso</summary>
+          <dl>
+            <dt>12 a 20 incursões/min</dt><dd>Faixa de referência para o adulto em repouso.</dd>
+            <dt>10 incursões/min ou menos</dt><dd>Bradipneia no critério didático adotado. Entre 10 e 12, o valor está abaixo da faixa de referência.</dd>
+            <dt>Acima de 20 incursões/min</dt><dd>Taquipneia.</dd>
+          </dl>
+          <p>O valor no card é o ritmo programado do exercício, não uma medição da respiração nem um diagnóstico.</p>
+          <small>Faixa de 12 a 20: <a href="https://www.gov.br/saude/pt-br/composicao/saes/samu-192/publicacoes/protocolo-de-suporte-basico-de-vida-1-2.pdf#page=163" target="_blank" rel="noopener noreferrer">SAMU 192, BP12</a>. No slide de Porto, <cite>Semiologia Médica</cite>, 8ª ed., 2019, o destaque é 14 a 16.</small>
+        </details>
         <p class="ritmo-nota"><strong>Respiração ressonante:</strong> cerca de 5,5–6 respirações por minuto (≈ 0,1 Hz) maximiza a variabilidade da frequência cardíaca, porque a arritmia sinusal respiratória entra em ressonância com o barorreflexo. O protocolo Coerência (5-0-5-0) corresponde a 6 irpm.</p>
         <p class="ritmo-nota"><strong>Diafragmática</strong> descreve o padrão muscular (o abdome se expande ao inspirar e o tórax quase não se move), não os tempos; 4-1-6-1 é apenas um ritmo de partida. <strong>I:E</strong> compara a duração da inspiração com a da expiração, sem as pausas.</p>
         <button id="resetAll" class="reset-inline" type="button">↻ Redefinir tudo</button>
@@ -895,6 +902,8 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       const agendaGoogle=document.getElementById("agendaGoogle");
       const campo=id=>document.getElementById("agendaGoogle"+id);
       agendaGoogle.hidden=false;
+      document.getElementById("agendaToggleLabel").textContent="Minha agenda / Google Agenda";
+      document.getElementById("protocolToggleLabel").textContent="Protocolos Respiratórios · 1 a 4";
       agendaGoogle.addEventListener("submit",event=>{
         const {plan,times}=estadoClinico();
         const dados=dadosEventoGoogle(campo("Date").value,campo("Time").value,campo("Duration").valueAsNumber,

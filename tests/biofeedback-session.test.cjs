@@ -183,15 +183,28 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  assert.equal(p.get('ciclos').textContent,12);
 });
 
-for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html','respirar/index.html'])test(file+': the teaching reference matches the slide and highlights the programmed rhythm',()=>{
- const p=page(file),ref=p.get('rpmReference');
- assert.equal(ref.hidden,false);
- for(const content of ['&lt; 12','14–16','&gt; 20','Bradipneia','Taquipneia','Semiologia Médica'])assert.ok(ref.innerHTML.includes(content));
- assert.equal(ref.rows[0]['aria-current'],'true');
- p.get('pausaVazia').value='0';p.get('expiracao').value='2';p.get('expiracao').events.input[0]();
- assert.equal(p.get('rpm').textContent,'15');
- assert.equal(ref.rows[0]['aria-current'],'false');
- assert.equal(ref.rows[1]['aria-current'],'true');
- p.protocols.find(button=>button.dataset.preset==='repouso12').events.click[0]();
- assert.ok(ref.rows.every(row=>row['aria-current']==='false'));
+for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html','respirar/index.html'])test(file+': resting reference is optional and separate from the exercise rate',()=>{
+ const p=page(file);
+ assert.equal(p.get('rpmReference').hidden,false);
+ const html=fs.readFileSync(path.join(root,file),'utf8');
+ assert.match(html,/<details id="rpmReference" class="rpm-reference" hidden>/);
+ assert.match(html,/12 a 20 incursões\/min/);
+ assert.match(html,/10 incursões\/min ou menos/);
+ assert.match(html,/Acima de 20 incursões\/min/);
+ const sliders=['inspiracao','pausaCheia','expiracao','pausaVazia'];
+ [5,1,5,1].forEach((value,i)=>{const slider=p.get(sliders[i]);slider.value=String(value);slider.events.input[0]();});
+ assert.equal(p.get('rpm').textContent,'5');
+ [2,0,3,1].forEach((value,i)=>{const slider=p.get(sliders[i]);slider.value=String(value);slider.events.input[0]();});
+ assert.equal(p.get('rpm').textContent,'10');
+});
+
+test('Professional mode exposes Google Calendar and both navigation labels without showing them on the academic page',()=>{
+ const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=fisioterapeuta'};
+ const p=page(undefined,undefined,location);
+ assert.equal(p.get('agendaGoogle').hidden,false);
+ assert.match(p.get('agendaToggleLabel').textContent,/Google Agenda/);
+ assert.match(p.get('protocolToggleLabel').textContent,/1 a 4/);
+ const academic=page(undefined,undefined,{...location,search:'?percurso=fisioterapia'});
+ assert.equal(academic.get('agendaToggleLabel').textContent,'');
+ assert.equal(academic.get('protocolToggleLabel').textContent,'');
 });
