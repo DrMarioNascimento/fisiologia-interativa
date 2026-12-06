@@ -2,8 +2,8 @@
 (function(root){
  'use strict';
  const KEY='respiratoryAgenda.v1';
- const PRESETS={coerencia:[5,0,5,0],relaxamento:[4,0,6,0],'478':[4,7,8,0],diafragmatica:[4,1,6,1]};
- const NAMES={coerencia:'Coerência',relaxamento:'Relaxamento','478':'Técnica 4–7–8',diafragmatica:'Diafragmática',custom:'Personalizado'};
+ const PRESETS={coerencia:[5,0,5,0],relaxamento:[4,0,6,0],'478':[4,7,8,0],diafragmatica:[4,1,6,1],guiado10:[2,0,3,1],repouso12:[2,0,2.5,0.5]};
+ const NAMES={coerencia:'Coerência',relaxamento:'Relaxamento','478':'Técnica 4–7–8',diafragmatica:'Diafragmática',guiado10:'Ritmo guiado',repouso12:'Respiração em repouso',custom:'Personalizado'};
  const DAYS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
  function normalize(input){
   if(!input||typeof input!=='object')throw Error('Preencha as escolhas da agenda.');

@@ -162,8 +162,8 @@ Plataformas:
 
         <div class="metric">
           <div class="metric-title" title="Incursões respiratórias por minuto (irpm)">Incursões/min</div>
-          <div id="rpm" class="metric-value">5,0</div>
-          <div class="metric-sub" id="rpmSub">Frequência programada · I:E 1:1,5</div>
+          <div id="rpm" class="metric-value">10</div>
+          <div class="metric-sub" id="rpmSub">Frequência programada · ciclo de 6 s</div>
         </div>
 
         <div class="metric">
@@ -221,7 +221,7 @@ Plataformas:
           <label><input id="agendaDay0" type="checkbox" value="0"> Dom</label>
         </fieldset>
         <label class="agenda-label" for="agendaTime">Horário da sessão</label><input id="agendaTime" type="time" value="08:00" required>
-        <label class="agenda-label" for="agendaProtocol">Protocolo planejado</label><select id="agendaProtocol"><option value="coerencia">Coerência</option><option value="relaxamento">Relaxamento</option><option value="478">Técnica 4–7–8</option><option value="diafragmatica">Diafragmática</option><option value="custom">Personalizado · ritmo copiado da sessão</option></select>
+        <label class="agenda-label" for="agendaProtocol">Protocolo planejado</label><select id="agendaProtocol"><option value="coerencia">Coerência</option><option value="relaxamento">Relaxamento</option><option value="478">Técnica 4–7–8</option><option value="diafragmatica">Diafragmática</option><option value="guiado10">Ritmo guiado (10/min)</option><option value="repouso12">Respiração em repouso (12/min)</option><option value="custom">Personalizado · ritmo copiado da sessão</option></select>
         <p id="agendaRhythm" class="ritmo-nota"></p>
         <label class="agenda-label" for="agendaDuration">Duração planejada</label><select id="agendaDuration"><option value="free">Tempo livre</option><option value="3">3 minutos</option><option value="5" selected>5 minutos</option><option value="10">10 minutos</option><option value="custom">Personalizada</option></select>
         <div id="agendaCustomWrap" hidden><label class="agenda-label" for="agendaMinutes">Minutos planejados (1 a 180)</label><input id="agendaMinutes" type="number" min="1" max="180" step="1" value="5" inputmode="numeric"></div>
@@ -281,13 +281,21 @@ Plataformas:
           <span>Protocolos Respiratórios</span>
         </span>
         <span>
-          <span id="protocolCurrent" class="dropdown-current">Diafragmática</span>
+          <span id="protocolCurrent" class="dropdown-current">Ritmo guiado</span>
           <span class="chevron">▼</span>
         </span>
       </button>
 
       <div class="dropdown-content">
         <div class="protocol-grid">
+          <button class="protocol" data-preset="guiado10">
+            <span class="protocol-name">Ritmo guiado</span>
+            <span class="protocol-seq">10/min · 2 • 0 • 3 • 1</span>
+          </button>
+          <button class="protocol" data-preset="repouso12">
+            <span class="protocol-name">Respiração em repouso</span>
+            <span class="protocol-seq">12/min · 2 • 0 • 2,5 • 0,5</span>
+          </button>
           <button class="protocol" data-preset="coerencia">
             <span class="protocol-name">Coerência</span>
             <span class="protocol-seq">5 • 0 • 5 • 0</span>
@@ -322,25 +330,25 @@ Plataformas:
           <div class="slider-box">
             <div class="slider-head">
               <span class="slider-name">Inspiração</span>
-              <span class="slider-value"><span id="valorInspiracao">4,0</span> s</span>
+              <span class="slider-value"><span id="valorInspiracao">2,0</span> s</span>
             </div>
-            <input id="inspiracao" aria-label="Inspiração" type="range" min="2" max="8" value="4" step="0.5">
+            <input id="inspiracao" aria-label="Inspiração" type="range" min="2" max="8" value="2" step="0.5">
           </div>
 
           <div class="slider-box">
             <div class="slider-head">
               <span class="slider-name">Após inspirar</span>
-              <span class="slider-value"><span id="valorPausaCheia">1,0</span> s</span>
+              <span class="slider-value"><span id="valorPausaCheia">0,0</span> s</span>
             </div>
-            <input id="pausaCheia" aria-label="Pausa após inspirar" type="range" min="0" max="8" value="1" step="0.5">
+            <input id="pausaCheia" aria-label="Pausa após inspirar" type="range" min="0" max="8" value="0" step="0.5">
           </div>
 
           <div class="slider-box">
             <div class="slider-head">
               <span class="slider-name">Expiração</span>
-              <span class="slider-value"><span id="valorExpiracao">6,0</span> s</span>
+              <span class="slider-value"><span id="valorExpiracao">3,0</span> s</span>
             </div>
-            <input id="expiracao" aria-label="Expiração" type="range" min="2" max="10" value="6" step="0.5">
+            <input id="expiracao" aria-label="Expiração" type="range" min="2" max="10" value="3" step="0.5">
           </div>
 
           <div class="slider-box">
@@ -365,7 +373,7 @@ Plataformas:
 
   <script src="biofeedback-audio.js?v=20261124-playback"></script>
   <script src="biofeedback-session.js?v=20261206-half-seconds"></script>
-  <script src="biofeedback-agenda.js?v=20261206-half-seconds"></script>
+  <script src="biofeedback-agenda.js?v=20261206-ritmos"></script>
   <script>
     const ids=[
       "modoSwitch","labelProgressivo","labelRegressivo","resetAll",
@@ -472,9 +480,9 @@ Plataformas:
       r.valorPausaCheia.textContent=nf(v.pausaCheia,1);
       r.valorExpiracao.textContent=nf(v.expiracao,1);
       r.valorPausaVazia.textContent=nf(v.pausaVazia,1);
-      r.rpm.textContent=nf(fr,1);
+      r.rpm.textContent=fr.toLocaleString("pt-BR",{maximumFractionDigits:1});
       const ie=v.expiracao/v.inspiracao;
-      r.rpmSub.textContent=`Frequência programada · I:E 1:${nf(ie,1)}`;
+      r.rpmSub.textContent=`Frequência programada · ciclo de ${total.toLocaleString("pt-BR")} s`;
       const fr1=Math.round(fr*10)/10,ressonante=fr1>=5.5&&fr1<=6.5;
       r.notaRitmo.textContent=`Ritmo atual: ${nf(fr,1)} irpm (${nf(fr/60,2)} Hz) · ciclo de ${nf(total,1)} s · I:E 1:${nf(ie,1)} (inspiração ${nf(v.inspiracao,1)} s : expiração ${nf(v.expiracao,1)} s)`+(ressonante?" · faixa de respiração ressonante.":".");
       r.notaRitmo.classList.toggle("ressonante",ressonante);
@@ -616,7 +624,7 @@ Plataformas:
         r.instrucao.textContent="Ritmo alterado. Retome para começar pelo início do ciclo.";
       }
     }
-    const PRESETS={coerencia:[5,0,5,0],relaxamento:[4,0,6,0],"478":[4,7,8,0],diafragmatica:[4,1,6,1]};
+    const PRESETS={coerencia:[5,0,5,0],relaxamento:[4,0,6,0],"478":[4,7,8,0],diafragmatica:[4,1,6,1],guiado10:[2,0,3,1],repouso12:[2,0,2.5,0.5]};
     const agendaUI=window.createRespiratoryAgendaUI?window.createRespiratoryAgendaUI({
       getCurrent:()=>({protocol:presetAtivo||'custom',times:[+r.inspiracao.value,+r.pausaCheia.value,+r.expiracao.value,+r.pausaVazia.value],...sessionUI.configuration?.(),audio:respiratoryAudio.preferences?.()||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}}),
       isBusy:()=>executando||r.iniciar.disabled,
@@ -649,16 +657,23 @@ Plataformas:
         coerencia:"Coerência",
         relaxamento:"Relaxamento",
         "478":"Técnica 4–7–8",
-        diafragmatica:"Diafragmática"
+        diafragmatica:"Diafragmática",
+        guiado10:"Ritmo guiado",
+        repouso12:"Respiração em repouso"
       };
       r.protocolCurrent.textContent=nome?nomes[nome]:"Personalizado";
     }
 
+    function aplicarRitmoInicial(){
+      const [i,pc,e,pv]=PRESETS["guiado10"];
+      r.inspiracao.value=String(i);
+      r.pausaCheia.value=String(pc);
+      r.expiracao.value=String(e);
+      r.pausaVazia.value=String(pv);
+    }
+
     function resetTudo(){
-      r.inspiracao.value=4;
-      r.pausaCheia.value=1;
-      r.expiracao.value=6;
-      r.pausaVazia.value=1;
+      aplicarRitmoInicial();
       r.modoSwitch.checked=false;
       marcarPreset(presetDosValores());
       aplicarPaleta();
@@ -678,13 +693,7 @@ Plataformas:
 
     document.querySelectorAll(".protocol").forEach(btn=>{
       btn.addEventListener("click",()=>{
-        const map={
-          coerencia:[5,0,5,0],
-          relaxamento:[4,0,6,0],
-          "478":[4,7,8,0],
-          diafragmatica:[4,1,6,1]
-        };
-        const [i,pc,e,pv]=map[btn.dataset.preset];
+        const [i,pc,e,pv]=PRESETS[btn.dataset.preset];
         r.inspiracao.value=i;
         r.pausaCheia.value=pc;
         r.expiracao.value=e;
@@ -790,6 +799,7 @@ Plataformas:
     });
 
     aplicarPaleta();
+    aplicarRitmoInicial();
     marcarPreset(presetDosValores());
     atualizarControles();
     resetar();

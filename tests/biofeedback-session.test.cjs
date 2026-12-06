@@ -45,7 +45,7 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  const p=page(file);p.get('sessionDuration').value='custom';p.get('sessionCustomMinutes').value='1';p.get('sessionEndSound').checked=true;
  await p.call('iniciar()');for(let t=250;t<=3000;t+=250)p.tick(t);await p.call('pausar()');
  p.setClock(20000);await p.call('iniciar()');for(let t=20250;t<=77000;t+=250)p.tick(t);
- assert.equal(p.history().length,1);assert.equal(p.history()[0].elapsedMs,60000);assert.equal(p.history()[0].cycles,5);assert.equal(p.get('fase').textContent,'CONCLUÍDA');assert.equal(p.beeps,1);assert.equal(p.pending,0);
+ assert.equal(p.history().length,1);assert.equal(p.history()[0].elapsedMs,60000);assert.equal(p.history()[0].cycles,10);assert.equal(p.get('fase').textContent,'CONCLUÍDA');assert.equal(p.beeps,1);assert.equal(p.pending,0);
  await p.call('resetar()');assert.equal(p.history().length,1);await p.call('iniciar()');assert.equal(p.get('ciclos').textContent,'0');p.tick(78000);await p.call('encerrarSessao()');assert.equal(p.history().length,2);assert.equal(p.history()[0].status,'interrupted');assert.equal(p.history()[0].elapsedMs,1000);
 });
 test('Reset saves partial progress, invalid durations cannot start, and sound is off by default',async()=>{
@@ -53,7 +53,7 @@ test('Reset saves partial progress, invalid durations cannot start, and sound is
  p.get('sessionCustomMinutes').value='1';await p.call('iniciar()');p.tick(3000);await p.call('resetar()');await p.call('resetar()');assert.equal(p.history().length,1);assert.equal(p.history()[0].reason,'reset');assert.equal(p.beeps,0);
 });
 test('A deadline in the middle of a 13-second cycle waits until 65 seconds',async()=>{
- const p=page();p.get('sessionDuration').value='custom';p.get('sessionCustomMinutes').value='1';p.get('expiracao').value='7';await p.call('iniciar()');
+ const p=page();p.get('sessionDuration').value='custom';p.get('sessionCustomMinutes').value='1';p.get('inspiracao').value='4';p.get('pausaCheia').value='1';p.get('expiracao').value='7';await p.call('iniciar()');
  for(let t=250;t<=60000;t+=250)p.tick(t);assert.equal(p.history().length,0);assert.equal(p.get('sessionLive').textContent,'Finalizando o ciclo atual…');
  for(let t=60250;t<=65000;t+=250)p.tick(t);assert.equal(p.history()[0].elapsedMs,65000);assert.equal(p.history()[0].cycles,5);assert.equal(p.pending,0);
 });
@@ -103,4 +103,17 @@ test('Professional protocol loads into the complete biofeedback, rests between s
  assert.deepEqual(p.history()[0].rhythms[0].times,[3.5,0,4.5,1.5]);
  const general=page(undefined,undefined,{...location,search:'?percurso=fisioterapia'});
  assert.equal(general.call('profissional'),false);
+});
+
+for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html','respirar/index.html'])test(file+': frequency card counts complete cycles per minute',()=>{
+ const p=page(file);
+ assert.equal(p.get('rpm').textContent,'10');
+ assert.equal(p.get('protocolCurrent').textContent,'Ritmo guiado');
+ assert.match(p.get('rpmSub').textContent,/ciclo de 6 s/);
+ p.get('expiracao').value='2.5';p.get('pausaVazia').value='0.5';
+ p.call('marcarPreset(presetDosValores()); atualizarControles()');
+ assert.equal(p.get('rpm').textContent,'12');
+ assert.equal(p.get('protocolCurrent').textContent,'Respiração em repouso');
+ assert.match(p.get('rpmSub').textContent,/ciclo de 5 s/);
+ p.call('resetTudo()');assert.equal(p.get('rpm').textContent,'10');
 });

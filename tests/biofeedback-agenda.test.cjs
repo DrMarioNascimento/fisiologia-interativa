@@ -36,3 +36,11 @@ test('Custom half-second rhythms survive an agenda save and reload',()=>{
   assert.throws(()=>normalize({...plan,times:[invalid,0,4.5,1.5]}));
  }
 });
+
+test('The guided and resting presets keep their exact cycle times in the agenda',()=>{
+ for(const [protocol,times,rpm] of [['guiado10',[2,0,3,1],10],['repouso12',[2,0,2.5,0.5],12]]){
+  const plan=normalize({...base(),protocol});
+  assert.deepEqual(plan.times,times);
+  assert.equal(60/plan.times.reduce((a,b)=>a+b),rpm);
+ }
+});
