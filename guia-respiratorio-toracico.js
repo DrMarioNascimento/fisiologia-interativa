@@ -94,6 +94,7 @@ export function montarProtocolos(host,{apply,state,openConfiguration,changeConte
       #toracicoProtocolos[hidden], #toracicoProtocolos [hidden] { display:none!important; }
       #toracicoProtocolos :is(h3,p) { margin:0; overflow-wrap:anywhere; }
       #toracicoProtocolos .tor-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+      #toracicoProtocolos .tor-grid select { display:block; margin-top:6px; }
       @media(min-width:640px){ #toracicoProtocolos .tor-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
       #toracicoProtocolos .tor-box { min-width:0; padding:10px; border:1px solid #57778a; border-radius:10px; background:#112838; color:#eef8ff; }
       #toracicoProtocolos .tor-box :is(label,summary) { display:block; font-weight:650; line-height:1.5; }
