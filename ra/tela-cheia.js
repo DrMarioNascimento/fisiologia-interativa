@@ -5,6 +5,26 @@
 (function () {
   'use strict';
   var raiz = document.documentElement;
+  const simbolos = document.createElement('style');
+  simbolos.textContent = `:is(button#fullscreen,button#telaCheia,button#exitFullscreen,button.sair-tela-cheia-simulada){--fi-screen-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%203h6v6m-12%2012H3v-6M21%203l-7%207M3%2021l7-7%22%2F%3E%3C%2Fsvg%3E");}
+:is(button#fullscreen,button#telaCheia)[aria-pressed="true"],button#exitFullscreen,button.sair-tela-cheia-simulada{--fi-screen-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%203l-7%207m0-6v6h6M3%2021l7-7m0%206v-6H4%22%2F%3E%3C%2Fsvg%3E");}
+:is(button#fullscreen,button#telaCheia,button#exitFullscreen,button.sair-tela-cheia-simulada)::before{content:"";display:inline-block;width:1.08em;height:1.08em;margin-inline-end:.4em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--fi-screen-icon) center/contain no-repeat;mask:var(--fi-screen-icon) center/contain no-repeat;}`;
+  (document.head || raiz).appendChild(simbolos);
+  function atualizarRotulos() {
+    const ativa=Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+    for(const botao of document.querySelectorAll('button#fullscreen,button#telaCheia')){
+      botao.setAttribute('aria-pressed', String(ativa));
+      botao.setAttribute('aria-label', ativa?'Sair da tela cheia':'Tela cheia');
+    }
+    for(const botao of document.querySelectorAll('button#exitFullscreen')){
+      botao.setAttribute('aria-label','Sair da tela cheia');
+    }
+  }
+  document.addEventListener('fullscreenchange',atualizarRotulos);
+  document.addEventListener('webkitfullscreenchange',atualizarRotulos);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',atualizarRotulos,{once:true});
+  else atualizarRotulos();
+
   var forcar = false;
   try { forcar = new URLSearchParams(location.search).has('telacheiasimulada'); } catch (e) {}
   var nativa = typeof raiz.requestFullscreen === 'function' && document.fullscreenEnabled !== false;
@@ -37,7 +57,7 @@
   function botaoSair() {
     if (sair) return sair;
     sair = document.createElement('button');
-    sair.type = 'button'; sair.className = 'sair-tela-cheia-simulada'; sair.textContent = '✕ Reduzir';
+    sair.type = 'button'; sair.className = 'sair-tela-cheia-simulada'; sair.textContent = 'Sair da tela cheia';
     sair.setAttribute('aria-label', 'Sair da tela cheia');
     sair.addEventListener('click', function (e) { e.stopPropagation(); document.exitFullscreen(); });
     return sair;
