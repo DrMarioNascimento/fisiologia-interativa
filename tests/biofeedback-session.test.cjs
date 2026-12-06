@@ -124,7 +124,7 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
 
 for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html','respirar/index.html'])test(file+': all protocol buttons and manual slider input use the displayed cycle frequency',()=>{
  const p=page(file);
- const expected={guiado10:'10',repouso12:'12',coerencia:'6',relaxamento:'6','478':'3,2',diafragmatica:'5'};
+ const expected={guiado10:'10',repouso12:'12',coerencia:'6',relaxamento:'6','478':'3,2',diafragmatica:'10'};
  assert.equal(p.protocols.length,Object.keys(expected).length);
  for(const button of p.protocols){
   assert.ok(Object.hasOwn(expected,button.dataset.preset));
@@ -165,11 +165,22 @@ test('Photographed professional rhythm runs six breaths in sixty seconds, and th
  assert.equal(p.get('ciclos').textContent,12);
 });
 
-test('The user edition retains its current default, units and protocol captions',()=>{
+test('Diaphragmatic preset completes ten cycles in one minute without programmed holds',async()=>{
+ const loc={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=fisioterapeuta'};
+ const p=page(undefined,undefined,loc);
+ p.protocols.find(button=>button.dataset.preset==='diafragmatica').events.click[0]();
+ assert.deepEqual(presets.diafragmatica.times,[2.5,0,3.5,0]);
+ assert.equal(p.get('rpm').textContent,'10');
+ assert.deepEqual(JSON.parse(p.call('JSON.stringify(fases().map(fase=>fase.nome))')),['INSPIRAR','EXPIRAR']);
+ await p.call('iniciar()');
+ for(let t=125;t<=60000;t+=125){p.tick(t);assert.equal(Number(p.get('ciclos').textContent),Math.floor(t/6000));}
+});
+
+test('The user edition starts with the updated Diaphragmatic pace but retains units and concise captions',()=>{
  const location={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=usuario'};
  const p=page(undefined,undefined,location);
  assert.equal(p.get('protocolCurrent').textContent,'Diafragmática');
- assert.equal(p.get('rpm').textContent,'5');
+ assert.equal(p.get('rpm').textContent,'10');
  assert.equal(p.get('rpmSub').textContent,'resp./min');
  assert.equal(p.get('rpm').previousElementSibling.textContent,'Ritmo definido');
  assert.equal(p.get('rpmReference').hidden,true);
@@ -219,13 +230,13 @@ test('Professional mode exposes Google Calendar and both navigation labels witho
 
 test('Professional guide adapts the same four steps to the selected situation',()=>{
  const nodes=new Map(), applied=[], contextChanges=[];
- class Choice extends Node{replaceChildren(...nodes){super.replaceChildren(...nodes);this.value=nodes[0]?.value??'';}}
+ class Choice extends Node{focus(){this.focused=true;}dispatchEvent(event){for(const listener of this.events[event.type]??[])listener(event);}replaceChildren(...nodes){super.replaceChildren(...nodes);this.value=nodes[0]?.value??'';}}
  const frame={querySelector(selector){
   if(!nodes.has(selector))nodes.set(selector,new Choice(selector));
   return nodes.get(selector);
  }};
  const document={createElement:tag=>new Node(tag)};
- const runtime=vm.createContext({window:{respiratoryRhythm:require('../biofeedback-session.js')},document,localStorage:memory(),Option:class{constructor(label,value){Object.assign(this,{label,value});}}});
+ const runtime=vm.createContext({window:{respiratoryRhythm:require('../biofeedback-session.js')},document,localStorage:memory(),Option:class{constructor(label,value){Object.assign(this,{label,value});}},Event:class{constructor(type){this.type=type;}}});
  const source=fs.readFileSync(path.join(root,'guia-respiratorio-toracico.js'),'utf8').replace(/export function /g,'function ');
  vm.runInContext(source,runtime);
  runtime.montarProtocolos(frame,{apply:p=>{applied.push(p);return true;},state:()=>({times:[2,0,3,1],plan:null,busy:false}),changeContext:info=>contextChanges.push(info.acute)});
@@ -233,7 +244,14 @@ test('Professional guide adapts the same four steps to the selected situation',(
  const select=(id,value)=>{const e=el(id);e.value=value;e.events.change[0]();};
  const list=()=>el('torModels').children;
  assert.deepEqual(el('torSituation').children.slice(1,3).map(x=>x.label),['Pré-operatório torácico','Pós-operatório torácico']);
- select('torSituation','toracicaPre');assert.equal(el('torProcedure').children.find(x=>x.value==='lobectomia').label,'Lobectomia pulmonar');
+ const firstChoice=el('torSituationChoices').children[0].children[0];
+ const menu=el('torSituationMenu');menu.open=true;
+ firstChoice.events.click[0]();
+ assert.equal(menu.open,false);
+ assert.equal(firstChoice['aria-pressed'],'true');
+ assert.equal(el('torSituationValue').textContent,'Pré-operatório torácico');
+ assert.equal(el('torSituationToggle').focused,true);
+ assert.equal(el('torProcedure').children.find(x=>x.value==='lobectomia').label,'Lobectomia pulmonar');
  select('torProcedure','lobectomia');assert.equal(el('torSurgicalBox').hidden,false);assert.equal(el('torContextBox').hidden,true);
  select('torAccess','vats');select('torObjective','treino');
  assert.match(el('torSurgicalContext').textContent,/Preparação/);
@@ -260,6 +278,11 @@ test('Professional guide adapts the same four steps to the selected situation',(
  assert.ok(!list().some(item=>item.id==='a'));assert.equal(applied.length,1);
  select('torSituation','pre');select('torProcedure','abdominal');select('torContext','orientacao');select('torObjective','treino');
  assert.equal(el('torSurgicalBox').hidden,true);assert.ok(!list().some(item=>item.id==='button'));
+ el('torSituationChoices').children.at(-1).children[0].events.click[0]();
+ assert.equal(el('torProcedureBox').hidden,true);
+ assert.equal(el('torSituationValue').textContent,'Selecione');
+ menu.open=true;menu.events.keydown[0]({key:'Escape',preventDefault(){}});
+ assert.equal(menu.open,false);
 });
 
 test('Support references sit before the signature and stay empty until a topic is selected',()=>{

@@ -108,13 +108,31 @@ export function montarProtocolos(host,{apply,state,changeContext}){
       #toracicoProtocolos .tor-list button { background:#1f4d57; text-align:left; font-weight:700; }
       #toracicoProtocolos .tor-secondary { color:#d0e2ec; font-size:.875rem; }
       #toracicoProtocolos .tor-tools { display:grid; gap:6px; margin-top:6px; }
+      #toracicoProtocolos .tor-choice { margin:6px 0 0; min-width:0; }
+      #toracicoProtocolos .tor-choice summary { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; font-weight:500; background:#091a28; border:1px solid #67899f; border-radius:8px; list-style:none; }
+      #toracicoProtocolos .tor-choice summary::-webkit-details-marker { display:none; }
+      #toracicoProtocolos .tor-choice summary::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; margin:0 3px 4px 0; }
+      #toracicoProtocolos .tor-choice[open] summary::after { transform:rotate(225deg); margin:4px 3px 0 0; }
+      #toracicoProtocolos .tor-choice-list { margin:6px 0 0; padding:0; list-style:none; overflow:hidden; border:1px solid #57778a; border-radius:8px; background:#091a28; }
+      #toracicoProtocolos .tor-choice-list li+li { border-top:1px solid #365064; }
+      #toracicoProtocolos .tor-choice-list button { display:flex; gap:6px; align-items:center; justify-content:space-between; border:0; border-radius:0; padding:8px 10px; text-align:left; background:transparent; }
+      #toracicoProtocolos .tor-choice-list button[aria-pressed="true"] { color:#b6ffec; background:#1c4251; }
+      #toracicoProtocolos .tor-choice-list button[aria-pressed="true"]::after { content:''; width:6px; height:10px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; margin-right:3px; }
+      #toracicoProtocolos .tor-choice-list button:focus-visible { outline-offset:-3px; }
+      #toracicoProtocolos .tor-choice :is(summary,button) { hyphens:none; word-break:normal; overflow-wrap:normal; }
+      @media(max-width:480px){ #toracicoProtocolos .tor-box { padding-inline:8px; } }
       #toracicoProtocolos [role=status]:empty { display:none; }
     </style>
     <h3>Planejar atendimento respiratório</h3>
     <div class="tor-grid">
-      <label class="tor-box"><span class="tor-num">1.</span> Situação do atendimento
-        <select id="torSituation"></select>
-      </label>
+      <div class="tor-box">
+        <div id="torSituationTitle"><span class="tor-num">1.</span> Situação do atendimento</div>
+        <select id="torSituation" hidden></select>
+        <details id="torSituationMenu" class="tor-choice">
+          <summary id="torSituationToggle" aria-labelledby="torSituationTitle torSituationValue"><span id="torSituationValue">Selecione</span></summary>
+          <ul class="tor-choice-list" id="torSituationChoices" aria-labelledby="torSituationTitle"></ul>
+        </details>
+      </div>
       <label class="tor-box" id="torProcedureBox" hidden><span class="tor-num">2.</span> <span id="torProcedureLabel">Procedimento</span>
         <select id="torProcedure"></select>
       </label>
@@ -167,7 +185,33 @@ export function montarProtocolos(host,{apply,state,changeContext}){
   const key=()=>thoracic()
     ? `guiaToracico.integrado.v2.${situation.value}.${procedure.value}.${access.value}`
     : `guiaRespiratorio.profissional.v1.${situation.value}.${procedure.value}.${context.value}.${objective.value}`;
-  setOptions(situation,'Selecione',[...situacoesToracicas,...Object.entries(contexts).map(([id,info])=>[id,info.label])]);
+  const situationChoices=[...situacoesToracicas,...Object.entries(contexts).map(([id,info])=>[id,info.label])];
+  setOptions(situation,'Selecione',situationChoices);
+  const situationMenu=$('torSituationMenu'), situationToggle=$('torSituationToggle'), situationValue=$('torSituationValue');
+  const choiceButtons=[...situationChoices,['','Limpar seleção']].map(([value,label])=>{
+    const li=document.createElement('li'), button=document.createElement('button');
+    button.type='button';
+    button.textContent=label;
+    if(value)button.setAttribute('aria-pressed','false');
+    if(!value)li.hidden=true;
+    button.addEventListener('click',()=>{
+      if(situation.value!==value){
+        situation.value=value;
+        situation.dispatchEvent(new Event('change'));
+      }
+      situationMenu.open=false;
+      situationToggle.focus();
+    });
+    li.append(button);
+    $('torSituationChoices').append(li);
+    return {value,label,li,button};
+  });
+  situationMenu.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!situationMenu.open)return;
+    event.preventDefault();
+    situationMenu.open=false;
+    situationToggle.focus();
+  });
   setOptions(access,'Todas as vias',[]);
 
   function readLocal(){
@@ -262,6 +306,11 @@ export function montarProtocolos(host,{apply,state,changeContext}){
   }
   situation.addEventListener('change',()=>{
     const selected=situation.value, info=contexts[selected], surgical=thoracic();
+    situationValue.textContent=selected?choiceButtons.find(choice=>choice.value===selected)?.label||'Selecione':'Selecione';
+    for(const {value,li,button} of choiceButtons){
+      if(value)button.setAttribute('aria-pressed',String(value===selected));
+      else li.hidden=!selected;
+    }
     $('torProcedureBox').hidden=!selected;
     $('torProcedureLabel').textContent=surgical?'Procedimento':selected==='condicao'?'Condição respiratória':selected==='treino'?'Tipo de sessão':'Procedimento';
     setOptions(procedure,'Selecione',surgical?Object.entries(procedures).map(([id,[name]])=>[id,name]):info?.choices||[]);

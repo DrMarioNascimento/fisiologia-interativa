@@ -393,7 +393,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <button class="protocol" data-preset="diafragmatica">
             <span class="protocol-name">Diafragmática</span>
             <span class="protocol-rate" hidden></span>
-            <span class="protocol-seq">4 • 1 • 6 • 1</span>
+            <span class="protocol-seq">2,5 • 0 • 3,5 • 0</span>
           </button>
         </div>
       </div>
@@ -454,7 +454,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <small>Faixa de 12 a 20: <a href="https://www.gov.br/saude/pt-br/composicao/saes/samu-192/publicacoes/protocolo-de-suporte-basico-de-vida-1-2.pdf#page=163" target="_blank" rel="noopener noreferrer">SAMU 192, BP12</a>. No slide de Porto, <cite>Semiologia Médica</cite>, 8ª ed., 2019, o destaque é 14 a 16.</small>
         </details>
         <p class="ritmo-nota"><strong>Respiração ressonante:</strong> cerca de 5,5–6 respirações por minuto (≈ 0,1 Hz) maximiza a variabilidade da frequência cardíaca, porque a arritmia sinusal respiratória entra em ressonância com o barorreflexo. O protocolo Coerência (5-0-5-0) corresponde a 6 irpm.</p>
-        <p class="ritmo-nota"><strong>Diafragmática</strong> descreve o padrão muscular (o abdome se expande ao inspirar e o tórax quase não se move), não os tempos; 4-1-6-1 é apenas um ritmo de partida. <strong>I:E</strong> compara a duração da inspiração com a da expiração, sem as pausas.</p>
+        <p class="ritmo-nota"><strong>Diafragmática:</strong> deixe o abdome subir e descer suavemente, sem forçar. O ritmo de 2,5 s para inspirar e 3,5 s para expirar, sem pausas, é um ponto de partida ajustável. <strong>I:E</strong> compara a duração da inspiração com a da expiração, sem as pausas.</p>
         <button id="resetAll" class="reset-inline" type="button">↻ Redefinir tudo</button>
       </div>
     </section>
@@ -473,7 +473,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   </main>
 
   <script src="biofeedback-audio.js?v=20261124-playback"></script>
-  <script src="biofeedback-session.js?v=20261206-referencia-recolhida"></script>
+  <script src="biofeedback-session.js?v=20261206-diafragmatica10"></script>
   <script src="biofeedback-agenda.js?v=20261206-ritmo-compartilhado"></script>
   <script>
     const ids=[
@@ -996,7 +996,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   <script type="module">
     if(profissional){
       const host=document.getElementById("toracicoProtocolos");
-      import("./guia-respiratorio-toracico.js?v=9")
+      import("./guia-respiratorio-toracico.js?v=10")
         .then(({montarProtocolos,montarReferencias})=>{
           montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,changeContext:trocarContextoProfissional});
           montarReferencias(document.getElementById("referenciasApoio"));

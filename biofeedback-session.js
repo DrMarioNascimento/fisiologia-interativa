@@ -112,7 +112,7 @@
     coerencia: Object.freeze({name:'Coerência',times:Object.freeze([5,0,5,0])}),
     relaxamento: Object.freeze({name:'Relaxamento',times:Object.freeze([4,0,6,0])}),
     '478': Object.freeze({name:'Técnica 4–7–8',times:Object.freeze([4,7,8,0])}),
-    diafragmatica: Object.freeze({name:'Diafragmática',times:Object.freeze([4,1,6,1])})
+    diafragmatica: Object.freeze({name:'Diafragmática',times:Object.freeze([2.5,0,3.5,0])})
   });
   // Each programmed breath contains one inspiration and one expiration, including both pauses.
   function measureRespiratoryCycle(times) {
