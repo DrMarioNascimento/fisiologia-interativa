@@ -162,8 +162,8 @@ Plataformas:
 
         <div class="metric">
           <div class="metric-title" title="Incursões respiratórias por minuto (irpm)">Incursões/min</div>
-          <div id="rpm" class="metric-value">10</div>
-          <div class="metric-sub" id="rpmSub">Frequência programada · ciclo de 6 s</div>
+          <div id="rpm" class="metric-value">…</div>
+          <div class="metric-sub" id="rpmSub">Frequência programada</div>
         </div>
 
         <div class="metric">
@@ -372,7 +372,7 @@ Plataformas:
   </main>
 
   <script src="biofeedback-audio.js?v=20261124-playback"></script>
-  <script src="biofeedback-session.js?v=20261206-half-seconds"></script>
+  <script src="biofeedback-session.js?v=20261206-motor-unico"></script>
   <script src="biofeedback-agenda.js?v=20261206-ritmos"></script>
   <script>
     const ids=[
@@ -474,8 +474,8 @@ Plataformas:
     }
 
     function atualizarControles(){
-      const v=valores(),total=v.inspiracao+v.pausaCheia+v.expiracao+v.pausaVazia;
-      const fr=60/total,nf=(n,d)=>n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+      const v=valores(),{total,fr}=window.measureRespiratoryCycle(v);
+      const nf=(n,d)=>n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
       r.valorInspiracao.textContent=nf(v.inspiracao,1);
       r.valorPausaCheia.textContent=nf(v.pausaCheia,1);
       r.valorExpiracao.textContent=nf(v.expiracao,1);

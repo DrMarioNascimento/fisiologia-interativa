@@ -30,16 +30,18 @@ class Node {
  querySelector(){return this.button??=new Node('button')}setCustomValidity(s){this.validityMessage=s}reportValidity(){this.reported=true;return !this.validityMessage}
 }
 function page(file='biofeedback-respiratorio-smartphone.html', unlock=async()=>true, location){
+ const html=fs.readFileSync(path.join(root,file),'utf8');
+ const protocols=[...html.matchAll(/<button class="protocol" data-preset="([^"]+)">/g)].map(([,preset])=>Object.assign(new Node(),{dataset:{preset}}));
  const nodes=new Map(),storage=memory(),frames=new Map();let clock=0,frame=0,beeps=0;
  const ranges={inspiracao:[2,8],pausaCheia:[0,8],expiracao:[2,10],pausaVazia:[0,5]};
  const defaults={inspiracao:'4',pausaCheia:'1',expiracao:'6',pausaVazia:'1',sessionDuration:'free',sessionCustomMinutes:'5'};
  const get=id=>{if(!nodes.has(id)){const n=new Node(id);n.value=defaults[id]??'';if(ranges[id])[n.min,n.max]=ranges[id];if(id==='protocolCurrent')n.textContent='Diafragmática';nodes.set(id,n);}return nodes.get(id)};
- const doc={body:new Node('body'),getElementById:get,createElement:()=>new Node(),querySelectorAll:()=>[],querySelector:()=>new Node(),addEventListener(){},documentElement:new Node('html'),hidden:false,visibilityState:'visible'};
+ const doc={body:new Node('body'),getElementById:get,createElement:()=>new Node(),querySelectorAll:selector=>selector==='.protocol'?protocols:[],querySelector:()=>new Node(),addEventListener(){},documentElement:new Node('html'),hidden:false,visibilityState:'visible'};
  let audioPrefs=null;const audio={unlock,setRunning(){},phase(){},stop(){},complete(){beeps++},configure(p){audioPrefs={...p};return true},preferences:()=>audioPrefs||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}};
  const context=vm.createContext({window:{localStorage:storage,createRespiratoryAudio:()=>audio,addEventListener(){},innerWidth:400,innerHeight:800},document:doc,localStorage:storage,performance:{now:()=>clock},navigator:{userAgent:'test',platform:'',maxTouchPoints:0},requestAnimationFrame(fn){frames.set(++frame,fn);return frame},cancelAnimationFrame:id=>frames.delete(id),setTimeout,clearTimeout,console,location,URLSearchParams});
  vm.runInContext(fs.readFileSync(path.join(root,'biofeedback-session.js'),'utf8'),context);
- const html=fs.readFileSync(path.join(root,file),'utf8'),main=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].find(m=>!m[1].includes('src=')&&m[2].includes('const ids='))[2];vm.runInContext(main,context);
- return {get,storage,context,call:s=>vm.runInContext(s,context),setClock:t=>{clock=t},tick(t){clock=t;const callbacks=[...frames.values()];frames.clear();callbacks.forEach(f=>f(t))},get audioPrefs(){return audioPrefs},get beeps(){return beeps},get pending(){return frames.size},history:()=>JSON.parse(storage.getItem('respiratorySessionHistory.v1')||'[]')};
+ const main=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].find(m=>!m[1].includes('src=')&&m[2].includes('const ids='))[2];vm.runInContext(main,context);
+ return {get,protocols,storage,context,call:s=>vm.runInContext(s,context),setClock:t=>{clock=t},tick(t){clock=t;const callbacks=[...frames.values()];frames.clear();callbacks.forEach(f=>f(t))},get audioPrefs(){return audioPrefs},get beeps(){return beeps},get pending(){return frames.size},history:()=>JSON.parse(storage.getItem('respiratorySessionHistory.v1')||'[]')};
 }
 for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html'])test(file+': pause time is excluded; completion saves once and restart creates a fresh session',async()=>{
  const p=page(file);p.get('sessionDuration').value='custom';p.get('sessionCustomMinutes').value='1';p.get('sessionEndSound').checked=true;
@@ -86,6 +88,7 @@ test('Professional protocol loads into the complete biofeedback, rests between s
  assert.equal(p.call('aplicarPlanoClinico({name:"Modelo clínico",times:[3.5,0,4.5,1.5],reps:1,sets:2,rest:2})'),true);
  assert.equal(p.get('protocolCurrent').textContent,'Modelo clínico');
  assert.equal(p.get('inspiracao').value,'3.5');
+ assert.equal(p.get('rpm').textContent,'6,3');
  await p.call('iniciar()');
  assert.equal(p.get('inspiracao').disabled,true);
  for(let time=500;time<=21000;time+=500){
@@ -116,4 +119,21 @@ for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respi
  assert.equal(p.get('protocolCurrent').textContent,'Respiração em repouso');
  assert.match(p.get('rpmSub').textContent,/ciclo de 5 s/);
  p.call('resetTudo()');assert.equal(p.get('rpm').textContent,'10');
+});
+
+for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html','respirar/index.html'])test(file+': all protocol buttons and manual slider input use the displayed cycle frequency',()=>{
+ const p=page(file);
+ const expected={guiado10:'10',repouso12:'12',coerencia:'6',relaxamento:'6','478':'3,2',diafragmatica:'5'};
+ assert.equal(p.protocols.length,Object.keys(expected).length);
+ for(const button of p.protocols){
+  assert.ok(Object.hasOwn(expected,button.dataset.preset));
+  button.events.click[0]();
+  assert.equal(p.get('rpm').textContent,expected[button.dataset.preset],button.dataset.preset);
+ }
+ const resting=p.protocols.find(b=>b.dataset.preset==='repouso12');
+ resting.events.click[0]();
+ p.get('pausaVazia').value='1';
+ p.get('pausaVazia').events.input[0]();
+ assert.equal(p.get('rpm').textContent,'10,9');
+ assert.match(p.get('rpmSub').textContent,/ciclo de 5,5 s/);
 });

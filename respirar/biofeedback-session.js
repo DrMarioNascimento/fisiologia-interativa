@@ -105,6 +105,14 @@
       get active(){return model.active;}
     };
   }
-  if(typeof module==='object'&&module.exports)module.exports={createModel};
-  if(root)root.createRespiratorySessionUI=createUI;
+  // One full programmed cycle, including both pauses. This is not a measurement.
+  function measureRespiratoryCycle({inspiracao,pausaCheia,expiracao,pausaVazia}) {
+    const total=inspiracao+pausaCheia+expiracao+pausaVazia;
+    return {total,fr:60/total};
+  }
+  if(typeof module==='object'&&module.exports)module.exports={createModel,measureRespiratoryCycle};
+  if(root){
+    root.createRespiratorySessionUI=createUI;
+    root.measureRespiratoryCycle=measureRespiratoryCycle;
+  }
 })(typeof window==='object'?window:null);
