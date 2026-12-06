@@ -47,7 +47,7 @@ const contexts={
   treino:{label:'Relaxamento ou treino respiratório',choices:[['individual','Sessão individual'],['grupo','Sessão em grupo']],contextLabel:'Forma de prática',contexts:[['supervisionada','Supervisionada'],['orientada','Já orientada pelo profissional']],goals:trainingGoals}
 };
 
-export function montarProtocolos(host,{apply,state,openConfiguration}){
+export function montarProtocolos(host,{apply,state,openConfiguration,changeContext}){
   host.innerHTML = `
     <style>
       #toracicoProtocolos { display:grid; gap:12px; margin-bottom:14px; }
@@ -257,6 +257,7 @@ export function montarProtocolos(host,{apply,state,openConfiguration}){
     $('torSide').value=$('torSite').value='';
   }
   function changed(){
+    changeContext?.({acute:!thoracic()&&context.value==='aguda'});
     adjustments.hidden=true;
     status.textContent='';
     render();

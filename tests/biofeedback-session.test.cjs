@@ -218,7 +218,7 @@ test('Professional mode exposes Google Calendar and both navigation labels witho
 });
 
 test('Professional guide adapts the same four steps to the selected situation',()=>{
- const nodes=new Map(), applied=[];let configurations=0;
+ const nodes=new Map(), applied=[], contextChanges=[];let configurations=0;
  class Choice extends Node{replaceChildren(...nodes){super.replaceChildren(...nodes);this.value=nodes[0]?.value??'';}}
  const frame={querySelector(selector){
   if(!nodes.has(selector))nodes.set(selector,new Choice(selector));
@@ -228,7 +228,7 @@ test('Professional guide adapts the same four steps to the selected situation',(
  const runtime=vm.createContext({window:{respiratoryRhythm:require('../biofeedback-session.js')},document,localStorage:memory(),Option:class{constructor(label,value){Object.assign(this,{label,value});}}});
  const source=fs.readFileSync(path.join(root,'guia-respiratorio-toracico.js'),'utf8').replace('export function montarProtocolos','function montarProtocolos');
  vm.runInContext(source,runtime);
- runtime.montarProtocolos(frame,{apply:p=>{applied.push(p);return true;},state:()=>({times:[2,0,3,1],plan:null,busy:false}),openConfiguration:()=>{configurations++;return true;}});
+ runtime.montarProtocolos(frame,{apply:p=>{applied.push(p);return true;},state:()=>({times:[2,0,3,1],plan:null,busy:false}),openConfiguration:()=>{configurations++;return true;},changeContext:info=>contextChanges.push(info.acute)});
  const el=id=>frame.querySelector('#'+id);
  const select=(id,value)=>{const e=el(id);e.value=value;e.events.change[0]();};
  const list=()=>el('torModels').children;
@@ -243,9 +243,40 @@ test('Professional guide adapts the same four steps to the selected situation',(
  assert.ok(list().some(item=>item.id==='a'&&item.href.includes('ginasthma.org')));
  list().find(item=>item.textContent==='Abrir Configuração da Respiração').events.click[0]();
  assert.equal(configurations,1);assert.equal(applied.length,1);
- select('torContext','aguda');assert.equal(el('torObjective').disabled,true);assert.equal(list().length,1);assert.match(list()[0].textContent,/não é indicado para crise/);
- select('torProcedure','fibrose');select('torContext','programada');select('torObjective','secrecoes');
+ select('torContext','aguda');assert.equal(contextChanges.at(-1),true);assert.equal(el('torObjective').disabled,true);assert.equal(list().length,1);assert.match(list()[0].textContent,/não é indicado para crise/);
+ select('torProcedure','fibrose');select('torContext','programada');select('torObjective','secrecoes');assert.equal(contextChanges.at(-1),false);
  assert.ok(list().some(item=>item.id==='a'&&item.href.includes('cff.org')));assert.equal(applied.length,1);
  select('torSituation','pre');select('torProcedure','abdominal');select('torContext','orientacao');select('torObjective','treino');
  assert.equal(el('torSurgicalBox').hidden,true);assert.ok(list().some(item=>item.textContent==='Abrir Configuração da Respiração'));
+});
+
+test('Professional context invalidates an old plan and acute context blocks all start paths until changed',async()=>{
+ const loc={pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=fisioterapeuta'};
+ const p=page(undefined,undefined,loc);
+ const plan='{name:"Familiarização",times:[4,3,6,0],reps:3,sets:1,rest:0}';
+ assert.equal(p.call('aplicarPlanoClinico('+plan+')'),true);
+ p.call('trocarContextoProfissional({acute:false})');
+ assert.equal(p.call('estadoClinico().plan'),null);
+ assert.equal(p.get('rpm').textContent,'10');
+ assert.equal(p.call('aplicarPlanoClinico('+plan+')'),true);
+ await p.call('iniciar()');
+ assert.equal(p.call('estadoClinico().busy'),true);
+ p.call('trocarContextoProfissional({acute:true})');
+ assert.equal(p.call('estadoClinico().plan'),null);
+ assert.equal(p.call('estadoClinico().busy'),false);
+ assert.equal(p.pending,0);
+ assert.equal(p.get('iniciar').disabled,true);
+ assert.equal(p.get('bloqueioClinico').hidden,false);
+ await p.call('iniciar()');
+ const planned=await p.call('iniciarAgenda({})');
+ assert.equal(planned.ok,false);
+ assert.equal(p.call('estadoClinico().busy'),false);
+ assert.equal(p.call('aplicarPlanoClinico('+plan+')'),false);
+ await p.call('resetar()');
+ assert.equal(p.get('iniciar').disabled,true);
+ p.call('trocarContextoProfissional({acute:false})');
+ assert.equal(p.get('iniciar').disabled,false);
+ assert.equal(p.get('bloqueioClinico').hidden,true);
+ assert.equal(p.call('estadoClinico().plan'),null);
+ assert.equal(p.call('aplicarPlanoClinico('+plan+')'),true);
 });

@@ -189,6 +189,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
         </div>
 
         <div id="instrucao" class="instruction">Respire de forma confortável e sem esforço.</div>
+        <p id="bloqueioClinico" role="status" hidden></p>
       </section>
     </section>
 
@@ -470,7 +471,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       "modoSwitch","labelProgressivo","labelRegressivo","resetAll",
       "inspiracao","pausaCheia","expiracao","pausaVazia",
       "valorInspiracao","valorPausaCheia","valorExpiracao","valorPausaVazia",
-      "ringProgress","sphereWrap","display","fase","tempoFase","instrucao",
+      "ringProgress","sphereWrap","display","fase","tempoFase","instrucao","bloqueioClinico",
       "faseCard","rpm","rpmReference","ciclos","tempoSessao","iniciar","pausar","resetar",
       "telaCheia","protocolCurrent","rpmSub","notaRitmo"
     ];
@@ -483,7 +484,8 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       ? new URLSearchParams(location.search) : null;
     const profissional=percursoParams?.get("percurso")==="fisioterapia"&&percursoParams.get("versao")==="fisioterapeuta";
     const versaoUsuario=percursoParams?.get("percurso")==="fisioterapia"&&percursoParams.get("versao")==="usuario";
-    let planoClinico=null, descansando=false;
+    let planoClinico=null, descansando=false, inicioClinicoBloqueado=false;
+    const avisoCrise="Biofeedback indisponível nesta situação. Siga o plano assistencial e a avaliação da equipe.";
     const {presets:PRESETS,rhythmIds,bindRhythm,measureRespiratoryCycle,formatRate}=window.respiratoryRhythm;
     const ritmo=bindRhythm(r,{userVersion:versaoUsuario});
     const {phases:fases,matchingPreset:presetDosValores,render:atualizarControles,updateSliders:atualizarSliders}=ritmo;
@@ -497,7 +499,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 
 
     function aplicarPlanoClinico(plan){
-      if(executando||!profissional||!Array.isArray(plan?.times)||plan.times.length!==rhythmIds.length)return false;
+      if(executando||inicioClinicoBloqueado||!profissional||!Array.isArray(plan?.times)||plan.times.length!==rhythmIds.length)return false;
       if(!Number.isInteger(plan.reps)||plan.reps<1||plan.reps>200||!Number.isInteger(plan.sets)||plan.sets<1||plan.sets>20||
         !Number.isInteger(plan.rest*2)||plan.rest<0||plan.rest>600)return false;
       if(!plan.times.every((time,i)=>Number.isInteger(time*2)&&time>=+r[rhythmIds[i]].min&&time<=+r[rhythmIds[i]].max))return false;
@@ -506,8 +508,27 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       return true;
     }
 
+    function trocarContextoProfissional({acute=false}={}){
+      if(!profissional)return;
+      const estavaBloqueado=inicioClinicoBloqueado;
+      inicioClinicoBloqueado=acute;
+      r.bloqueioClinico.hidden=!acute;
+      r.bloqueioClinico.textContent=acute?avisoCrise:"";
+      const tinhaPlano=Boolean(planoClinico);
+      if(tinhaPlano){
+        bloquearAjustes(false);
+        planoClinico=null;
+        aplicarRitmoInicial();
+        marcarPreset(presetDosValores());
+        atualizarControles();
+      }
+      if(tinhaPlano||(acute&&executando))void resetar();
+      else if(estavaBloqueado!==acute)r.iniciar.disabled=acute||(executando&&!pausado);
+      agendaUI?.refresh?.();
+    }
+
     function abrirConfiguracaoProfissional(){
-      if(executando)return false;
+      if(executando||inicioClinicoBloqueado)return false;
       const config=document.getElementById("configDropdown");
       config.classList.add("open");
       const botao=document.querySelector('[data-target="configDropdown"]');
@@ -559,7 +580,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       bloquearAjustes(false);
       respiratoryAudio.setRunning(false);
       if(automatico&&sessionUI.soundEnabled())respiratoryAudio.complete?.();
-      r.iniciar.disabled=false;r.pausar.disabled=true;r.fase.textContent=automatico?'CONCLUÍDA':'ENCERRADA';r.faseCard.textContent=automatico?'Concluída':'Encerrada';
+      r.iniciar.disabled=inicioClinicoBloqueado;r.pausar.disabled=true;r.fase.textContent=automatico?'CONCLUÍDA':'ENCERRADA';r.faseCard.textContent=automatico?'Concluída':'Encerrada';
       r.tempoFase.textContent='0,0';r.tempoSessao.textContent=formatarTempo(elapsed);r.instrucao.textContent=automatico?'Sessão concluída. Respire livremente. O resumo está em Minha sessão.':'Sessão encerrada. O resumo está em Minha sessão.';
       r.sphereWrap.style.transform='scale(.82)';r.display.style.transform=`scale(${1/.82})`;r.ringProgress.style.setProperty('--angle','0deg');
       void liberarTela();
@@ -660,11 +681,12 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
 
     async function iniciar(){
+      if(inicioClinicoBloqueado)return;
       if(!executando&&!sessionUI.canStart())return;
       startRequest++;
       respiratoryAudio.setRunning(true);
       r.iniciar.disabled=true;
-      if(document.hidden){respiratoryAudio.setRunning(false);r.iniciar.disabled=false;return;}
+      if(document.hidden){respiratoryAudio.setRunning(false);r.iniciar.disabled=inicioClinicoBloqueado;return;}
       const audio=respiratoryAudio.preferences?.();
       const usesDeviceVoice=audio?.mode==='voice'&&audio.voiceSource==='device';
       if(sessionUI.soundEnabled()&&(!audio||audio.mode==='off'||usesDeviceVoice))void respiratoryAudio.unlock(true);
@@ -696,7 +718,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       tempoSessaoAcumulado+=agora-inicioSessao;
       sessionUI.pause(tempoSessaoAcumulado,ciclos);
       cancelAnimationFrame(frameId);
-      r.iniciar.disabled=false;
+      r.iniciar.disabled=inicioClinicoBloqueado;
       r.pausar.disabled=true;
       r.fase.textContent="PAUSADO";
       r.faseCard.textContent="Pausado";
@@ -719,7 +741,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       r.sphereWrap.style.transform="scale(.82)";
       r.display.style.transform=`scale(${1/.82})`;
       r.ringProgress.style.setProperty("--angle","0deg");
-      r.iniciar.disabled=false;
+      r.iniciar.disabled=inicioClinicoBloqueado;
       r.pausar.disabled=true;
       await liberarTela();
     }
@@ -751,6 +773,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       document.getElementById('agendaStatus').textContent='A agenda não carregou. Atualize a página para tentar novamente.';
     }
     async function iniciarAgenda(plan){
+      if(inicioClinicoBloqueado)return {ok:false,message:avisoCrise};
       if(executando||r.iniciar.disabled)return {ok:false,message:'Encerre a sessão atual antes de iniciar a sessão planejada.'};
       if(!respiratoryAudio.configure?.(plan.audio))return {ok:false,message:'O guia ou a voz escolhida não está disponível neste aparelho. Ajuste a agenda e salve novamente.'};
       if(!sessionUI.configure?.({minutes:plan.minutes,endSound:plan.endSound}))return {ok:false,message:'Não foi possível preparar a duração da sessão.'};
@@ -940,6 +963,11 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       agendaGoogle.hidden=false;
       document.getElementById("protocolToggleLabel").textContent="Protocolos Respiratórios · 1 a 4";
       agendaGoogle.addEventListener("submit",event=>{
+        if(inicioClinicoBloqueado){
+          event.preventDefault();
+          campo("Status").textContent=avisoCrise;
+          return;
+        }
         const {plan,times}=estadoClinico();
         const dados=dadosEventoGoogle(campo("Date").value,campo("Time").value,campo("Duration").valueAsNumber,
           {nome:r.protocolCurrent.textContent,times,plan});
@@ -969,8 +997,8 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   <script type="module">
     if(profissional){
       const host=document.getElementById("toracicoProtocolos");
-      import("./guia-respiratorio-toracico.js?v=4")
-        .then(({montarProtocolos})=>montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,openConfiguration:abrirConfiguracaoProfissional}))
+      import("./guia-respiratorio-toracico.js?v=5")
+        .then(({montarProtocolos})=>montarProtocolos(host,{apply:aplicarPlanoClinico,state:estadoClinico,openConfiguration:abrirConfiguracaoProfissional,changeContext:trocarContextoProfissional}))
         .catch(()=>{host.textContent="Os protocolos para atendimento não carregaram. Recarregue a página para tentar novamente.";});
     }
   </script>
