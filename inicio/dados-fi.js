@@ -277,7 +277,14 @@ window.FI_DADOS = {
    "desc": "Linfa, microcirculação, órgãos linfoides, edema, movimento e repercussões funcionais.",
    "cel": "vasos linfáticos, interstício e linfonodos",
    "mapas": [],
-   "sims": [],
+   "sims": [
+    {
+     "t": "Da água à linfa",
+     "cat": "Sistema linfático",
+     "obj": "Relacione os territórios de drenagem à formação e ao transporte da linfa e investigue como o líquido pode se acumular no tecido.",
+     "href": "../da-agua-a-linfa/?percurso=fisioterapia"
+    }
+   ],
    "pratica": "../tutor-fisio.html?eixo=linfatico",
    "sala": {
     "nome": "O Retorno da Linfa",

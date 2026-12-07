@@ -391,7 +391,14 @@ window.FI_DADOS = {
    "desc": "Formação e composição da linfa, bombeamento e retorno venoso, linfonodos e órgãos linfoides. Imunidade inata e adaptativa, inflamação, vacinação, exercício e estresse.",
    "cel": "vasos linfáticos, linfonodos e retorno venoso",
    "mapas": [],
-   "sims": [],
+   "sims": [
+    {
+     "t": "Da água à linfa",
+     "cat": "Sistema linfático",
+     "obj": "Explore como o líquido do tecido vira linfa e como o movimento e as válvulas favorecem seu transporte.",
+     "href": "da-agua-a-linfa/?percurso=educacao-fisica"
+    }
+   ],
    "pratica": "tutor-ef.html?eixo=linfatico",
    "sala": {
     "nome": "O Caminho da Linfa",
