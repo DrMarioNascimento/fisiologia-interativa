@@ -97,8 +97,11 @@
  const path=location.pathname.slice(base.pathname.length);
  const route=path.endsWith('/')?path+'index.html':path;
  const simuladores=new Set(["acoplamento-excitacao-contracao.html", "atleta-box.html", "cardiopulmonar-integrado.html", "consumo-o2-debito-cardiaco-diferenca-av.html", "contracao-muscular-esqueletica.html", "contracao-muscular-sarcomero.html", "contracoes-musculares-interativas.html", "curva-dissociacao-hemoglobina.html", "da-intencao-ao-movimento.html", "endocrino/ciclo.html", "endocrino/ciclo/index.html", "endocrino/cortisol.html", "endocrino/index.html", "endocrino/menopausa/index.html", "endocrino/thyroid.html", "fick-integrado-cardiorrespiratorio.html", "fisioterapia/uti-fisiologica.html", "hemodinamica-pa-dc-rpt.html", "homeostase-do-calcio.html", "homeostase-integrada-tricompartimental.html", "lei-de-poiseuille.html", "loop-cardiaco-funcional.html", "mecanotransducao-lei-de-wolff.html", "modelos-hill-isocinetico.html", "neuronio-interativo.html", "osmose-equilibrio-hidroeletrolitico.html", "potencial-acao-cardiaco.html", "potencial-acao-membrana.html", "recrutamento-unidades-motoras.html", "retorno-venoso.html", "sangue.html", "transporte-ativo-secundario-sglt.html", "variabilidade-cardiovascular.html", "ventilacao-pulmonar-neonatal.html", "ventilacao-pulmonar.html"]);
- if(!simuladores.has(route))return;
+ const mobileExisting=new Set(['eletrocardiografia.html','espirometria.html','pletismografia.html']);
+ const touchPhone=window.matchMedia?.('(any-pointer: coarse)').matches &&
+  Math.min(screen.width,screen.height)<=700;
+ if(!simuladores.has(route)&&!(touchPhone&&mobileExisting.has(route)))return;
  const control=document.createElement('script');
- control.src=new URL('tela-cheia-simuladores.js?v=20261206',base);
+ control.src=new URL('tela-cheia-simuladores.js?v=20261207a',base);
  document.head.append(control);
 })();

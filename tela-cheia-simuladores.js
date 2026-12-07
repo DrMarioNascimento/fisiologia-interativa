@@ -2,6 +2,18 @@
 (function(){
   'use strict';
   const root=document.documentElement;
+  const script=document.currentScript;
+  const touchPhone=window.matchMedia?.('(any-pointer: coarse)').matches &&
+    Math.min(screen.width,screen.height)<=700;
+  if(touchPhone&&script){
+    if(!window.__fiMobileFocusLoading){
+      window.__fiMobileFocusLoading=true;
+      const mobile=document.createElement('script');
+      mobile.src=new URL('tela-cheia-movel.js?v=20261207a',script.src);
+      document.head.append(mobile);
+    }
+    return;
+  }
   const nativeElement=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
   const icon=(active)=>active
     ? '<path d="M21 3l-7 7m0-6v6h6M3 21l7-7m0 6v-6H4"/>'
