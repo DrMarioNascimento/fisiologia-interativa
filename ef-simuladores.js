@@ -11,13 +11,14 @@
  const home=new URL(fisio?'fisioterapia/index.html':'index.html',root);
  const relative=decodeURIComponent(location.pathname).slice(root.pathname.length).replace(/^\//,'');
  const route=!relative||relative.endsWith('/')?relative+'index.html':relative;
+ const keepBiofeedback=/biofeedback|guia-respiratorio/i.test(route);
  fetch(new URL((fisio?'fi':'ef')+'-simuladores-manifest.json?v='+VERSION,root)).then(r=>{if(!r.ok)throw Error('Manifesto visual indisponível');return r.json();}).then(manifest=>{
   const entry=manifest[route];if(!entry)return;
   function mount(doc,info){
    if(!doc.body||doc.documentElement.classList.contains('fi-ef-ui'))return;
    const win=doc.defaultView;
    doc.documentElement.classList.add('fi-ef-ui');doc.documentElement.dataset.fiEfUnit=info.unit;doc.documentElement.dataset.fiCourse=course;
-   const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('ef-simuladores.css?v='+VERSION,root);css.dataset.fiEfStyle='';doc.head.append(css);
+   const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('ef-simuladores.css?v='+(keepBiofeedback?VERSION:'20261207-faixas'),root);css.dataset.fiEfStyle='';doc.head.append(css);
    const frames=[...doc.querySelectorAll('iframe')].filter(f=>{try{return new URL(f.src,root).origin===root.origin;}catch{return false;}});
    // Página intermediária: o aluno interage com o documento dentro do iframe.
    if(frames.length&&doc.body.children.length<=4){
@@ -79,10 +80,48 @@
     if(node.matches(SURFACES))surface(node);
     node.querySelectorAll(SURFACES).forEach(surface);
    }
-   scan(doc.body);
-   css.addEventListener('load',()=>scan(doc.body));
+   // The four Biofeedback views keep their existing identity and decoration.
+   const auditEdges=!keepBiofeedback&&!doc.body.hasAttribute('data-biofeedback-sem-cabecalho');
+   let edgeFrame=0;
+   function checkEdges(){
+    edgeFrame=0;
+    const cards=[...doc.querySelectorAll('[data-fi-ef-card]')];
+    const edges=new Map(), mute=new Set();
+    for(const el of cards){
+     if(el.closest('.cortina:not(.ativo):not(.on)'))continue;
+     const surface=el.tagName==='TR'?el.firstElementChild:el;
+     if(!surface)continue;
+     const r=surface.getBoundingClientRect();
+     if(r.width<18||r.height<14)continue;
+     const cs=win.getComputedStyle(surface), width=parseFloat(cs.borderLeftWidth);
+     if(width>=3&&width<=16&&cs.visibility==='visible'&&cs.borderLeftStyle!=='none'&&Number(cs.opacity)>0)edges.set(el,{r,width});
+    }
+    for(const [el,{r}] of edges){
+     for(let parent=el.parentElement;parent&&parent!==doc.body;parent=parent.parentElement){
+      const edge=edges.get(parent);if(!edge)continue;
+      const a=edge.r, clearance=r.left-(a.left+edge.width);
+      const sharedHeight=Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top);
+      if(clearance<3&&r.left>=a.left-1&&sharedHeight>=12)mute.add(parent);
+     }
+    }
+    for(const el of cards)el.toggleAttribute('data-fi-ef-edge-muted',mute.has(el));
+   }
+   function scheduleEdges(){
+    if(auditEdges&&!edgeFrame)edgeFrame=win.requestAnimationFrame(checkEdges);
+   }
+   scan(doc.body);scheduleEdges();
+   css.addEventListener('load',()=>{scan(doc.body);scheduleEdges();});
+   if(auditEdges){
+    win.addEventListener('resize',scheduleEdges,{passive:true});
+    doc.addEventListener('toggle',scheduleEdges,true);
+    doc.addEventListener('fullscreenchange',scheduleEdges);
+    doc.addEventListener('click',scheduleEdges,{passive:true});
+    const modeObserver=new win.MutationObserver(scheduleEdges);
+    modeObserver.observe(doc.documentElement,{attributes:true,attributeFilter:['class']});
+    if(win.ResizeObserver)new win.ResizeObserver(scheduleEdges).observe(doc.body);
+   }
    let queued=false;const pending=new Set();
-   const observer=new win.MutationObserver(records=>{for(const r of records){if(r.target.nodeType===1&&r.target.matches('style'))pending.add(doc.body);for(const n of r.addedNodes)if(n.nodeType===1)pending.add(n.matches('style,link[rel="stylesheet"]')?doc.body:n);}if(pending.size&&!queued){queued=true;win.requestAnimationFrame(()=>{queued=false;for(const n of pending)if(n.isConnected)scan(n);pending.clear();});}});
+   const observer=new win.MutationObserver(records=>{for(const r of records){if(r.target.nodeType===1&&r.target.matches('style'))pending.add(doc.body);for(const n of r.addedNodes)if(n.nodeType===1)pending.add(n.matches('style,link[rel="stylesheet"]')?doc.body:n);}if(pending.size&&!queued){queued=true;win.requestAnimationFrame(()=>{queued=false;for(const n of pending)if(n.isConnected)scan(n);pending.clear();scheduleEdges();});}});
    observer.observe(doc.body,{childList:true,subtree:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>mount(document,entry),{once:true});else mount(document,entry);

@@ -86,6 +86,10 @@ a{color:var(--info)}
 
 /* ---------- monitor */
 .monitor{background:#000;border:1px solid #1a2733;border-radius:14px;overflow:hidden}
+/* Assim como nos exames, deixe um corredor entre a moldura e as faixas dos canais. */
+#monitor{display:grid;gap:5px;padding:8px;box-sizing:border-box}
+#monitor>.canal{min-width:0}
+#monitor .onda{min-width:0}
 .canal{display:grid;grid-template-columns:minmax(0,1fr) 168px;border-bottom:1px solid #0f1a24;min-height:70px}
 .canal:last-child{border-bottom:0}
 .onda{position:relative}
@@ -516,7 +520,7 @@ html.fi-mf-active .tend canvas{height:24px!important}
 }
 
 </style>
-<script defer src="../ef-simuladores.js?v=20261207c"></script></head>
+<script defer src="../ef-simuladores.js?v=20261207-faixas"></script></head>
 <body>
 
 <header class="topo">

@@ -8,6 +8,8 @@ O botão de entrada fica junto dos comandos do simulador. No foco móvel, o bot�
 
 Na visualização normal do celular, os conjuntos com quebras ruins foram reorganizados em fileiras equilibradas, sem modificar os controles do simulador. Na UTI e no Box do Atleta, a pausa e as velocidades ficam na mesma faixa; Tela cheia fica na fileira de ações. A compactação não é aplicada dentro do foco.
 
+No monitor da UTI e no Box do Atleta, a moldura e as faixas dos canais ficam separadas por um respiro interno. Nos demais painéis, quando duas faixas decorativas encostam, a faixa externa fica transparente sem mudar o espaço do card. Cards já separados preservam as duas faixas.
+
 | Simulador | O que fica em foco |
 |---|---|
 | Osmose e equilíbrio hidroeletrolítico ([abrir](https://fisiologia.drmarionascimento.com.br/osmose-equilibrio-hidroeletrolitico.html)) | Compartimentos, cenário, curva e comandos de execução. |
