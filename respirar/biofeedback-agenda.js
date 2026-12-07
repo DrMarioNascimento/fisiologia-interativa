@@ -47,9 +47,20 @@
   }catch(_){}
   return {get:()=>plan&&normalize(plan),restoredPreset:()=>restoredPreset,save(input){const next=normalize(input);if(!storage)throw Error('O navegador não permitiu salvar a agenda.');try{storage.setItem(KEY,JSON.stringify(next));}catch(_){throw Error('O navegador não permitiu salvar a agenda. Suas escolhas anteriores foram preservadas.');}plan=next;restoredPreset=null;return normalize(plan);}};
  }
- function createUI({getCurrent,startPlan,isBusy,frequencyUnit='irpm'}){
+ function createUI({getCurrent,startPlan,isBusy,frequencyUnit='irpm',excludedPresets=[]}){
   const $=id=>document.getElementById(id);let storage;try{storage=window.localStorage;}catch(_){}
   const store=createStore(storage),status=$('agendaStatus'),start=$('agendaStart'),summary=$('agendaSummary'),next=$('agendaNext');
+  const excluded=new Set(excludedPresets);
+  if(excluded.size){
+   for(const option of Array.from($('agendaProtocol').options)){
+    if(excluded.has(option.value))option.remove();
+   }
+  }
+  // A saved schedule from another edition remains usable with its original times.
+  const savedPlan=()=>{
+   const plan=store.get();
+   return plan&&excluded.has(plan.protocol)?{...plan,protocol:'custom'}:plan;
+  };
   const dayNodes=[0,1,2,3,4,5,6].map(d=>$('agendaDay'+d));
   let copiedTimes=[...PRESETS[defaultPreset].times],voiceURI='',starting=false,timer=null;
   const audioNames={off:'Desligado',continuous:'Tom suave contínuo',voice:'Voz em português',chime:'Sinal discreto'};
@@ -67,7 +78,7 @@
    $('agendaEndSound').checked=plan.endSound;$('agendaAudioMode').value=plan.audio.mode;$('agendaVoiceSource').value=plan.audio.voiceSource;$('agendaVolume').value=String(plan.audio.volume);voiceURI=plan.audio.voiceURI||'';fields();
   }
   function render(){
-   const plan=store.get();start.disabled=starting||!plan?.enabled;
+   const plan=savedPlan();start.disabled=starting||!plan?.enabled;
    if(!plan){$('agendaCurrent').textContent='Não configurada';summary.textContent='Escolha sua rotina e salve a agenda neste aparelho.';next.textContent='';return;}
    $('agendaCurrent').textContent=plan.enabled?plan.time:'Desativada';
    const voice=plan.audio.mode==='voice'?' · '+(plan.audio.voiceSource==='device'?'voz do aparelho':'voz gravada'):'';
@@ -83,13 +94,13 @@
   $('agendaVolume').addEventListener('input',fields);
   start.addEventListener('click',async()=>{
    if(starting)return;
-   const plan=store.get();if(!plan?.enabled)return;
+   const plan=savedPlan();if(!plan?.enabled)return;
    try{if(JSON.stringify(normalize(form()))!==JSON.stringify(plan)){status.textContent='Salve as alterações da agenda antes de iniciar.';return;}}catch(error){status.textContent=error.message;return;}
    if(isBusy()){status.textContent='Encerre a sessão atual antes de iniciar a sessão planejada.';return;}
    starting=true;render();status.textContent='Preparando a sessão planejada…';
    try{const result=await startPlan(plan);status.textContent=result.ok?'Sessão planejada iniciada.':result.message||'A sessão não foi iniciada. Verifique as escolhas e tente novamente.';}catch(_){status.textContent='Não foi possível iniciar. Verifique as escolhas e tente novamente.';}finally{starting=false;render();}
   });
-  fill(store.get()||{enabled:true,days:[1,2,3,4,5],time:'08:00',protocol:'coerencia',times:PRESETS.coerencia.times,minutes:5,endSound:false,audio:{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}});render();
+  fill(savedPlan()||{enabled:true,days:[1,2,3,4,5],time:'08:00',protocol:'coerencia',times:PRESETS.coerencia.times,minutes:5,endSound:false,audio:{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}});render();
   const restoredPreset=store.restoredPreset();
   if(restoredPreset)status.textContent='Mantivemos os tempos da sua rotina salva. Para usar o novo ritmo, selecione '+restoredPreset+' e salve a agenda.';
   function refresh(){render();if(timer===null)timer=window.setInterval(render,60000);}

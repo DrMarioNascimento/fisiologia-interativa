@@ -34,7 +34,7 @@
     }
     return {start,update,rhythmChanged,finish,list:()=>copy(history),get active(){return !!current;},get current(){return current&&copy(current);}};
   }
-  function createUI({rhythm,onEnd,onSoundChange,frequencyUnit="irpm"}) {
+  function createUI({rhythm,onEnd,onSoundChange,frequencyUnit="irpm",userVersion=false}) {
     const $=id=>document.getElementById(id);
     const duration=$('sessionDuration'),custom=$('sessionCustomMinutes'),customWrap=$('sessionCustomWrap'),sound=$('sessionEndSound');
     const live=$('sessionLive'),status=$('sessionStatus'),summary=$('sessionSummary'),summaryBody=$('sessionSummaryBody'),historyBody=$('sessionHistory'),end=$('sessionEnd');
@@ -60,7 +60,7 @@
     function showRecord(container,record,historyItem=false) {
       const title=document.createElement('p');title.className='session-record-title';
       title.textContent=(historyItem?new Date(record.endedAt).toLocaleString('pt-BR')+' · ':'')+(record.status==='completed'?'Sessão concluída':'Sessão encerrada antes da conclusão');container.append(title);
-      const details=document.createElement('p');details.textContent='Tempo realizado: '+time(record.elapsedMs)+' · Ciclos completos: '+record.cycles+(record.targetMs===null?' · Tempo livre':' · Programado: '+time(record.targetMs));container.append(details);
+      const details=document.createElement('p');details.textContent='Tempo realizado: '+time(record.elapsedMs)+(userVersion?' · Movimentos torácicos completos: ':' · Ciclos completos: ')+record.cycles+(record.targetMs===null?' · Tempo livre':' · Programado: '+time(record.targetMs));container.append(details);
       for(const item of record.rhythms){const line=document.createElement('p');line.textContent=(record.rhythms.length>1?'A partir de '+time(item.atMs)+': ':'Ritmo: ')+rhythmText(item);container.append(line);}
     }
     function history() {
@@ -121,10 +121,10 @@
   }
   const formatRate = value => value.toLocaleString('pt-BR',{maximumFractionDigits:1});
   const defaultPreset='guiado10';
-  const userFrequencyUnit='movimentações torácicas/min';
+  const userFrequencyUnit='movimentos torácicos por minuto';
   function renderPresetCard(button,preset,{userVersion=false}={}){
     const rate=button.querySelector('.protocol-rate');
-    rate.textContent=formatRate(measureRespiratoryCycle(preset.times).fr)+(userVersion?' por min':' irpm');
+    rate.textContent=formatRate(measureRespiratoryCycle(preset.times).fr)+(userVersion?' '+userFrequencyUnit:' irpm');
     rate.hidden=false;
     button.querySelector('.protocol-seq').textContent=preset.times.map(formatRate).join(' • ');
   }
@@ -138,7 +138,7 @@
     else title.setAttribute('title','Incursões respiratórias por minuto (irpm)');
     return ({total,fr})=>{
       const value=formatRate(fr);
-      const detail=userVersion?'movimentos torácicos por minuto':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
+      const detail=userVersion?userFrequencyUnit:'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
       if(controls.rpmSub.textContent!==detail)controls.rpmSub.textContent=detail;
       if(controls.rpm.textContent!==value)controls.rpm.textContent=value;
     };
@@ -178,8 +178,9 @@
       outputs.forEach((id,i)=>{controls[id].textContent=fixed(times[i],1);});
       renderGrid(measurement);
       const roundedRate=Math.round(fr*10)/10, resonant=roundedRate>=5.5&&roundedRate<=6.5;
-      controls.notaRitmo.textContent=
-        `Ritmo atual: ${fixed(fr,1)} ${userVersion?userFrequencyUnit:"irpm"} (${fixed(fr/60,2)} Hz) · ciclo de ${fixed(total,1)} s · I:E 1:${fixed(expiration/inspiration,1)} (inspiração ${fixed(inspiration,1)} s : expiração ${fixed(expiration,1)} s)`+
+      controls.notaRitmo.textContent=userVersion
+        ? `Ritmo programado: ${formatRate(fr)} ${userFrequencyUnit} · ${formatRate(total)} s por movimento, incluindo as pausas.`
+        : `Ritmo atual: ${fixed(fr,1)} irpm (${fixed(fr/60,2)} Hz) · ciclo de ${fixed(total,1)} s · I:E 1:${fixed(expiration/inspiration,1)} (inspiração ${fixed(inspiration,1)} s : expiração ${fixed(expiration,1)} s)`+
         (resonant?' · faixa de respiração ressonante.':'.');
       controls.notaRitmo.classList.toggle('ressonante',resonant);
       updateSliders();

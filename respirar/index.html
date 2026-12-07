@@ -146,6 +146,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   .indicators .metric-rhythm .metric-title { line-height:1.2; }
   .indicators .metric-rhythm .metric-value { margin:0; align-self:center; line-height:1.1; font-variant-numeric:tabular-nums; }
   .indicators .metric-rhythm .metric-sub { display:block; line-height:1.25; }
+  #protocolDropdown .protocol[hidden] { display:none!important; }
   .rpm-reference { margin-top:12px; font-size:12px; line-height:1.5; }
   .rpm-reference[hidden] { display:none!important; }
   .rpm-reference summary { cursor:pointer; padding:9px 0; color:var(--accent-light,#d8ebf5); }
@@ -167,6 +168,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 
 <style>
   .protocol .protocol-rate { color:var(--accent-light); font-size:12px; font-weight:700; line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .biofeedback-usuario .protocol .protocol-rate { white-space:normal; font-size:.875rem; }
   .protocol .protocol-rate[hidden] { display:none!important; }
   .protocol .protocol-seq { letter-spacing:0; font-size:clamp(9px,2.7vw,11px); line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .protocol .protocol-name { line-height:1.2; }
@@ -458,7 +460,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
           <p>O valor no card é o ritmo programado do exercício, não uma medição da respiração nem um diagnóstico.</p>
           <small>Faixa de 12 a 20: <a href="https://www.gov.br/saude/pt-br/composicao/saes/samu-192/publicacoes/protocolo-de-suporte-basico-de-vida-1-2.pdf#page=163" target="_blank" rel="noopener noreferrer">SAMU 192, BP12</a>. No slide de Porto, <cite>Semiologia Médica</cite>, 8ª ed., 2019, o destaque é 14 a 16.</small>
         </details>
-        <p class="ritmo-nota"><strong>Respiração ressonante:</strong> cerca de 5,5–6 respirações por minuto (≈ 0,1 Hz) maximiza a variabilidade da frequência cardíaca, porque a arritmia sinusal respiratória entra em ressonância com o barorreflexo. O protocolo Coerência (5-0-5-0) corresponde a 6 ciclos por minuto.</p>
+        <p class="ritmo-nota" id="notaCoerencia"><strong>Respiração ressonante:</strong> cerca de 5,5–6 respirações por minuto (≈ 0,1 Hz) maximiza a variabilidade da frequência cardíaca, porque a arritmia sinusal respiratória entra em ressonância com o barorreflexo. O protocolo Coerência (5-0-5-0) corresponde a 6 ciclos por minuto.</p>
         <p class="ritmo-nota"><strong>Diafragmática:</strong> deixe o abdome subir e descer suavemente, sem forçar. O ritmo de 2,5 s para inspirar e 3,5 s para expirar, sem pausas, é um ponto de partida ajustável. <strong>I:E</strong> compara a duração da inspiração com a da expiração, sem as pausas.</p>
         <button id="resetAll" class="reset-inline" type="button">↻ Redefinir tudo</button>
       </div>
@@ -508,6 +510,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       ? new URLSearchParams(location.search).get("versao") : null;
     const profissional=edicao==="fisioterapeuta";
     const versaoUsuario=edicao==="usuario";
+    const protocolosOcultos=versaoUsuario?["repouso12"]:[];
     let planoClinico=null, descansando=false, inicioClinicoBloqueado=false;
     const avisoCrise="Biofeedback indisponível nesta situação. Siga o plano assistencial e a avaliação da equipe.";
     const {presets:PRESETS,defaultPreset,userFrequencyUnit,rhythmIds,bindRhythm,measureRespiratoryCycle,formatRate,renderPresetCard}=window.respiratoryRhythm;
@@ -572,6 +575,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 
     const sessionUI=window.createRespiratorySessionUI?window.createRespiratorySessionUI({
       frequencyUnit:versaoUsuario?userFrequencyUnit:"irpm",
+      userVersion:versaoUsuario,
       rhythm:()=>({name:r.protocolCurrent.textContent,times:ritmo.read()}),
       onEnd:encerrarSessao,
       onSoundChange:()=>{void respiratoryAudio.unlock(true);}
@@ -776,6 +780,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
     const agendaUI=window.createRespiratoryAgendaUI?window.createRespiratoryAgendaUI({
       frequencyUnit:versaoUsuario?userFrequencyUnit:"irpm",
+      excludedPresets:protocolosOcultos,
       getCurrent:()=>({protocol:presetAtivo||'custom',times:ritmo.read(),...sessionUI.configuration?.(),audio:respiratoryAudio.preferences?.()||{mode:'off',voiceSource:'recorded',voiceURI:'',volume:45}}),
       isBusy:()=>executando||r.iniciar.disabled,
       startPlan:iniciarAgenda
@@ -796,6 +801,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
 
     function marcarPreset(nome){
+      if(protocolosOcultos.includes(nome))nome=null;
       presetAtivo=nome;
       document.querySelectorAll(".protocol").forEach(btn=>{
         btn.classList.toggle("active",btn.dataset.preset===nome);
@@ -831,6 +837,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     });
 
     document.querySelectorAll(".protocol").forEach(btn=>{
+      if(protocolosOcultos.includes(btn.dataset.preset)){btn.hidden=true;return;}
       const preset=PRESETS[btn.dataset.preset];
       if(!preset)return;
       renderPresetCard(btn,preset,{userVersion:versaoUsuario});
@@ -951,7 +958,8 @@ body{min-width:0;-webkit-text-size-adjust:100%}
       document.querySelector(".app").classList.add("biofeedback-usuario");
       r.faseCard.previousElementSibling.textContent="Fase atual";
       r.faseCard.nextElementSibling.hidden=true;
-      r.ciclos.previousElementSibling.textContent="Ciclos";
+      r.ciclos.previousElementSibling.textContent="Movimentos torácicos";
+      document.getElementById("notaCoerencia").textContent="Na Coerência, inspire por 5 s e expire por 5 s, sem pausas: são 6 "+userFrequencyUnit+".";
       r.ciclos.nextElementSibling.textContent="Completos";
       r.tempoSessao.previousElementSibling.textContent="Tempo";
       r.tempoSessao.nextElementSibling.textContent="Da sessão";

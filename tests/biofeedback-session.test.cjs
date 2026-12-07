@@ -201,12 +201,15 @@ test('All five web editions share the same default, presets, half-second setting
   assert.equal(p.get('protocolCurrent').textContent,'Ritmo guiado');
   assert.deepEqual(values(),[2,0,3,1]);
   for(const button of p.protocols){
+   const excluded=Boolean(user&&button.dataset.preset==='repouso12');
+   assert.equal(button.hidden,excluded);
+   if(excluded){assert.equal(button.events.click,undefined);continue;}
    const preset=presets[button.dataset.preset];
    button.events.click[0]();
    assert.deepEqual(values(),preset.times);
    assert.equal(p.get('rpm').textContent,require('../biofeedback-session.js').formatRate(60/preset.times.reduce((a,b)=>a+b,0)));
    assert.equal(button.querySelector('.protocol-seq').textContent,preset.times.map(v=>v.toLocaleString('pt-BR')).join(' • '));
-   assert.match(button.querySelector('.protocol-rate').textContent,user?/ por min$/:/ irpm$/);
+   assert.match(button.querySelector('.protocol-rate').textContent,user?/ movimentos torácicos por minuto$/:/ irpm$/);
    if(user)assert.equal(p.get('rpmSub').textContent,'movimentos torácicos por minuto');
   }
   for(const [i,v] of [2,.5,3,.5].entries()){
@@ -218,12 +221,15 @@ test('All five web editions share the same default, presets, half-second setting
    const el=p.get(id);el.value=String(v);el.events.input[0]();
    assert.equal(p.get('rpm').textContent,expected);
   }
+  assert.equal(p.get('protocolCurrent').textContent,user?'Personalizado':'Respiração em repouso');
   p.call('resetTudo()');assert.equal(p.get('rpm').textContent,'10');assert.deepEqual(values(),[2,0,3,1]);
   if(user){
    assert.equal(p.get('rpmSub').textContent,'movimentos torácicos por minuto');
    assert.equal(p.get('rpmTitle').textContent,'Movimentação torácica');
-   assert.match(p.get('notaRitmo').textContent,/movimentações torácicas\/min/);
-   assert.doesNotMatch(p.get('notaRitmo').textContent,/irpm|incursões/);
+   assert.match(p.get('notaRitmo').textContent,/movimentos torácicos por minuto/);
+   assert.doesNotMatch(p.get('notaRitmo').textContent,/irpm|incursões|Hz/);
+   assert.match(p.get('notaCoerencia').textContent,/6 movimentos torácicos por minuto/);
+   assert.equal(p.get('ciclos').previousElementSibling.textContent,'Movimentos torácicos');
    assert.equal(p.get('rpmReference').hidden,true);
   }else assert.equal(p.get('rpmTitle').textContent,'Incursões/min');
  }
