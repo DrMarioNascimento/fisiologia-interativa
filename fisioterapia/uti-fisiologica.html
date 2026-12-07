@@ -516,7 +516,7 @@ html.fi-mf-active .tend canvas{height:24px!important}
 }
 
 </style>
-<script defer src="../ef-simuladores.js?v=20261020-curvas4"></script></head>
+<script defer src="../ef-simuladores.js?v=20261207c"></script></head>
 <body>
 
 <header class="topo">
@@ -530,7 +530,7 @@ html.fi-mf-active .tend canvas{height:24px!important}
   <div class="progresso"><span id="prog" style="width:0"></span></div>
   <div class="velocidades" id="velocidades"></div>
   <button class="btn" id="btnPular" title="Avança 10 minutos de uma vez">+10 min</button>
-  <button class="btn" id="btnSom">Som: desligado</button>
+  <button class="btn" id="btnSom" aria-label="Som" aria-pressed="false"><span class="som-compacto" style="display:none">Som</span><span class="som-completo">Som: desligado</span></button>
   <button class="btn" id="btnNovo">Novo caso</button>
 </header>
 
@@ -858,7 +858,7 @@ function montarVelocidades() {
 }
 $('btnPular').onclick = () => { if (s) { M.passo(s, 10); atualizarTudo(true); } };
 $('btnNovo').onclick = () => { vel = vel || 30; montarVelocidades(); telaInicial(); };
-$('btnSom').onclick = () => { som = !som; $('btnSom').textContent = 'Som: ' + (som ? 'ligado' : 'desligado'); if (som) audio.iniciar(); };
+$('btnSom').onclick = () => { som = !som; $('btnSom').setAttribute('aria-pressed', String(som)); $('btnSom').querySelector('.som-completo').textContent = 'Som: ' + (som ? 'ligado' : 'desligado'); if (som) audio.iniciar(); };
 
 // =================================================================== controles
 const BOLUS = { vol: 500, tempo: 30 };

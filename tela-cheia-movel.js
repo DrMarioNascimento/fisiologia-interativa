@@ -42,7 +42,48 @@ const profiles={
  'variabilidade-cardiovascular.html':{primary:'#monitor',keep:'.mobile-topbar, .mobile-tabnav, .app',note:'Monitor e abas de análise; preserva navegação entre aquisição e gráficos.'},
  'variabilidade-experimental.html':{primary:'.monitor',keep:'main > .layout, main > .results',note:'Amostras, traçados e laboratório de ratos, sem a introdução e o rodapé.'}
 };
-if(typeof module==='object'&&module.exports){module.exports=profiles;return;}
+// Only measured groups on these routes are reflowed; no global button/grid reset.
+const compactGroups={
+ 'homeostase-integrada-tricompartimental.html':'.modes',
+ 'contracao-muscular-esqueletica.html':'#statesBar',
+ 'contracoes-musculares-interativas.html':'.selector-side, .mechanics-line.top-ui, .actions.top-ui',
+ 'acoplamento-excitacao-contracao.html':'.controls-actions, #quickStates',
+ 'recrutamento-unidades-motoras.html':'#rum-sim .actions',
+ 'hemodinamica-pa-dc-rpt.html':'.controls:has(> #btnStart), #quickStates',
+ 'lei-de-poiseuille.html':'.controls.action-controls',
+ 'curva-dissociacao-hemoglobina.html':'.controls.action-controls, .controls.state-controls',
+ 'fick-integrado-cardiorrespiratorio.html':'#states',
+ 'ventilacao-pulmonar.html':'.controls:has(> #btnStart), #stateRow',
+ 'ventilacao-pulmonar-neonatal.html':'.controls:has(> #btnStart)',
+ 'consumo-o2-debito-cardiaco-diferenca-av.html':'.controls-actions',
+ 'atleta-box.html':'#abas, #modos',
+ 'fisioterapia/uti-fisiologica.html':'#abas',
+ 'endocrino/index.html':'.panel.toolbar',
+ 'endocrino/ciclo/index.html':'.panel.toolbar, #legend',
+ 'endocrino/ciclo.html':'#landmarks',
+ 'endocrino/menopausa/index.html':'.panel.toolbar',
+ 'endocrino/thyroid.html':'#daily-legend, .chart-actions',
+ 'eletrocardiografia.html':'.trace-panel .transport',
+ 'espirometria.html':'.test-panel .transport, .test-panel .transport > .grow',
+ 'pletismografia.html':'.test-panel .transport, .test-panel .transport > .grow',
+ 'variabilidade-cardiovascular.html':'#monitor .live-controls',
+ 'variabilidade-experimental.html':'.monitor > .bar'
+};
+const framedGroups={
+ 'contracao-muscular-sarcomero.html':'section.controls',
+ 'mecanotransducao-lei-de-wolff.html':'#menopauseSeg'
+};
+function rowSpans(n){
+ const spans=[];
+ while(n>0){
+  if(n===1){spans.push(6);break;}
+  // Convert a potential last row of one into two rows of two.
+  const columns=n===2||n===4?2:3;
+  spans.push(...Array(columns).fill(6/columns));n-=columns;
+ }
+ return spans;
+}
+if(typeof module==='object'&&module.exports){module.exports=profiles;Object.defineProperty(module.exports,'rowSpans',{value:rowSpans});return;}
 const doc=root.document, script=doc.currentScript;
 if(!script)return;
 const site=new URL('.',script.src);
@@ -91,6 +132,65 @@ function dockStyle(){
  @media(max-width:360px){.fi-mf-dock{gap:3px}.fi-mf-action{padding-inline:6px!important}}
  `);
 }
+function plantao(header, button){
+ const uti=path==='fisioterapia/uti-fisiologica.html';
+ if(!header||(!uti&&path!=='atleta-box.html'))return false;
+ header.classList.add('fi-mf-plantao',uti?'fi-mf-uti':'fi-mf-atleta');
+ button.classList.add('btn');
+ header.append(button);
+ style(doc,`
+ html:not(.fi-mf-active) .fi-mf-plantao{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 44px;align-items:stretch;gap:7px;min-width:0;max-width:100%;box-sizing:border-box;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ html:not(.fi-mf-active) .fi-mf-uti{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}
+ html:not(.fi-mf-active) .fi-mf-plantao :is(.marca,.caso,.relogio,.velocidades){grid-column:1/-1;min-width:0}
+ html:not(.fi-mf-active) .fi-mf-plantao :is(.espaco,.progresso){display:none}
+ html:not(.fi-mf-active) .fi-mf-plantao .velocidades{display:grid;grid-template-columns:minmax(49px,1.12fr) repeat(4,minmax(42px,1fr));gap:4px}
+ html:not(.fi-mf-active) .fi-mf-atleta .velocidades{grid-template-columns:minmax(48px,1.1fr) repeat(5,minmax(42px,1fr))}
+ html:not(.fi-mf-active) .fi-mf-plantao .btn:is([data-vel],#btnPular,#btnSom,#btnNovo,.fi-mf-button){min-width:0!important;max-width:none!important;min-height:44px!important;margin:0!important;padding:4px 2px!important;text-align:center;line-height:1.12!important;font-size:clamp(11px,3.3vw,14px)!important;box-sizing:border-box}
+ html:not(.fi-mf-active) .fi-mf-plantao .btn[data-vel]{gap:0}
+ html:not(.fi-mf-active) .fi-mf-plantao .fi-mf-button{width:100%;padding:4px!important}
+ html:not(.fi-mf-active) .fi-mf-plantao #btnSom{gap:5px}
+ html:not(.fi-mf-active) .fi-mf-plantao #btnSom .som-compacto{display:inline!important}
+ html:not(.fi-mf-active) .fi-mf-plantao #btnSom .som-completo{display:none}
+ html:not(.fi-mf-active) .fi-mf-plantao #btnSom::after{content:'';width:7px;height:7px;border:1px solid currentColor;border-radius:50%}
+ html:not(.fi-mf-active) .fi-mf-plantao #btnSom[aria-pressed=true]::after{background:#82ffcc;color:#82ffcc}
+ `);
+ return true;
+}
+const groupedDocs=new WeakSet();
+function formatGroups(d, selector){
+ if(!selector||groupedDocs.has(d))return;
+ const groups=d.querySelectorAll(selector);
+ if(!groups.length)return;
+ groupedDocs.add(d);
+ style(d,`
+ @media(max-width:560px){
+ html:not(.fi-mf-active) body:not(.focus-mode) .fi-mf-compact:is(.fi-mf-compact,#fi-mf-priority):not([hidden]):not([data-tab]:not(.tab-active)){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;justify-items:stretch;align-items:stretch;min-width:0;max-width:100%;box-sizing:border-box}
+ html:not(.fi-mf-active) body:not(.focus-mode) .fi-mf-compact:is(.fi-mf-compact,#fi-mf-priority)>[style*="--fi-span"]{grid-column:span var(--fi-span)!important;grid-row:auto!important;min-inline-size:0!important;inline-size:100%!important;max-inline-size:none!important;min-block-size:44px!important;padding-inline:5px!important;margin:0!important;box-sizing:border-box;white-space:normal!important;overflow-wrap:break-word;line-height:1.17!important;justify-content:center;text-align:center}
+ html:not(.fi-mf-active) body:not(.focus-mode) .fi-mf-compact:is(.fi-mf-compact,#fi-mf-priority)>:not([style*="--fi-span"]){grid-column:1/-1!important;min-width:0;max-width:100%;box-sizing:border-box}
+ html:not(.fi-mf-active) body:not(.focus-mode) .fi-mf-cv-bar{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:6px}
+ html:not(.fi-mf-active) body:not(.focus-mode) .fi-mf-cv-bar>button{min-width:0!important;white-space:nowrap;padding-inline:6px!important;margin:0!important}
+ html:not(.fi-mf-active) body:not(.focus-mode) .fi-mf-cv-bar h2{min-width:0;line-height:1.15}
+ `);
+ for(const group of groups){
+  const arrange=()=>{
+   let run=[];
+   function finish(){
+    if(!run.length)return;
+    rowSpans(run.length).forEach((span,i)=>{const style=run[i].style;if(style.getPropertyValue('--fi-span')!==String(span))style.setProperty('--fi-span',span);});run=[];
+   }
+   for(const el of group.children){
+    if(el.hidden||el.getAttribute('aria-hidden')==='true'||d.defaultView.getComputedStyle(el).display==='none')continue;
+    if(el.matches('button, a[role=button], a.btn'))run.push(el);else finish();
+   }
+   finish();
+  };
+  arrange();group.classList.add('fi-mf-compact');
+  const observe=new d.defaultView.MutationObserver(arrange);
+  observe.observe(group,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','aria-hidden']});
+  const backpack=group.querySelector('#abaMochila');
+  if(backpack)observe.observe(backpack,{attributes:true,attributeFilter:['style']});
+ }
+}
 function createDock(exit, entries){
  const dock=bar();dock.classList.add('fi-mf-dock');dock.hidden=true;
  for(const [name,action] of entries)dock.append(command(name,action));
@@ -111,8 +211,13 @@ function enhanceExisting(){
  body.focus-mode main{padding-block-start:calc(61px + env(safe-area-inset-top))!important}
  `);
  const panel=btn.closest('.test-panel,.trace-panel');
- const commandRow=panel?.querySelector('.transport,.speed-buttons');
- if(commandRow){commandRow.classList.add('fi-mf-entry-point');commandRow.append(btn);}
+ const row=panel?.querySelector('.transport > .grow')||panel?.querySelector('.transport')||panel?.querySelector('.speed-buttons');
+ if(row){
+  row.classList.add('fi-mf-entry-point');
+  const loop=row.querySelector(':scope > #loop');
+  if(path==='eletrocardiografia.html'&&loop)loop.after(btn);else row.append(btn);
+ }
+ formatGroups(doc,compactGroups[path]);
  const bodyJump=el=>{if(el)doc.body.scrollTop+=el.getBoundingClientRect().top-dock.getBoundingClientRect().bottom-8;};
  const {dock,closer}=createDock(()=>btn.click(),[
   ['Traçado',()=>bodyJump(firstVisible(panel,'canvas')||panel)],
@@ -177,9 +282,15 @@ function mount(){
   // Choose an actual command's row, not a global floating button. Framed labs get a shared navigation bar.
   const selectors=['#btnNovo','.mobile-topbar button','.mobile-sticky button','.dim-mhead button','.top-actions button','.top-ui button','.toolbar button','.topline button','.controls button','.controls-top button','.action-controls button','.scenario-panel button','.selector button','.experiment button','main button'];
   const peer=selectors.map(x=>firstVisible(doc,x)).find(el=>el&&!el.closest('.mobile-tabnav,[data-tab]')&&!el.matches('[data-fi-entry-only], [role="tab"]'))||null;
-  if(peer&&!frame){
+  if(path==='endocrino/thyroid.html'){
+   for(const [name,act] of shortcuts)holder.append(command(name,act));
+   holder.append(btn);doc.querySelector('.profile-views')?.before(holder);
+  } else if(plantao(doc.querySelector('header.topo'),btn)){
+   // Keep the compact normal-mode toolbar separate from the approved focus layout.
+  } else if(peer&&!frame){
    btn.classList.add('fi-mf-introduced');
    peer.parentElement.classList.add('fi-mf-entry-point');
+   if(path==='variabilidade-cardiovascular.html')peer.parentElement.classList.add('fi-mf-cv-bar');
    peer.after(btn);
   } else {
    for(const [name,act] of shortcuts)holder.append(command(name,act));
@@ -194,6 +305,7 @@ function mount(){
   local.textContent=text;local.setAttribute('aria-label',text);local.title=text;
  }
  btn.type='button';btn.classList.add('fi-mf-button');btn.setAttribute('data-fi-mobile-focus','ready');
+ formatGroups(doc,compactGroups[path]);
  let active=false, sawNative=false, previousScroll=[0,0], innerDoc=null, innerStyle=null;
  const request=doc.documentElement.requestFullscreen||doc.documentElement.webkitRequestFullscreen;
  const native=()=>doc.fullscreenElement||doc.webkitFullscreenElement||null;
@@ -229,7 +341,17 @@ function mount(){
    resized(d.defaultView);
   }catch(_){/* The real frame remains in place even if its document is unavailable. */}
  }
- if(frame)frame.addEventListener('load',inner);
+ if(frame){
+  const updateFrame=()=>{inner();try{if(frame.contentDocument?.body)formatGroups(frame.contentDocument,framedGroups[path]);}catch(_){}};
+  frame.addEventListener('load',updateFrame);updateFrame();
+  if(framedGroups[path]){
+   let attempts=0;
+   const monitor=root.setInterval(()=>{
+    updateFrame();
+    try{if(groupedDocs.has(frame.contentDocument)||++attempts>=20)root.clearInterval(monitor);}catch(_){root.clearInterval(monitor);}
+   },250);
+  }
+ }
  function reveal(){
   if(!active)return;
   if(frame){root.scrollTo(0,0);return;}

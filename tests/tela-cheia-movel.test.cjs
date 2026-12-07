@@ -34,3 +34,16 @@ test('Modos de foco já integrados não ganham segundo botão; carregadores de i
  assert.equal(frames.length,3);
  assert.ok(frames.every(([,p])=>p.frame===p.keep&&p.inner));
 });
+test('Grade compacta balanceia de 2 a 18 comandos sem deixar uma última célula solta',()=>{
+ for(let n=2;n<=18;n++){
+  const spans=profiles.rowSpans(n);
+  assert.equal(spans.length,n);
+  let width=0,count=0;
+  for(const span of spans){
+   width+=span;count++;
+   assert.ok(width<=6);
+   if(width===6){assert.ok(count>=2);width=0;count=0;}
+  }
+  assert.equal(width,0);
+ }
+});

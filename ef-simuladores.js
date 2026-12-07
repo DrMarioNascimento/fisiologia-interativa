@@ -102,6 +102,6 @@
   Math.min(screen.width,screen.height)<=700;
  if(!simuladores.has(route)&&!(touchPhone&&mobileExisting.has(route)))return;
  const control=document.createElement('script');
- control.src=new URL('tela-cheia-simuladores.js?v=20261207b',base);
+ control.src=new URL('tela-cheia-simuladores.js?v=20261207c',base);
  document.head.append(control);
 })();

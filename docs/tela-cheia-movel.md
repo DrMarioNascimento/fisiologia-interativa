@@ -6,6 +6,8 @@ No celular, o botão de quatro cantos abre os painéis escolhidos abaixo. A tela
 
 O botão de entrada fica junto dos comandos do simulador. No foco móvel, o botão de saída divide a mesma barra com os atalhos para o painel e os comandos. Na UTI há também um atalho para Tendências; nesse painel, os números têm mais destaque, com unidades menores e traçados compactos.
 
+Na visualização normal do celular, os conjuntos com quebras ruins foram reorganizados em fileiras equilibradas, sem modificar os controles do simulador. Na UTI e no Box do Atleta, a pausa e as velocidades ficam na mesma faixa; Tela cheia fica na fileira de ações. A compactação não é aplicada dentro do foco.
+
 | Simulador | O que fica em foco |
 |---|---|
 | Osmose e equilíbrio hidroeletrolítico ([abrir](https://fisiologia.drmarionascimento.com.br/osmose-equilibrio-hidroeletrolitico.html)) | Compartimentos, cenário, curva e comandos de execução. |
