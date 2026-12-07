@@ -135,11 +135,12 @@
     const title=controls.rpmTitle||controls.rpm.previousElementSibling;
     title.textContent=userVersion?'Movimentação torácica':'Incursões/min';
     if(userVersion)title.removeAttribute('title');
+    else title.setAttribute('title','Incursões respiratórias por minuto (irpm)');
     return ({total,fr})=>{
       const value=formatRate(fr);
-      if(controls.rpm.textContent!==value)controls.rpm.textContent=value;
-      const detail=userVersion?'Por minuto':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
+      const detail=userVersion?'movimentos torácicos por minuto':'Frequência programada · 1 incursão a cada '+formatRate(total)+' s';
       if(controls.rpmSub.textContent!==detail)controls.rpmSub.textContent=detail;
+      if(controls.rpm.textContent!==value)controls.rpm.textContent=value;
     };
   }
 

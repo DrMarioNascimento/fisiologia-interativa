@@ -181,7 +181,7 @@ test('The same labelled three-row indicator is inside every published grid',()=>
   const html=fs.readFileSync(path.join(root,file),'utf8');
   const grid=html.match(/<aside class="indicators card">([\s\S]+?)<\/aside>/)?.[1];
   assert.ok(grid,file);
-  assert.match(grid,/<div class="metric metric-rhythm" role="group" aria-labelledby="rpmTitle">\s*<div id="rpmTitle"[^>]+>Incursões\/min<\/div>\s*<div id="rpm"[^>]+aria-live="polite"[^>]*>…<\/div>\s*<div class="metric-sub" id="rpmSub">/);
+  assert.match(grid,/<div class="metric metric-rhythm" role="group" aria-labelledby="rpmTitle">\s*<div id="rpmTitle"[^>]+>(?:Incursões\/min|Ritmo programado)<\/div>\s*<div id="rpm"[^>]+aria-live="polite"[^>]*>…<\/div>\s*<div class="metric-sub" id="rpmSub">/);
   assert.match(html,/\.indicators \.metric-rhythm \.metric-sub \{ display:block;/);
  }
 });
@@ -207,6 +207,7 @@ test('All five web editions share the same default, presets, half-second setting
    assert.equal(p.get('rpm').textContent,require('../biofeedback-session.js').formatRate(60/preset.times.reduce((a,b)=>a+b,0)));
    assert.equal(button.querySelector('.protocol-seq').textContent,preset.times.map(v=>v.toLocaleString('pt-BR')).join(' • '));
    assert.match(button.querySelector('.protocol-rate').textContent,user?/ por min$/:/ irpm$/);
+   if(user)assert.equal(p.get('rpmSub').textContent,'movimentos torácicos por minuto');
   }
   for(const [i,v] of [2,.5,3,.5].entries()){
    const el=p.get(sliders[i]);el.value=String(v);el.events.input[0]();
@@ -219,13 +220,26 @@ test('All five web editions share the same default, presets, half-second setting
   }
   p.call('resetTudo()');assert.equal(p.get('rpm').textContent,'10');assert.deepEqual(values(),[2,0,3,1]);
   if(user){
-   assert.equal(p.get('rpmSub').textContent,'Por minuto');
+   assert.equal(p.get('rpmSub').textContent,'movimentos torácicos por minuto');
    assert.equal(p.get('rpmTitle').textContent,'Movimentação torácica');
    assert.match(p.get('notaRitmo').textContent,/movimentações torácicas\/min/);
    assert.doesNotMatch(p.get('notaRitmo').textContent,/irpm|incursões/);
    assert.equal(p.get('rpmReference').hidden,true);
   }else assert.equal(p.get('rpmTitle').textContent,'Incursões/min');
  }
+});
+
+test('User grid displays 6 movimentos torácicos por minuto for a ready-made and a custom rhythm',()=>{
+ const p=page(undefined,undefined,{pathname:'/biofeedback-respiratorio-smartphone.html',search:'?percurso=fisioterapia&versao=usuario'});
+ const grid=()=>p.get('rpm').textContent+' '+p.get('rpmSub').textContent;
+ p.protocols.find(b=>b.dataset.preset==='coerencia').events.click[0]();
+ assert.equal(grid(),'6 movimentos torácicos por minuto');
+ for(const [id,v] of [['inspiracao',3.5],['pausaCheia',.5],['expiracao',5],['pausaVazia',1]]){
+  const el=p.get(id);el.value=String(v);el.events.input[0]();
+ }
+ assert.equal(p.get('protocolCurrent').textContent,'Personalizado');
+ assert.equal(grid(),'6 movimentos torácicos por minuto');
+ assert.doesNotMatch(p.get('rpmTitle').textContent+' '+grid(),/incurs|irpm/i);
 });
 
 for(const file of ['biofeedback-respiratorio-smartphone.html','biofeedback-respiratorio.html'])test(file+': scheduled phase timing does not drift on irregular frames',async()=>{
