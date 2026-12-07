@@ -58,28 +58,75 @@ function style(d, css){
  const s=d.createElement('style');s.textContent=css;d.head.append(s);return s;
 }
 function label(active){return active?'Sair da tela cheia':'Tela cheia';}
+const actionsSelectors=['.controls-top','.monitor-actions','.header-tools','.top-actions','.toolbar','.controls','.topline','.action-controls','.scenario-panel','.settings-panel','.selector','.mobile-tabnav','[data-tabnav]'];
+function visible(el){
+ if(!el?.getClientRects().length||el.closest('[hidden],.cortina,dialog'))return false;
+ const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&el.ownerDocument.defaultView.getComputedStyle(el).visibility!=='hidden';
+}
+function firstVisible(scope, selector){return [...scope.querySelectorAll(selector)].find(visible);}
+function jump(el, dock){
+ if(!el)return;
+ const offset=(dock.getBoundingClientRect().height||56)+8;
+ el.ownerDocument.defaultView.scrollBy(0,el.getBoundingClientRect().top-offset);
+}
+function command(name, action){
+ const b=doc.createElement('button');b.type='button';b.className='fi-mf-action';b.textContent=name;b.addEventListener('click',action);return b;
+}
+function bar(){
+ const el=doc.createElement('div');el.className='fi-mf-bar';el.setAttribute('role','group');el.setAttribute('aria-label','Controles de visualização');return el;
+}
+function dockStyle(){
+ style(doc,`
+ .fi-mf-bar{display:flex;align-items:center;gap:5px;box-sizing:border-box;color:#effaff;background:linear-gradient(180deg,#254756,#152e3b);border:1px solid #6f9aa999;border-radius:14px;padding:3px;box-shadow:inset 0 1px 0 #d6faff26;max-width:100%}
+ .fi-mf-bar[hidden]{display:none!important}
+ .fi-mf-dock{position:fixed!important;z-index:2147483000;top:max(4px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));max-width:calc(100% - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right)));white-space:nowrap}
+ .fi-mf-inline{width:max-content;margin:4px max(8px,env(safe-area-inset-left));}
+ .fi-mf-action,.fi-mf-button{display:inline-grid!important;place-items:center;box-sizing:border-box;min-width:44px!important;min-height:44px!important;margin:0!important;padding:7px 9px!important;color:inherit;border-radius:10px;touch-action:manipulation;cursor:pointer;line-height:1!important;flex:none}
+ .fi-mf-action,.fi-mf-bar .fi-mf-button,.fi-mf-introduced{background:linear-gradient(#3c6475,#1c3b4b)!important;color:#f4fcff!important;border:1px solid #9ecadb8c!important;box-shadow:inset 0 1px 0 #d6faff30,0 2px 0 #091a263f!important}
+ .fi-mf-action{font:700 clamp(.73rem,3.5vw,.9rem) system-ui,sans-serif}
+ .fi-mf-bar .fi-mf-exit{margin-inline-start:2px!important;background:linear-gradient(#4d7889,#254858)!important}
+ .fi-mf-button svg{width:24px;height:24px;display:block;pointer-events:none}
+ .fi-mf-action:focus-visible,.fi-mf-button:focus-visible{outline:2px solid #baf1ff;outline-offset:-3px}
+ .fi-mf-entry-point{flex-wrap:wrap}
+ @media(max-width:360px){.fi-mf-dock{gap:3px}.fi-mf-action{padding-inline:6px!important}}
+ `);
+}
+function createDock(exit, entries){
+ const dock=bar();dock.classList.add('fi-mf-dock');dock.hidden=true;
+ for(const [name,action] of entries)dock.append(command(name,action));
+ const closer=command('',exit);closer.className='fi-mf-button fi-mf-exit';
+ closer.setAttribute('aria-label',label(true));closer.title=label(true);closer.innerHTML=svg(exitPath).replace('<svg ','<svg aria-hidden="true" ');
+ dock.append(closer);doc.body.prepend(dock);return {dock,closer};
+}
 function enhanceExisting(){
  const btn=doc.querySelector(profile.existing);
  if(!btn)return;
- btn.classList.add('fi-mf-adapter');
- btn.setAttribute('data-fi-mobile-focus','existing');
+ btn.classList.add('fi-mf-adapter');btn.setAttribute('data-fi-mobile-focus','existing');
+ dockStyle();
  style(doc,`
  .fi-mf-adapter{position:relative;min-width:44px!important;min-height:44px!important;padding:8px!important;font-size:0!important;line-height:1!important;vertical-align:middle}
  .fi-mf-adapter::after{content:'';display:inline-block;width:24px;height:24px;background:currentColor;mask:${iconUrl(enterPath)} center/contain no-repeat;-webkit-mask:${iconUrl(enterPath)} center/contain no-repeat}
- .fi-mf-adapter[aria-pressed=true]::after{mask-image:${iconUrl(exitPath)};-webkit-mask-image:${iconUrl(exitPath)}}
  .fi-mf-adapter:focus-visible{outline:3px solid #5c85d9;outline-offset:3px}
- body.focus-mode .fi-mf-adapter{position:fixed!important;top:max(7px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:2147483000}
- body.focus-mode :is(.test-panel,.trace-panel){scroll-margin-block-start:57px}
+ body.focus-mode .fi-mf-adapter{display:none!important}
+ body.focus-mode main{padding-block-start:calc(61px + env(safe-area-inset-top))!important}
  `);
+ const panel=btn.closest('.test-panel,.trace-panel');
+ const commandRow=panel?.querySelector('.transport,.speed-buttons');
+ if(commandRow){commandRow.classList.add('fi-mf-entry-point');commandRow.append(btn);}
+ const bodyJump=el=>{if(el)doc.body.scrollTop+=el.getBoundingClientRect().top-dock.getBoundingClientRect().bottom-8;};
+ const {dock,closer}=createDock(()=>btn.click(),[
+  ['Traçado',()=>bodyJump(firstVisible(panel,'canvas')||panel)],
+  ['Comandos',()=>bodyJump(panel)]
+ ]);
  let on=false;
  const sync=()=>{
-  const next=btn.getAttribute('aria-pressed')==='true', text=label(next);
-  btn.setAttribute('aria-label',text);btn.title=text;
-  if(next&&!on)root.requestAnimationFrame(()=>btn.closest('.test-panel,.trace-panel')?.scrollIntoView({block:'start'}));
+  const next=btn.getAttribute('aria-pressed')==='true', value=label(next);
+  btn.setAttribute('aria-label',value);btn.title=value;dock.hidden=!next;
+  if(next&&!on)root.requestAnimationFrame(()=>{bodyJump(panel);closer.focus({preventScroll:true});});
+  else if(!next&&on)btn.focus({preventScroll:true});
   on=next;
  };
- sync();
- new root.MutationObserver(sync).observe(btn,{attributes:true,attributeFilter:['aria-pressed']});
+ sync();new root.MutationObserver(sync).observe(btn,{attributes:true,attributeFilter:['aria-pressed']});
 }
 const focusCSS=`
  html.fi-mf-active{scroll-behavior:auto!important;overscroll-behavior-y:contain;min-height:100vh;min-height:100dvh}
@@ -94,21 +141,53 @@ function mount(){
  if(!doc.body)return;
  if(profile.existing){enhanceExisting();return;}
  if(!doc.querySelector(profile.keep))return;
- style(doc,focusCSS+`
- .fi-mf-row{display:flex;justify-content:flex-end;padding:6px max(10px,env(safe-area-inset-right)) 4px;box-sizing:border-box;width:100%}
- .fi-mf-button{display:inline-grid!important;place-items:center;box-sizing:border-box;min-width:44px!important;min-height:44px!important;max-width:56px;padding:8px!important;line-height:1!important;border:1px solid #85b3c7!important;border-radius:12px!important;background:linear-gradient(#37596a,#112735)!important;color:#effaff!important;box-shadow:inset 0 1px 0 #ffffff36,0 3px 8px #0004;cursor:pointer;touch-action:manipulation;flex:none}
- .fi-mf-button svg{width:24px;height:24px;display:block;pointer-events:none}
- .fi-mf-button:focus-visible{outline:3px solid #57a7ff;outline-offset:3px}
- html.fi-mf-active .fi-mf-row{position:fixed!important;z-index:2147483000;top:0;left:0;right:0;padding-top:max(6px,env(safe-area-inset-top));pointer-events:none}
- html.fi-mf-active .fi-mf-button{pointer-events:auto}
- html.fi-mf-active .fi-mf-reused{position:fixed!important;top:max(6px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:2147483000}
+ dockStyle();style(doc,focusCSS+`
+ html.fi-mf-active [data-fi-entry-only]{display:none!important}
+ html.fi-mf-active .fi-mf-dock{display:flex}
+ html.fi-mf-active .fi-mf-inline{display:none!important}
  `);
- const holder=doc.createElement('div');holder.className='fi-mf-row';
+ const holder=bar();holder.classList.add('fi-mf-inline');
  const btn=profile.button?doc.querySelector(profile.button):doc.createElement('button');
  if(!btn)return;
- if(profile.button)btn.classList.add('fi-mf-reused');
- else{holder.append(btn);doc.body.prepend(holder);}
- const controlRoot=profile.button?btn:holder;
+ const frame=profile.frame?doc.querySelector(profile.frame):null;
+ function visualTarget(){
+  const scope=frame?.contentDocument||doc;
+  return firstVisible(scope,profile.primary||'[data-fi-no-primary]')||firstVisible(scope,'canvas, svg[role="img"], svg[id]')||firstVisible(scope,profile.inner||profile.keep);
+ }
+ function actionTarget(){
+  const scope=frame?.contentDocument||doc;
+  const controls=path==='fisioterapia/uti-fisiologica.html'?['.cel-ctrl']:actionsSelectors;
+  return controls.map(selector=>firstVisible(scope,selector)).find(Boolean)||firstVisible(scope,profile.inner||profile.keep);
+ }
+ function navigate(get, dock){
+  try{
+   const el=get();
+   if(frame){root.scrollTo(0,0);el?.scrollIntoView({block:'start'});}
+   else jump(el,dock);
+  }catch(_){root.scrollTo(0,0);}
+ }
+ const shortcuts=[
+  ['Painel',()=>navigate(visualTarget,dock)],
+  ['Comandos',()=>navigate(actionTarget,dock)]
+ ];
+ if(path==='fisioterapia/uti-fisiologica.html')shortcuts.push(['Tendências',()=>jump(doc.querySelector('.cel-tend'),dock)]);
+ const {dock,closer}=createDock(()=>void leave(),shortcuts);
+ btn.setAttribute('data-fi-entry-only','');
+ if(!profile.button){
+  // Choose an actual command's row, not a global floating button. Framed labs get a shared navigation bar.
+  const selectors=['#btnNovo','.mobile-topbar button','.mobile-sticky button','.dim-mhead button','.top-actions button','.top-ui button','.toolbar button','.topline button','.controls button','.controls-top button','.action-controls button','.scenario-panel button','.selector button','.experiment button','main button'];
+  const peer=selectors.map(x=>firstVisible(doc,x)).find(el=>el&&!el.closest('.mobile-tabnav,[data-tab]')&&!el.matches('[data-fi-entry-only], [role="tab"]'))||null;
+  if(peer&&!frame){
+   btn.classList.add('fi-mf-introduced');
+   peer.parentElement.classList.add('fi-mf-entry-point');
+   peer.after(btn);
+  } else {
+   for(const [name,act] of shortcuts)holder.append(command(name,act));
+   holder.append(btn);
+   const spot=doc.querySelector('.mobile-topbar,.mobile-tabnav');
+   if(spot&&!frame)spot.after(holder);else doc.body.prepend(holder);
+  }
+ }
  for(const local of doc.querySelectorAll('button[data-expand], button#expandScene')){
   if(!/^Tela cheia$/i.test(local.textContent.trim()))continue;
   const text=/graph|chart/i.test(local.dataset.expand||'')?'Ampliar gráfico':'Ampliar animação';
@@ -116,7 +195,6 @@ function mount(){
  }
  btn.type='button';btn.classList.add('fi-mf-button');btn.setAttribute('data-fi-mobile-focus','ready');
  let active=false, sawNative=false, previousScroll=[0,0], innerDoc=null, innerStyle=null;
- const frame=profile.frame?doc.querySelector(profile.frame):null;
  const request=doc.documentElement.requestFullscreen||doc.documentElement.webkitRequestFullscreen;
  const native=()=>doc.fullscreenElement||doc.webkitFullscreenElement||null;
  const toggleVisual=on=>{
@@ -155,27 +233,22 @@ function mount(){
  function reveal(){
   if(!active)return;
   if(frame){root.scrollTo(0,0);return;}
-  const visible=el=>{const r=el.getBoundingClientRect();return r.width>80&&r.height>35&&root.getComputedStyle(el).visibility!=='hidden';};
-  const candidates=[...doc.querySelectorAll(profile.primary||'[data-fi-no-primary]'),
-    ...doc.querySelectorAll('canvas, svg[role="img"], svg[id]')];
-  const el=candidates.find(visible);
+  const el=visualTarget();
   if(!el){root.scrollTo(0,0);return;}
-  root.scrollTo(0,Math.max(0,root.scrollY+el.getBoundingClientRect().top-58));
+  jump(el,dock);
  }
  function openInline(){
   active=true;previousScroll=[root.scrollX,root.scrollY];
   marks(doc,profile.keep+', .mobile-topbar, .mobile-tabnav, .mobile-sticky, dialog, .cortina');
-  // A reused control can be nested inside a branch not selected by the profile.
-  controlRoot.classList.add('fi-mf-keep');
-  markPath(doc,controlRoot);
+  dock.classList.add('fi-mf-keep');dock.hidden=false;
   if(frame)frame.classList.add('fi-mf-screen');
-  doc.documentElement.classList.add('fi-mf-active');toggleVisual(true);
+  doc.documentElement.classList.add('fi-mf-active');toggleVisual(true);closer.focus({preventScroll:true});
   inner();resized(root);root.requestAnimationFrame(reveal);
  }
  function finish(){
   if(!active)return;
   active=false;clear(doc);clear(innerDoc);innerStyle?.remove();innerStyle=null;innerDoc=null;
-  toggleVisual(false);resized(root);if(frame)try{resized(frame.contentWindow);}catch(_){}
+  dock.hidden=true;toggleVisual(false);resized(root);if(frame)try{resized(frame.contentWindow);}catch(_){}
   btn.focus({preventScroll:true});root.requestAnimationFrame(()=>root.scrollTo(...previousScroll));
  }
  async function leave(){

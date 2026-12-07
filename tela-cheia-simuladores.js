@@ -9,7 +9,7 @@
     if(!window.__fiMobileFocusLoading){
       window.__fiMobileFocusLoading=true;
       const mobile=document.createElement('script');
-      mobile.src=new URL('tela-cheia-movel.js?v=20261207a',script.src);
+      mobile.src=new URL('tela-cheia-movel.js?v=20261207b',script.src);
       document.head.append(mobile);
     }
     return;

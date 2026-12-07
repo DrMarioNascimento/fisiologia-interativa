@@ -503,6 +503,18 @@ select{
 .tend{min-width:0}
 .tend .l{flex-wrap:wrap;gap:0 4px}
 
+/* Tendências: em foco no celular, a leitura numérica é o primeiro plano. */
+.tend-medida small{font:inherit;margin-inline-start:.25em}
+html.fi-mf-active .tendencias{gap:6px!important;padding:0 8px 6px!important}
+html.fi-mf-active .tend{padding:4px 7px}
+html.fi-mf-active .tend .l{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:0;font-size:.72rem;line-height:1.1}
+html.fi-mf-active .tend-medida{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;font-size:clamp(1.47rem,6.4vw,1.9rem);line-height:1;font-weight:800}
+html.fi-mf-active .tend-medida small{font-size:.66rem;margin:0;font-weight:650}
+html.fi-mf-active .tend canvas{height:24px!important}
+@media(orientation:landscape){
+  html.fi-mf-active .tendencias{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+
 </style>
 <script defer src="../ef-simuladores.js?v=20261020-curvas4"></script></head>
 <body>
@@ -1102,7 +1114,7 @@ const TENDS = [
   ['Na⁺', 'na', 0, 115, 160, 135, 145, 'mEq/L'], ['Diurese', 'diurese', 2, 0, 2.5, 0.5, 2.5, 'mL/kg/h']
 ];
 function montarTendencias() {
-  $('tendencias').innerHTML = TENDS.map(t => `<div class="tend"><div class="l">${t[0]}<span id="tv_${t[1]}">--</span></div><canvas id="tc_${t[1]}"></canvas></div>`).join('');
+  $('tendencias').innerHTML = TENDS.map(t => `<div class="tend"><div class="l">${t[0]}<span class="tend-medida"><span id="tv_${t[1]}">--</span>${t[7]?` <small>${t[7]}</small>`:''}</span></div><canvas id="tc_${t[1]}"></canvas></div>`).join('');
 }
 function desenharTendencias() {
   const tr = s.trend;
@@ -1125,7 +1137,7 @@ function desenharTendencias() {
       g.stroke();
     }
     const ult = tr[tr.length - 1];
-    if (ult) $('tv_' + k).textContent = fmt(ult[k], d) + ' ' + un;
+    if (ult) $('tv_' + k).textContent = fmt(ult[k], d);
   });
 }
 

@@ -4,6 +4,8 @@ A revisão cobre 38 páginas de simulador nos catálogos de Educação Física e
 
 No celular, o botão de quatro cantos abre os painéis escolhidos abaixo. A tela cheia nativa é usada quando o navegador aceita. Se não aceitar, a vista de foco funciona dentro da página; a barra do navegador pode ficar visível. Nenhum perfil força paisagem. O modo de PC não foi substituído.
 
+O botão de entrada fica junto dos comandos do simulador. No foco móvel, o botão de saída divide a mesma barra com os atalhos para o painel e os comandos. Na UTI há também um atalho para Tendências; nesse painel, os números têm mais destaque, com unidades menores e traçados compactos.
+
 | Simulador | O que fica em foco |
 |---|---|
 | Osmose e equilíbrio hidroeletrolítico ([abrir](https://fisiologia.drmarionascimento.com.br/osmose-equilibrio-hidroeletrolitico.html)) | Compartimentos, cenário, curva e comandos de execução. |
