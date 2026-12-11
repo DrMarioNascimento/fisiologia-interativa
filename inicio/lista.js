@@ -44,7 +44,7 @@
       : '';
     return `<article class="card rv${deep ? ' deep' : ''}" style="--c:${cor(u.id)};--i:${(k % 3) + 1}">
       ${deep ? `<span class="badge">${esc(s.deep)}</span>` : `<span class="cat">${esc(s.cat || u.curto)}</span>`}
-      <h4>${esc(s.t)}</h4><p>${esc(s.obj)}</p>
+      <h4>${s.icone ? `<img src="${esc(s.icone)}" alt="" width="24" height="24" style="vertical-align:middle;margin-inline-end:.35em"> ` : ''}${esc(s.t)}</h4><p>${esc(s.obj)}</p>
       <div class="go${s.apostila ? ' ecg-acoes' : ''}"><a href="${esc(s.href)}">${deep && /desafio/.test(s.deep) ? 'Abrir o desafio' : 'Abrir simulador'} →</a>${leitura}${apostila}</div>
     </article>`;
   }

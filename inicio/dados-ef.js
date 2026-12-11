@@ -305,6 +305,13 @@ window.FI_DADOS = {
      "href": "fick-integrado-cardiorrespiratorio.html"
     },
     {
+     "t": "Viagem do Oxigênio",
+     "cat": "Integração",
+     "obj": "Acompanhe o oxigênio do ar aos tecidos, compare repouso e exercício e use as evidências para explicar o consumo de O₂.",
+     "icone": "viagem-o2/assets/icons/o2.svg",
+     "href": "viagem-o2/cabine/?curso=educacao-fisica"
+    },
+    {
      "t": "Consumo de O₂ e diferença a–vO₂",
      "cat": "Integração",
      "obj": "Integrar consumo de oxigênio, débito cardíaco, diferença arteriovenosa e valor relativo por massa corporal.",
