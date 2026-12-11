@@ -5,9 +5,12 @@ import vm from 'node:vm';
 const root=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,root),'utf8');
 const manifest=JSON.parse(read('ef-simuladores-manifest.json')),script=read('ef-simuladores.js');
 const catalog=JSON.parse(read('inicio/dados-ef.js').replace(/^[\s\S]*?window\.FI_DADOS\s*=\s*/,'').replace(/;\s*$/,''));
+const standaloneViagem='/viagem-o2/cabine/';
+const isViagem=(href)=>new URL(href,'https://site.test/').pathname===standaloneViagem;
+
 test('Todas as unidades e todos os acessos EF recebem a identidade, incluindo os dois modos do ciclo',()=>{
  assert.equal(catalog.unidades.length,13);let count=0;
- for(const u of catalog.unidades)for(const s of u.sims){count++;const path=s.href.split(/[?#]/)[0];assert.ok(manifest[path],path);assert.equal(manifest[path].unit,u.id);assert.equal(manifest[path].number,u.num);assert.match(read(path),/ef-simuladores\.js/);}
+ for(const u of catalog.unidades)for(const s of u.sims){if(isViagem(s.href))continue;count++;const path=s.href.split(/[?#]/)[0];assert.ok(manifest[path],path);assert.equal(manifest[path].unit,u.id);assert.equal(manifest[path].number,u.num);assert.match(read(path),/ef-simuladores\.js/);}
  assert.equal(count,34);assert.equal(manifest['endocrino/index.html'].number,'06');assert.equal(manifest['cardiopulmonar-integrado.html'].number,'');
 });
 test('Cortisol entra como aprofundamento endócrino com identidade e leitura publicada',()=>{
@@ -28,10 +31,30 @@ test('O acesso seleciona o manifesto do próprio curso sem levar a identidade da
 test('Todos os 27 simuladores de Fisioterapia seguem as cinco unidades do curso',()=>{
  const data=JSON.parse(read('inicio/dados-fi.js').replace(/^[\s\S]*?window\.FI_DADOS\s*=\s*/,'').replace(/;\s*$/,'')),fi=JSON.parse(read('fi-simuladores-manifest.json'));let count=0;
  assert.equal(data.unidades.length,11);
- for(const u of data.unidades)for(const s of u.sims){count++;const url=new URL(s.href,'https://site.test/fisioterapia/'),p=url.pathname.slice(1);assert.equal(url.searchParams.get('percurso'),'fisioterapia');assert.ok(fi[p],p);assert.equal(fi[p].unit,u.id);assert.equal(fi[p].number,u.num);assert.match(read(p),/ef-simuladores\.js/);}
+ for(const u of data.unidades)for(const s of u.sims){if(isViagem(s.href))continue;count++;const url=new URL(s.href,'https://site.test/fisioterapia/'),p=url.pathname.slice(1);assert.equal(url.searchParams.get('percurso'),'fisioterapia');assert.ok(fi[p],p);assert.equal(fi[p].unit,u.id);assert.equal(fi[p].number,u.num);assert.match(read(p),/ef-simuladores\.js/);}
  assert.equal(count,27);assert.equal(fi['hemodinamica-pa-dc-rpt.html'].number,'03');assert.equal(fi['ventilacao-pulmonar-neonatal.html'].number,'04');assert.equal(fi['fisioterapia/uti-fisiologica.html'].number,'');
  assert.equal(manifest['hemodinamica-pa-dc-rpt.html'].number,'04');assert.equal(manifest['ventilacao-pulmonar.html'].number,'05');
 });
+test('Viagem do Oxigênio integra os dois cursos e carrega seus próprios recursos',()=>{
+ const fisioterapia=JSON.parse(read('inicio/dados-fi.js').replace(/^[\s\S]*?window\.FI_DADOS\s*=\s*/, '').replace(/;\s*$/, ''));
+ for(const [dados, curso, base] of [[catalog,'educacao-fisica','/'],[fisioterapia,'fisioterapia','/fisioterapia/']]){
+  const cards=dados.unidades.flatMap(u=>u.sims.filter(s=>isViagem(s.href)).map(s=>[u.id,s]));
+  assert.equal(cards.length,1);
+  const [[unidade,card]]=cards;
+  assert.equal(unidade,'integracao');
+  assert.equal(card.t,'Viagem do Oxigênio');
+  assert.equal(new URL(card.href,'https://site.test'+base).searchParams.get('curso'),curso);
+  const icon=new URL(card.icone,'https://site.test'+base).pathname;
+  assert.equal(icon,'/viagem-o2/assets/icons/o2.svg');
+  assert.match(read(icon.slice(1)),/<svg\b/);
+ }
+ const cabine=read('viagem-o2/cabine/index.html');
+ assert.match(cabine,/<title>Viagem do Oxigênio<\/title>/);
+ assert.match(cabine,/src="\.\.\/js\/explorer\.js/);
+ assert.match(cabine,/href="\.\.\/css\/fontes\.css"/);
+ assert.doesNotMatch(cabine,/(?:src|href)="https?:\/\/|ef-simuladores\.js/);
+});
+
 test('A página de Fisioterapia também funciona por endereço de pasta',async()=>{
  let mounted=0;vm.runInNewContext(script,{URL,location:new URL('https://site.test/fisioterapia/'),document:{currentScript:{src:'https://site.test/ef-simuladores.js'},readyState:'complete',get body(){mounted++;return null;}},fetch:async()=>({ok:true,json:async()=>JSON.parse(read('fi-simuladores-manifest.json'))}),console});
  await new Promise(setImmediate);assert.equal(mounted,1);
