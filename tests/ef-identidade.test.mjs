@@ -6,11 +6,13 @@ const root=new URL('../',import.meta.url),read=p=>fs.readFileSync(new URL(p,root
 const manifest=JSON.parse(read('ef-simuladores-manifest.json')),script=read('ef-simuladores.js');
 const catalog=JSON.parse(read('inicio/dados-ef.js').replace(/^[\s\S]*?window\.FI_DADOS\s*=\s*/,'').replace(/;\s*$/,''));
 const standaloneViagem='/viagem-o2/cabine/';
-const isViagem=(href)=>new URL(href,'https://site.test/').pathname===standaloneViagem;
+const standaloneLinfa='/da-agua-a-linfa/';
+const cardPath=href=>new URL(href,'https://site.test/').pathname;
+const isStandalone=href=>[standaloneViagem,standaloneLinfa].includes(cardPath(href));
 
-test('Todas as unidades e todos os acessos EF recebem a identidade, incluindo os dois modos do ciclo',()=>{
+test('Os simuladores de Educação Física com tema compartilhado seguem a identidade de suas unidades',()=>{
  assert.equal(catalog.unidades.length,13);let count=0;
- for(const u of catalog.unidades)for(const s of u.sims){if(isViagem(s.href))continue;count++;const path=s.href.split(/[?#]/)[0];assert.ok(manifest[path],path);assert.equal(manifest[path].unit,u.id);assert.equal(manifest[path].number,u.num);assert.match(read(path),/ef-simuladores\.js/);}
+ for(const u of catalog.unidades)for(const s of u.sims){if(isStandalone(s.href))continue;count++;const path=s.href.split(/[?#]/)[0];assert.ok(manifest[path],path);assert.equal(manifest[path].unit,u.id);assert.equal(manifest[path].number,u.num);assert.match(read(path),/ef-simuladores\.js/);}
  assert.equal(count,34);assert.equal(manifest['endocrino/index.html'].number,'06');assert.equal(manifest['cardiopulmonar-integrado.html'].number,'');
 });
 test('Cortisol entra como aprofundamento endócrino com identidade e leitura publicada',()=>{
@@ -28,17 +30,17 @@ test('O acesso seleciona o manifesto do próprio curso sem levar a identidade da
  }
  let requests=0;vm.runInNewContext(script,{URL,location:new URL('https://site.test/tutor-fisio.html'),document:{currentScript:{src:'https://site.test/ef-simuladores.js'}},fetch:()=>{requests++;}});assert.equal(requests,0);
 });
-test('Todos os 27 simuladores de Fisioterapia seguem as cinco unidades do curso',()=>{
+test('Os simuladores de Fisioterapia com tema compartilhado seguem a identidade de suas unidades',()=>{
  const data=JSON.parse(read('inicio/dados-fi.js').replace(/^[\s\S]*?window\.FI_DADOS\s*=\s*/,'').replace(/;\s*$/,'')),fi=JSON.parse(read('fi-simuladores-manifest.json'));let count=0;
  assert.equal(data.unidades.length,11);
- for(const u of data.unidades)for(const s of u.sims){if(isViagem(s.href))continue;count++;const url=new URL(s.href,'https://site.test/fisioterapia/'),p=url.pathname.slice(1);assert.equal(url.searchParams.get('percurso'),'fisioterapia');assert.ok(fi[p],p);assert.equal(fi[p].unit,u.id);assert.equal(fi[p].number,u.num);assert.match(read(p),/ef-simuladores\.js/);}
+ for(const u of data.unidades)for(const s of u.sims){if(isStandalone(s.href))continue;count++;const url=new URL(s.href,'https://site.test/fisioterapia/'),p=url.pathname.slice(1);assert.equal(url.searchParams.get('percurso'),'fisioterapia');assert.ok(fi[p],p);assert.equal(fi[p].unit,u.id);assert.equal(fi[p].number,u.num);assert.match(read(p),/ef-simuladores\.js/);}
  assert.equal(count,27);assert.equal(fi['hemodinamica-pa-dc-rpt.html'].number,'03');assert.equal(fi['ventilacao-pulmonar-neonatal.html'].number,'04');assert.equal(fi['fisioterapia/uti-fisiologica.html'].number,'');
  assert.equal(manifest['hemodinamica-pa-dc-rpt.html'].number,'04');assert.equal(manifest['ventilacao-pulmonar.html'].number,'05');
 });
 test('Viagem do Oxigênio integra os dois cursos e carrega seus próprios recursos',()=>{
  const fisioterapia=JSON.parse(read('inicio/dados-fi.js').replace(/^[\s\S]*?window\.FI_DADOS\s*=\s*/, '').replace(/;\s*$/, ''));
  for(const [dados, curso, base] of [[catalog,'educacao-fisica','/'],[fisioterapia,'fisioterapia','/fisioterapia/']]){
-  const cards=dados.unidades.flatMap(u=>u.sims.filter(s=>isViagem(s.href)).map(s=>[u.id,s]));
+  const cards=dados.unidades.flatMap(u=>u.sims.filter(s=>cardPath(s.href)===standaloneViagem).map(s=>[u.id,s]));
   assert.equal(cards.length,1);
   const [[unidade,card]]=cards;
   assert.equal(unidade,'integracao');
@@ -53,6 +55,35 @@ test('Viagem do Oxigênio integra os dois cursos e carrega seus próprios recurs
  assert.match(cabine,/src="\.\.\/js\/explorer\.js/);
  assert.match(cabine,/href="\.\.\/css\/fontes\.css"/);
  assert.doesNotMatch(cabine,/(?:src|href)="https?:\/\/|ef-simuladores\.js/);
+});
+
+test('Da água à linfa usa o cabeçalho próprio da unidade de cada curso',()=>{
+ const fisioterapia=JSON.parse(read('inicio/dados-fi.js').replace(/^[\s\S]*?window\.FI_DADOS\s*=\s*/, '').replace(/;\s*$/, ''));
+ const html=read('da-agua-a-linfa/index.html');
+ assert.doesNotMatch(html, /<script[^>]+src=["'][^"']*ef-simuladores\.js/);
+ const header=html.match(/<p\b[^>]+id="courseHeader"[^>]*>([^<]*)<\/p>/);
+ assert.ok(header,'Cabeçalho próprio presente');
+ const headerScript=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+  .find(([,code])=>code.includes("getElementById('courseHeader')"));
+ assert.ok(headerScript,'Script do cabeçalho presente');
+ for(const [dados,curso,base,numero,nome] of [
+  [catalog,'educacao-fisica','/','07','Educação Física'],
+  [fisioterapia,'fisioterapia','/fisioterapia/','06','Fisioterapia']
+ ]){
+  const cards=dados.unidades.flatMap(u=>u.sims.filter(s=>cardPath(s.href)===standaloneLinfa).map(s=>[u,s]));
+  assert.equal(cards.length,1,curso);
+  const [[unidade,card]]=cards;
+  assert.equal(unidade.id,'linfatico');
+  assert.equal(unidade.num,numero);
+  const location=new URL(card.href,'https://site.test'+base);
+  assert.equal(location.searchParams.get('percurso'),curso);
+  const courseHeader={textContent:header[1]};
+  vm.runInNewContext(headerScript[1],{URLSearchParams,location,document:{getElementById:id=>{
+   assert.equal(id,'courseHeader');
+   return courseHeader;
+  }}});
+  assert.equal(courseHeader.textContent,`Fisiologia Interativa · ${nome} · Unidade ${numero}`);
+ }
 });
 
 test('A página de Fisioterapia também funciona por endereço de pasta',async()=>{
