@@ -248,7 +248,12 @@ input[type=range]::-moz-range-track{height:6px;border:0;border-radius:9px;backgr
 input[type=range]::-moz-range-progress{height:6px;border-radius:9px;background:var(--control-color,#87d5c6)}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:1px solid #c5deeb;background:radial-gradient(circle at 28% 24%,#fff 0%,var(--control-color,#87d5c6) 42%,#314f62 100%);box-shadow:0 2px 3px #0008}
 .var-vo2{color:var(--c-vo2)}.var-rel{color:var(--c-rel)}.var-q{color:var(--c-q)}.var-delta{color:var(--c-delta)}.var-cao2{color:var(--c-cao2)}.var-cvo2{color:var(--c-cvo2)}.var-sao2{color:var(--c-sao2)}.var-svo2{color:var(--c-svo2)}.var-hb{color:var(--c-hb)}.var-pao2{color:var(--c-pao2)}.var-pvo2{color:var(--c-pvo2)}.var-mass{color:var(--c-mass)}.var-extraction{color:var(--c-extraction)}.var-demand{color:var(--c-demand)}.var-o2{color:var(--c-o2)}.var-co2{color:var(--c-co2)}.metric-vo2Abs{--metric-accent:var(--c-vo2)}.metric-vo2Rel{--metric-accent:var(--c-rel)}.metric-q{--metric-accent:var(--c-q)}.metric-delta{--metric-accent:var(--c-delta)}.metric-cao2{--metric-accent:var(--c-cao2)}.metric-cvo2{--metric-accent:var(--c-cvo2)}.metric-sao2{--metric-accent:var(--c-sao2)}.metric-svo2{--metric-accent:var(--c-svo2)}label.control:has(#slider-debitoCardiaco){--control-color:var(--c-q);color:var(--control-color)}label.control:has(#slider-hemoglobina){--control-color:var(--c-hb);color:var(--control-color)}label.control:has(#slider-sao2){--control-color:var(--c-sao2);color:var(--control-color)}label.control:has(#slider-pao2){--control-color:var(--c-pao2);color:var(--control-color)}label.control:has(#slider-svo2){--control-color:var(--c-svo2);color:var(--control-color)}label.control:has(#slider-pvo2){--control-color:var(--c-pvo2);color:var(--control-color)}label.control:has(#slider-massa){--control-color:var(--c-mass);color:var(--control-color)}label.control:has(#slider-extracao){--control-color:var(--c-extraction);color:var(--control-color)}label.control:has(#slider-demanda){--control-color:var(--c-demand);color:var(--control-color)}</style>
-<script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-graficos-revisao-20261212">#barGraph{display:block;width:100%;height:clamp(380px,40vw,470px)!important;aspect-ratio:auto!important;min-width:0!important;max-width:100%}
+dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,65vh,540px)!important}
+.fick-graph-note{color:#adc5d7;font-size:.78rem;line-height:1.45;margin:8px 0}
+.graph-legend{align-items:center}.graph-legend .item{max-width:100%;min-width:0}
+@media(max-width:760px){#barGraph{height:490px!important}dialog #barGraph{height:clamp(380px,72vh,510px)!important}}
+</style></head>
 <body>
   <h1>Fick Integrado</h1>
   <p class="subtitle">Simulador interativo do princípio de Fick conectando débito cardíaco, conteúdos arterial e venoso de oxigênio, extração tecidual e consumo de O₂.</p>
@@ -832,7 +837,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bor
     <div class="panel">
       <div class="figure-heading"><h2>Gráfico principal</h2><button data-expand="barGraph">Ampliar</button></div>
       <div class="panel-sub">Comparação entre conteúdo arterial de O₂, conteúdo venoso de O₂, diferença arteriovenosa e VO₂.</div>
-      <canvas id="barGraph" width="720" height="560"></canvas>
+      <canvas id="barGraph" width="720" height="560" role="img" aria-label="Conteúdos de oxigênio em mL/dL e consumo relativo de oxigênio em mL/kg/min, em escalas independentes"></canvas><p class="fick-graph-note">Escalas independentes: conteúdo de O₂ (mL/dL) e consumo relativo (mL/kg/min).</p>
       <div class="graph-legend"><div class="item"><span class="dot arterial"></span>CaO₂</div><div class="item"><span class="dot venous"></span>CvO₂</div><div class="item"><span class="dot delta"></span>Δ a-v O₂</div><div class="item"><span class="dot vo2"></span>VO₂ relativo</div></div>
       <div class="statusline" id="graphStatus"></div>
       <div style="margin-top:10px"><div class="equation" id="equationBox"></div><div id="fickNotice" role="status" aria-live="polite" style="color:#f8c16b;font-size:13px;line-height:1.5;font-weight:600;margin-top:8px"></div></div>
@@ -1006,29 +1011,53 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bor
     }
 
     function drawGraph(){
- const canvas=document.getElementById('barGraph'),ctx=canvas.getContext('2d');
- // Separate scales keep oxygen content and mass-normalized consumption distinguishable.
- if(canvas.width!==980)canvas.width=980;if(canvas.height!==560)canvas.height=560;
- const w=980,h=560;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0d2331';ctx.fillRect(0,0,w,h);
+ const canvas=document.getElementById('barGraph');
+ if(canvas.clientWidth<100||canvas.clientHeight<160)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+ const pixelW=Math.round(w*dpr),pixelH=Math.round(h*dpr);
+ if(canvas.width!==pixelW||canvas.height!==pixelH){canvas.width=pixelW;canvas.height=pixelH;}
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#0d2331';ctx.fillRect(0,0,w,h);
  const bars=[{label:'CaO₂',value:fick.caO2,color:FICK_COLORS.cao2},{label:'CvO₂',value:fick.cvO2,color:FICK_COLORS.cvo2},{label:'Δ a-v O₂',value:fick.deltaAvO2,color:FICK_COLORS.delta},{label:'VO₂ relativo',value:fick.vo2Relativo,color:FICK_COLORS.rel}];
  const maxContent=Math.max(24,Math.ceil(Math.max(fick.caO2,fick.cvO2,fick.deltaAvO2)/4)*4+4),maxRel=Math.max(8,Math.ceil(fick.vo2Relativo/10)*10+10);
- const top=82,bottom=448,plotH=bottom-top;
- for(const panel of [{x:65,width:578,max:maxContent,title:'Conteúdos de O₂ · mL/dL'},{x:748,width:178,max:maxRel,title:'VO₂ · mL/kg/min'}]){
- ctx.fillStyle='#183342';ctx.beginPath();ctx.roundRect(panel.x-12,top-24,panel.width+32,plotH+42,14);ctx.fill();
- ctx.font='bold 20px Arial';ctx.fillStyle='#dce9f3';ctx.textAlign='center';ctx.fillText(panel.title,panel.x+panel.width/2,35);
- for(let i=0;i<=4;i++){const y=bottom-i*plotH/4;ctx.strokeStyle='#355264';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(panel.x,y);ctx.lineTo(panel.x+panel.width,y);ctx.stroke();ctx.fillStyle='#adc5d7';ctx.font='16px Arial';ctx.textAlign='right';ctx.fillText(formatPt(panel.max*i/4,0),panel.x-19,y+6);}
+ const stacked=w<580,gap=10,margin=8,usableW=w-2*margin,usableH=h-2*margin;
+ const upperH=Math.round((usableH-gap)*.56),wideW=Math.round((usableW-gap)*.66);
+ const panels=stacked?[
+  {x:margin,y:margin,w:usableW,h:upperH,max:maxContent,title:'Conteúdo de O₂ · mL/dL',items:bars.slice(0,3)},
+  {x:margin,y:margin+upperH+gap,w:usableW,h:usableH-upperH-gap,max:maxRel,title:'VO₂ · mL/kg/min',items:bars.slice(3)}
+ ]:[
+  {x:margin,y:margin,w:wideW,h:usableH,max:maxContent,title:'Conteúdo de O₂ · mL/dL',items:bars.slice(0,3)},
+  {x:margin+wideW+gap,y:margin,w:usableW-wideW-gap,h:usableH,max:maxRel,title:'VO₂ · mL/kg/min',items:bars.slice(3)}
+ ];
+ for(const p of panels){
+   const left=p.x+35,right=p.x+p.w-12,top=p.y+45,bottom=p.y+p.h-29,plotH=bottom-top;
+   if(right-left<30||plotH<20)continue;
+   ctx.fillStyle='#183342';ctx.beginPath();ctx.roundRect(p.x,p.y,p.w,p.h,10);ctx.fill();
+   ctx.fillStyle='#dce9f3';ctx.font='700 12px Inter,Arial';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+   ctx.fillText(p.title,p.x+p.w/2,p.y+17,p.w-12);
+   for(let i=0;i<=4;i++){
+     const y=bottom-i*plotH/4;
+     ctx.strokeStyle='#355264';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+     ctx.fillStyle='#adc5d7';ctx.font='11px Inter,Arial';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(formatPt(p.max*i/4,1).replace(/,0$/,''),left-5,y,27);
+   }
+   const slot=(right-left)/p.items.length,bw=Math.min(92,slot*.50);
+   p.items.forEach((b,i)=>{
+     const cx=left+(i+.5)*slot,x=cx-bw/2,bh=Math.max(0,b.value/p.max*plotH),y=bottom-bh;
+     if(bh>.5){
+       const g=ctx.createLinearGradient(x,0,x+bw,0);g.addColorStop(0,b.color+'99');g.addColorStop(.22,b.color);g.addColorStop(.45,'#f4f8fa');g.addColorStop(.62,b.color);g.addColorStop(1,b.color+'99');
+       ctx.save();ctx.shadowColor='#0008';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle=g;
+       ctx.beginPath();ctx.roundRect(x,y,bw,bh,Math.min(6,bh/2));ctx.fill();ctx.restore();
+     }
+     const sy=y-5,rad=4.5,sg=ctx.createRadialGradient(cx-1.5,sy-1.5,.3,cx,sy,rad);
+     sg.addColorStop(0,'#fff');sg.addColorStop(.35,b.color);sg.addColorStop(.8,b.color);sg.addColorStop(1,'#263d4c');
+     ctx.fillStyle=sg;ctx.beginPath();ctx.arc(cx,sy,rad,0,Math.PI*2);ctx.fill();
+     ctx.fillStyle=b.color;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='700 12px Inter,Arial';
+     ctx.fillText(formatPt(b.value,2),cx,y-13,Math.max(20,slot-6));
+     ctx.fillStyle='#dce9f3';ctx.font='700 11px Inter,Arial';ctx.fillText(b.label,cx,bottom+18,Math.max(20,slot-5));
+   });
  }
- bars.forEach((b,i)=>{
- const x=[112,305,498,780][i],max=i===3?maxRel:maxContent,bw=91,bh=b.value/max*plotH,y=bottom-bh;
- ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=10;ctx.shadowOffsetY=5;
- const g=ctx.createLinearGradient(x,0,x+bw,0);g.addColorStop(0,b.color);g.addColorStop(.28,'#e5f0f5');g.addColorStop(.52,b.color);g.addColorStop(1,b.color+'80');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,bw,Math.max(2,bh),[10,10,0,0]);ctx.fill();ctx.restore();
- ctx.fillStyle=b.color+'70';ctx.beginPath();ctx.moveTo(x+bw,y+7);ctx.lineTo(x+bw+10,y-3);ctx.lineTo(x+bw+10,bottom-9);ctx.lineTo(x+bw,bottom);ctx.fill();
- const sphere=ctx.createRadialGradient(x+bw/2-4,y-10,1,x+bw/2,y-7,10);sphere.addColorStop(0,'#fff');sphere.addColorStop(.45,b.color);sphere.addColorStop(1,'#263d4c');ctx.fillStyle=sphere;ctx.beginPath();ctx.arc(x+bw/2,y-7,10,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=b.color;ctx.font='bold 21px Arial';ctx.textAlign='center';ctx.fillText(formatPt(b.value,2),x+bw/2,y-25);ctx.font='bold 19px Arial';ctx.fillText(b.label,x+bw/2,492);
- });
- ctx.font='16px Arial';ctx.fillStyle='#adc5d7';ctx.textAlign='center';ctx.fillText('Escalas independentes: conteúdo e consumo têm unidades diferentes.',490,540);
 }
-
+    
     function syncToggleButton(buttonId, inputId, onText, offText){
       const btn=document.getElementById(buttonId);
       const input=document.getElementById(inputId);
@@ -1048,6 +1077,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bor
 
     function updateUI(){updateFick(); updateSliderLabels(); updateMetrics(); updateTexts(); updateScene(); drawGraph()}
     buildMetrics(); buildSliders(); buildStates(); applyState('repouso');
+    if(window.ResizeObserver)new ResizeObserver(()=>drawGraph()).observe(document.getElementById('barGraph'));else window.addEventListener('resize',drawGraph);
     document.getElementById('btnStart').addEventListener('click',()=>{playing=true; updateUI()}); document.getElementById('btnPause').addEventListener('click',()=>{playing=false; updateUI()}); document.getElementById('btnReset').addEventListener('click',()=>{applyState(activeState||'repouso'); updateUI()}); document.getElementById('speed').addEventListener('input',updateUI); document.getElementById('toggleLabels').addEventListener('change',updateScene); document.getElementById('toggleParticles').addEventListener('change',updateScene); document.getElementById('toggleMito').addEventListener('change',updateScene);
 document.querySelectorAll('[data-expand]').forEach(button=>{
  const el=document.getElementById(button.dataset.expand),placeholder=document.createComment('figure-home'),dialog=document.createElement('dialog'),wrap=document.createElement('div'),close=document.createElement('button');
