@@ -310,7 +310,7 @@ input[type=range]{appearance:none;width:100%;height:12px;min-width:0;background:
 
 <div class="layout">
   <div class="panel"><div class="scene-heading"><strong>Vaso e escoamento</strong><button type="button" data-expand="sceneCanvas">Tela cheia</button></div><canvas id="sceneCanvas" width="980" height="760"></canvas></div>
-  <div class="panel"><div class="scene-heading"><strong>Fluxo × raio</strong><button type="button" data-expand="graphCanvas">Tela cheia</button></div><canvas id="graphCanvas" width="920" height="760"></canvas></div>
+  <div class="panel"><div class="scene-heading"><strong>Fluxo × raio</strong><button type="button" data-expand="graphCanvas">Tela cheia</button></div><canvas id="graphCanvas" width="920" height="760" role="img" aria-label="Multiplicador do fluxo em função do raio do vaso"></canvas><p id="poiseuilleGraphRead" style="font-size:13px;line-height:1.4;color:#b7cddd;margin:8px 0 0"></p></div>
 </div>
 
 <div class="legend">
@@ -1043,15 +1043,14 @@ function drawGraphCurves(){
   gctx.textAlign = px > 640 ? 'right' : 'left';
   const lx = px > 640 ? px-14 : px+14;
   const ly = py < 130 ? py+24 : py-10;
-  gctx.fillText('Ponto atual', lx, ly);
-  gctx.font='bold 12px Arial';
-  gctx.fillStyle=COLORS.vessel;
-  gctx.fillText(classifyVessel(), lx, ly+20);
+  gctx.fillText('Ponto atual', Math.max(116,Math.min(840,lx)), Math.max(119,Math.min(570,ly)));
+  // A classificação completa do vaso aparece na leitura externa, não sobre a curva.
   gctx.textAlign='left';
 
 }
 
 function render(){
+  const graphRead=document.getElementById('poiseuilleGraphRead'),reading='Vaso atual: '+classifyVessel()+' · Raio: '+fmtRadius(radius);if(graphRead&&graphRead.textContent!==reading)graphRead.textContent=reading;
   syncControls();
   updateStatus();
   drawScene();
