@@ -167,7 +167,51 @@ input[type=range]::-moz-range-track{background:transparent}
 .strip{height:190px}.slider-card .range-ends{margin-top:10px}
 </style><link rel="stylesheet" href="mobile-smartphone.css?v=20260815"><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style>#focus{--fi-screen-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%203h6v6m-12%2012H3v-6M21%203l-7%207M3%2021l7-7%22%2F%3E%3C%2Fsvg%3E");}
 #focus[aria-pressed="true"]{--fi-screen-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%203l-7%207m0-6v6h6M3%2021l7-7m0%206v-6H4%22%2F%3E%3C%2Fsvg%3E");}
-#focus::before{content:"";display:inline-block;width:1.08em;height:1.08em;margin-inline-end:.4em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--fi-screen-icon) center/contain no-repeat;mask:var(--fi-screen-icon) center/contain no-repeat;}</style></head>
+#focus::before{content:"";display:inline-block;width:1.08em;height:1.08em;margin-inline-end:.4em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--fi-screen-icon) center/contain no-repeat;mask:var(--fi-screen-icon) center/contain no-repeat;}</style>
+<style id="pletismografia-layout-20261212">
+/* Layout específico: os limites de referência têm espaço próprio fora do traçado. */
+#pletVolumes,#pletVolumes *{min-width:0}
+#pletVolumes .chart-title,.test-panel>.chart-title{flex-wrap:wrap;align-items:flex-start;gap:2px 12px}
+#pletVolumes .chart-title b,.test-panel>.chart-title b{font-size:.95rem}
+#pletVolumes .chart-title span,.test-panel>.chart-title span{font-size:.78rem;line-height:1.35}
+#pletVolumes .plet-reference{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#pletVolumes .plet-reference>div{padding:7px 9px;background:#f7f3fc;border:1px solid #ded2ec;border-radius:10px;line-height:1.25}
+#pletVolumes .plet-reference small{display:block;font-size:.74rem;color:#4e3868;font-weight:700}
+#pletVolumes .plet-reference strong{display:block;font-size:1rem;color:#5a347f;font-variant-numeric:tabular-nums}
+#pletVolumes .plet-reference small::before{content:"";display:inline-block;vertical-align:middle;width:14px;margin-right:5px;border-top:2px dashed #6a3d9a}
+#cvBars{display:block;width:100%;height:300px!important}
+#barLegend{width:100%!important;min-width:0!important;table-layout:fixed;border-collapse:collapse;margin-top:7px;background:#fff;border-radius:10px;font-variant-numeric:tabular-nums}
+#barLegend th,#barLegend td{padding:7px 6px;line-height:1.25;text-align:right;font-size:.8rem;white-space:nowrap}
+#barLegend th:first-child,#barLegend td:first-child{text-align:left;width:40%}
+#barLegend th{font-size:.72rem;text-transform:none;letter-spacing:0}
+#barLegend tbody tr:first-child{font-weight:800}
+#barLegend .dot{width:9px;height:9px;margin-right:5px}
+#barStatus{margin:6px 0 0;color:#526d83;font-size:.76rem;line-height:1.4}
+.test-panel .legend{gap:6px 12px;line-height:1.35;align-items:center}
+.test-panel .legend>span{display:inline-flex;align-items:center;gap:5px;white-space:normal}
+.test-panel .legend i{flex:0 0 20px;margin-right:0}
+#results{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+#results .metric{min-width:0;padding:11px 10px}
+#results .metric strong{font-size:clamp(1.15rem,2.8vw,1.5rem);white-space:normal;line-height:1.15}
+#results .metric strong i{display:inline-block;max-width:100%;margin-left:4px;white-space:normal;overflow-wrap:anywhere;font-size:.73rem}
+#results .metric em{font-size:.76rem;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+#results .metric em span,#results .metric em b{display:block}
+@media(max-width:760px){
+  #cvBars{height:clamp(270px,43vh,320px)!important}
+  #pletVolumes .chart-title,.test-panel>.chart-title{flex-direction:column;align-items:flex-start}
+  #results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #results .metric{padding:10px 8px}
+  #results .metric small{font-size:.72rem}
+  #results .metric strong{font-size:clamp(1.2rem,5.4vw,1.5rem)}
+}
+@media(max-width:360px){#barLegend th,#barLegend td{padding-inline:4px;font-size:.72rem}#barLegend th:first-child{width:41%}#barLegend .dot{margin-right:3px}}
+/* Os comandos ficam em uma faixa fixa, fora da área rolável dos gráficos. */
+body.focus-mode:has(>.fi-mf-dock:not([hidden])){top:calc(60px + env(safe-area-inset-top))!important;bottom:0!important;height:auto!important;min-height:0!important;padding-top:0!important;overflow-y:auto!important}
+body.focus-mode:has(>.fi-mf-dock:not([hidden])) main{padding-block-start:8px!important}
+body.focus-mode>.fi-mf-dock:not([hidden]){position:fixed!important;top:calc(4px + env(safe-area-inset-top))!important;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))!important;width:auto!important;max-width:none!important;height:52px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:5px;align-items:center}
+body.focus-mode>.fi-mf-dock .fi-mf-action{width:100%;font-size:clamp(.78rem,3.7vw,.95rem)!important}
+body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start:0!important}
+</style></head>
 <body><div class="mobile-topbar"><h2>Pletismografia em tempo real</h2><button class="mobile-playtoggle" id="mobilePlayToggle" type="button">▶ Medir</button></div><div class="mobile-tabnav" role="tablist" aria-label="Seções do simulador"><button type="button" data-tabnav="teste" class="active">Cabine</button><button type="button" data-tabnav="paciente">Paciente</button><button type="button" data-tabnav="resultados">Resultados</button></div>
 <header><div class="brand"><small>FISIOLOGIA INTERATIVA</small><strong>Pletismografia em tempo real</strong></div><div class="head-note">UM LABORATÓRIO PARA APRENDER</div></header>
 <main><section class="intro"><div><span class="eyebrow">VOLUMES · BOYLE · RESISTÊNCIA</span><h1>Feche o shutter.<br><em>Ofegue.</em></h1><p>Acompanhe a medição na cabine pletismográfica: veja a lei de Boyle revelar o volume de gás que a espirometria não alcança, e descubra o que a CPT, o VR e a resistência das vias aéreas dizem sobre o pulmão.</p></div><div class="intro-side"><span>EXPERIMENTE</span><p>Escolha um paciente, ajuste a fisiopatologia e realize a medição.</p><a href="#laboratorio">Começar a medição</a></div></section>
@@ -195,8 +239,17 @@ input[type=range]::-moz-range-track{background:transparent}
 <div class="chart-title"><b>Volume pulmonar durante a medição</b><span>variação em relação à CRF inicial (L) × tempo (s)</span></div><canvas id="cvStrip" class="cv strip" role="img" aria-label="Volume pulmonar durante a medição"></canvas>
 <div class="charts"><div><div class="chart-title"><b>Laço do shutter fechado</b><span>ΔV torácico (mL) × pressão na boca</span></div><canvas id="cvTgv" class="cv fv" role="img" aria-label="Laço ΔV torácico versus pressão na boca"></canvas></div><div><div class="chart-title"><b>Laço da resistência</b><span>ΔV torácico (mL) × fluxo (L/s)</span></div><canvas id="cvRaw" class="cv fv" role="img" aria-label="Laço ΔV torácico versus fluxo"></canvas></div></div>
 <div class="legend"><span><i style="border-color:#17324d;border-top-width:4px"></i>Respiração e ofego</span><span><i style="border-color:#1F78B4"></i>Inclinação (CRF)</span><span><i style="border-color:#E7298A"></i>Inclinação (Raw)</span></div>
-<div class="chart-title" style="margin-top:16px"><b>Volumes pulmonares</b><span>previsto × medido (L)</span></div><canvas id="cvBars" class="cv bars" role="img" aria-label="Volumes pulmonares previstos e medidos"></canvas>
-<div class="legend" id="barLegend"><span><span class="dot" style="background:var(--c-rv)"></span>VR</span><span><span class="dot" style="background:var(--c-erv)"></span>VRE</span><span><span class="dot" style="background:var(--c-ic)"></span>CI</span><span><span class="dot" style="background:var(--c-tlc)"></span>CPT (topo da coluna)</span></div>
+<section id="pletVolumes" aria-labelledby="pletVolumeTitle">
+<div class="chart-title" style="margin-top:16px"><b id="pletVolumeTitle">Volumes pulmonares</b><span>Previsto × medido (L)</span></div>
+<div class="plet-reference" aria-label="Limites de normalidade da CPT"><div><small>LIN da CPT</small><strong id="barLin">—</strong></div><div><small>LSN da CPT</small><strong id="barLsn">—</strong></div></div>
+<canvas id="cvBars" class="cv bars" role="img" aria-label="Volumes pulmonares previstos e medidos; linhas tracejadas: limites de normalidade da CPT. Valores detalhados na tabela abaixo."></canvas>
+<table id="barLegend" aria-label="Volumes pulmonares em litros"><thead><tr><th scope="col">Volume (L)</th><th scope="col">Previsto</th><th scope="col">Medido</th></tr></thead><tbody>
+<tr><th scope="row"><span class="dot" style="background:var(--c-tlc)"></span>CPT (total)</th><td id="barP_tlc">—</td><td id="barM_tlc">—</td></tr>
+<tr><th scope="row"><span class="dot" style="background:var(--c-ic)"></span>CI</th><td id="barP_ic">—</td><td id="barM_ic">—</td></tr>
+<tr><th scope="row"><span class="dot" style="background:var(--c-erv)"></span>VRE</th><td id="barP_erv">—</td><td id="barM_erv">—</td></tr>
+<tr><th scope="row"><span class="dot" style="background:var(--c-rv)"></span>VR</th><td id="barP_rv">—</td><td id="barM_rv">—</td></tr>
+</tbody></table><p id="barStatus">Aguardando medição.</p>
+</section>
 <div class="chart-title" style="margin-top:16px"><b>Valores capturados</b><span>medido × previsto para este paciente</span></div><div class="metric-grid" id="results"></div><div class="qline qcard" id="capQuality"></div></div>
 </section>
 <div data-tab="resultados"><section class="section-title"><div><span class="kicker">RESULTADOS DO EXAME</span><h2>Volumes, capacidades e resistência</h2><p>Como no exame real: pelo menos três medições aceitáveis da CRF, com diferença de até 5% em relação à média.</p></div><span class="badge" id="trialCount">0 medições</span></section>
@@ -308,7 +361,7 @@ function drawStrip(){const cv=$('cvStrip'),{g,w,h}=setup(cv),c=S.cur,B=bounds(),
   const yr=[B.vmin,B.vmax],o={l:42,b:20,t:20,xl:'s',ystep:niceStep(B.vmax-B.vmin,4)};
   let A=axes(g,w,h,[0,total],yr,o);
   if(c){const names=['Respiração tranquila','Shutter fechado · ofego','Expiração lenta','Inspiração lenta'],bd=[0,c.b1,c.b2,c.b3,c.b4];
-    for(let k=0;k<4;k++){g.fillStyle=k===1?'#e7ecf6':(k%2?'#edf4fc':'#f8fbff');g.fillRect(A.X(bd[k]),A.t,A.X(bd[k+1])-A.X(bd[k]),h-A.t-A.b);g.font='700 9.5px Inter,sans-serif';g.fillStyle='#7a93a8';g.textAlign='center';if(A.X(bd[k+1])-A.X(bd[k])>60)g.fillText(names[k],(A.X(bd[k])+A.X(bd[k+1]))/2,A.t-6);}
+    for(let k=0;k<4;k++){g.fillStyle=k===1?'#e7ecf6':(k%2?'#edf4fc':'#f8fbff');g.fillRect(A.X(bd[k]),A.t,A.X(bd[k+1])-A.X(bd[k]),h-A.t-A.b);g.font='700 9.5px Inter,sans-serif';g.fillStyle='#7a93a8';g.textAlign='center';const span=A.X(bd[k+1])-A.X(bd[k]),short=['Resp.','Ofego','Exp.','Insp.'][k],txt=g.measureText(names[k]).width<=span-8?names[k]:short;if(g.measureText(txt).width<=span-8)g.fillText(txt,(A.X(bd[k])+A.X(bd[k+1]))/2,A.t-6);}
     A=axes(g,w,h,[0,total],yr,o);
     const n=Math.min(c.N,Math.floor(S.tCur/DT)+1),step=Math.max(1,Math.round(n/900)),xs=[],ys=[];for(let i=0;i<n;i+=step){xs.push(i*DT);ys.push(c.V[i]);}
     poly(g,A.X,A.Y,xs,ys,xs.length,C.cur,1.8);
@@ -332,24 +385,55 @@ function drawRaw(){const cv=$('cvRaw'),{g,w,h}=setup(cv),c=S.cur,B=bounds(),P=B.
   for(let i=0;i<=i1;i+=2){xs.push(c.Q[i]);ys.push(c.dV[i]);}
   poly(g,A.X,A.Y,xs,ys,xs.length,C.cur,1.7);
   if(S.tCur>=c.b2){const s=c.m.slopeR;poly(g,A.X,A.Y,[-B.qx,B.qx],[-s*B.qx,s*B.qx],2,V.raw,2.2);label(g,'Raw '+fmt(c.m.raw)+' cmH₂O/(L/s)',A.l+8,A.t+14,V.raw,'left');}}
-function drawBars(){const cv=$('cvBars'),{g,w,h}=setup(cv),c=S.cur,B=bounds(),P=B.P;
-  const A=axes(g,w,h,[0,2],[0,B.tlcMax],{l:44,t:12,b:26,xstep:1,ystep:1,yl:'L',nox:1});
-  g.fillStyle=C.grid;g.fillRect(A.l+1,h-A.b+1,w-A.l-A.r-2,0);
-  const bw=Math.min(110,(w-A.l-A.r)/4),cx=[A.X(.5),A.X(1.5)];
-  g.fillStyle='#fff';g.fillRect(A.l+1,A.t+1,w-A.l-A.r-2,h-A.t-A.b-2);
-  axes(g,w,h,[0,2],[0,B.tlcMax],{l:44,t:12,b:26,xstep:1,ystep:1,yl:'L',nox:1});
-  g.font='700 11px Inter,sans-serif';g.fillStyle=C.text;g.textAlign='center';g.fillText('Previsto',cx[0],h-A.b+16);g.fillText('Medido',cx[1],h-A.b+16);
-  /* faixa de normalidade da CPT */
-  g.save();g.setLineDash([4,3]);g.strokeStyle=V.tlc;g.lineWidth=1.2;[P.lln.tlc,P.uln.tlc].forEach((v,k)=>{g.beginPath();g.moveTo(A.l,A.Y(v));g.lineTo(w-A.r,A.Y(v));g.stroke();});g.restore();
-  label(g,'LIN da CPT '+fmt(P.lln.tlc),A.l+6,A.Y(P.lln.tlc)+13,V.tlc,'left');label(g,'LSN da CPT '+fmt(P.uln.tlc),A.l+6,A.Y(P.uln.tlc)-4,V.tlc,'left');
-  const seg=(x,from,to,col,txt,alpha)=>{if(!(to>from))return;g.globalAlpha=alpha;g.fillStyle=col;g.fillRect(x-bw/2,A.Y(to),bw,A.Y(from)-A.Y(to));g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(x-bw/2,A.Y(to),bw,A.Y(from)-A.Y(to));
-    if(A.Y(from)-A.Y(to)>16){g.fillStyle='#fff';g.font='800 11px Inter,sans-serif';g.textAlign='center';g.fillText(txt,x,(A.Y(from)+A.Y(to))/2+4);}};
-  seg(cx[0],0,P.rv,V.rv,'VR '+fmt(P.rv),.45);seg(cx[0],P.rv,P.frc,V.erv,'VRE '+fmt(P.erv),.45);seg(cx[0],P.frc,P.tlc,V.ic,'CI '+fmt(P.ic),.45);
-  const m=S.trials.length&&!c?aggregate():null;let mm=null,R=null;
-  if(c){mm=c.m;R=revealed(c);}else if(m){mm=m;R={rv:true,erv:true,ic:true};}
-  if(mm&&R){if(R.rv)seg(cx[1],0,mm.rv,V.rv,'VR '+fmt(mm.rv),1);if(R.erv)seg(cx[1],mm.rv,mm.frc,V.erv,'VRE '+fmt(mm.erv),1);if(R.ic)seg(cx[1],mm.frc,mm.tlc,V.ic,'CI '+fmt(mm.ic),1);
-    if(R.ic){label(g,'CPT '+fmt(mm.tlc),cx[1],A.Y(mm.tlc)-6,V.tlc,'center');}}
-  label(g,'CPT '+fmt(P.tlc),cx[0],A.Y(P.tlc)-6,V.tlc,'center');}
+function drawBars(){
+  const cv=$('cvBars'),c=S.cur,B=bounds(),P=B.P;
+  const m=S.trials.length&&!c?aggregate():null;
+  const mm=c?c.m:m,R=c?revealed(c):m?{rv:true,erv:true,ic:true,tlc:true}:null;
+  const setText=(id,txt)=>{const el=$(id);if(el.textContent!==txt)el.textContent=txt;};
+  setText('barLin',fmt(P.lln.tlc)+' L');setText('barLsn',fmt(P.uln.tlc)+' L');
+  ['tlc','ic','erv','rv'].forEach(k=>{
+    setText('barP_'+k,fmt(P[k]));setText('barM_'+k,mm&&R&&R[k]?fmt(mm[k]):'—');
+  });
+  setText('barStatus',!mm?'Aguardando medição.':R.tlc?'Volumes capturados.':'Valores medidos são exibidos ao concluir cada etapa.');
+  if(cv.clientWidth<100)return;
+  const {g,w,h}=setup(cv);
+  const yMax=Math.ceil(Math.max(B.tlcMax,P.uln.tlc+.25,mm&&R.tlc?mm.tlc+.25:0));
+  const A=axes(g,w,h,[0,2],[0,yMax],{l:40,t:14,b:30,ystep:Math.max(1,Math.ceil(yMax/10)),yl:'L',nox:1});
+  const bw=Math.min(120,(w-A.l-A.r)*.30),cx=[A.X(.5),A.X(1.5)];
+  g.font='700 11px Inter,sans-serif';g.fillStyle=C.text;g.textAlign='center';g.fillText('Previsto',cx[0],h-A.b+18);g.fillText('Medido',cx[1],h-A.b+18);
+  // Os limites ficam identificados fora do canvas; as linhas não passam sobre os rótulos.
+  g.save();g.setLineDash([5,4]);g.strokeStyle=V.tlc;g.lineWidth=1.25;
+  [P.lln.tlc,P.uln.tlc].forEach(v=>{g.beginPath();g.moveTo(A.l,A.Y(v));g.lineTo(w-A.r,A.Y(v));g.stroke();});
+  g.restore();
+  const seg=(x,from,to,col,abbr,val,alpha)=>{
+    if(!(to>from))return;
+    const y=A.Y(to),sh=A.Y(from)-y;
+    // Base opaca evita que uma linha de referência ou grade atravesse o texto.
+    g.fillStyle='#fff';g.fillRect(x-bw/2,y,bw,sh);
+    g.globalAlpha=alpha;g.fillStyle=col;g.fillRect(x-bw/2,y,bw,sh);g.globalAlpha=1;
+    g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(x-bw/2,y,bw,sh);
+    if(sh<18)return;
+    g.font='700 11px Inter,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#17324d';
+    const full=abbr+' '+fmt(val),txt=g.measureText(full).width<=bw-8?full:abbr;
+    if(g.measureText(txt).width<=bw-8)g.fillText(txt,x,y+sh/2);
+    g.textBaseline='alphabetic';
+  };
+  seg(cx[0],0,P.rv,V.rv,'VR',P.rv,.36);
+  seg(cx[0],P.rv,P.frc,V.erv,'VRE',P.erv,.36);
+  seg(cx[0],P.frc,P.tlc,V.ic,'CI',P.ic,.36);
+  if(mm&&R){
+    if(R.rv)seg(cx[1],0,mm.rv,V.rv,'VR',mm.rv,.62);
+    if(R.erv)seg(cx[1],mm.rv,mm.frc,V.erv,'VRE',mm.erv,.62);
+    if(R.ic)seg(cx[1],mm.frc,mm.tlc,V.ic,'CI',mm.ic,.62);
+  }
+  if(!R||!R.rv){
+    g.font='700 10.5px Inter,sans-serif';
+    if(g.measureText('Aguardando').width<=(w-A.l-A.r)/2-8){
+      label(g,'Aguardando',cx[1],A.Y(yMax*.42),C.text,'center');
+      label(g,'medição',cx[1],A.Y(yMax*.42)+14,C.text,'center');
+    }
+  }
+}
 /* ===== Resultados ===== */
 function aggregate(){const ok=S.trials.filter(t=>t.accept),use=ok.length?ok:S.trials;if(!use.length)return null;
   const mean=k=>use.reduce((a,t)=>a+t.m[k],0)/use.length,m={frc:mean('frc'),erv:mean('erv'),ic:mean('ic'),raw:mean('raw'),unv:mean('unv')};m.frcHe=m.frc-m.unv;
@@ -366,8 +450,8 @@ function flagOf(P,k,v){if(k==='raw')return v>rawUln(P)?'acima do LSN':'';if(P.ul
 function updateCapture(){const c=S.cur,P=P0(),R=c?revealed(c):{};
   rows.forEach(([k,lb,d])=>{const has=c&&R[k],v=has?c.m[k]:NaN,pv=prevOf(P,k),fl=has?flagOf(P,k,v):'';
     $('m_'+k).classList.toggle('flag',!!fl);
-    $('mv_'+k).innerHTML=has?fmt(v,d)+'<i>'+UN[k]+'</i>':'…';
-    $('ms_'+k).innerHTML=has?(k==='raw'?'faixa usual até '+fmt(rawUln(P),1):fmt(100*v/pv,0)+'% do previsto ('+fmt(pv,d)+')')+(fl?' · <b>'+fl+'</b>':''):'previsto '+fmt(pv,d)+(P.lln[k]!==undefined&&k!=='ratio'?' · LIN '+fmt(P.lln[k],d):k==='ratio'?' · LSN '+fmt(P.uln.ratio,0):k==='raw'?' · LSN '+fmt(rawUln(P),1):'');});
+    $('mv_'+k).innerHTML=has?fmt(v,d)+'<i>'+UN[k]+'</i>':'—';
+    $('ms_'+k).innerHTML=has?(k==='raw'?'<span>Faixa usual até '+fmt(rawUln(P),1)+'</span>':'<span>'+fmt(100*v/pv,0)+'% do previsto</span><span>Previsto: '+fmt(pv,d)+'</span>')+(fl?'<b>'+fl+'</b>':''):'<span>Previsto: '+fmt(pv,d)+'</span>'+(P.lln[k]!==undefined&&k!=='ratio'?'<span>LIN: '+fmt(P.lln[k],d)+'</span>':k==='ratio'?'<span>LSN: '+fmt(P.uln.ratio,0)+'</span>':k==='raw'?'<span>LSN: '+fmt(rawUln(P),1)+'</span>':'');});
   let q='Realize uma medição para capturar os valores.';
   if(c&&S.tCur>=c.total-1e-6){q=`<b class="${c.accept?'ok':'no'}">${c.accept?'Medição aceitável':'Medição não aceitável'}</b> · laço do shutter ${c.loopOk?'fechado ✓':'aberto ✗ (defasagem de '+fmt(c.phiDeg,0)+'°)'} · ofego a ${fmt(c.pf,1)} Hz ${c.pantOk?'✓':'✗ (rápido demais)'}${c.cheeks?' · bochechas sem apoio ✗ (a pressão na boca subestima a alveolar)':''}${c.accept?'':'. Repita com ofego mais lento.'}`;}
   else if(c)q='Medindo…';
@@ -467,7 +551,7 @@ function keep(){KEEP.forEach(i=>{const el=$(i);if(!el)return;const h=el.offsetHe
 function reserveAll(){const P=P0();
   reserve($('coach'),COACH);
   reserve($('capQuality'),['Realize uma medição para capturar os valores.','<b class="no">Medição não aceitável</b> · laço do shutter aberto ✗ (defasagem de 27°) · ofego a 3,0 Hz ✗ (rápido demais) · bochechas sem apoio ✗ (a pressão na boca subestima a alveolar). Repita com ofego mais lento.<br>&nbsp;']);
-  rows.forEach(([k,lb,d])=>reserve($('ms_'+k),['previsto 99,99 · LIN 99,99','999% do previsto (99,99) · <b>abaixo do LIN</b>']));
+  rows.forEach(([k,lb,d])=>reserve($('ms_'+k),['<span>Previsto: 99,99</span><span>LIN: 99,99</span>','<span>999% do previsto</span><span>Previsto: 99,99</span><b>abaixo do LIN</b>']));
   reserve($('sPhase'),PH);
   reserve($('profileInfo'),profiles.map(p=>p.info).concat(['Paciente personalizado: combine obstrução, aprisionamento, restrição e obesidade para ver o efeito de cada um nos volumes.']));
   reserve($('rangeHint'),['Criança · 5 a 11 anos. Abaixo de 6 anos o exame exige muita colaboração e raramente é feito: use como demonstração.','Idoso · 60 anos ou mais. Idade acima de 80 anos, limite das equações GLI 2021 (5 a 80 anos): os valores previstos são extrapolados.']);
