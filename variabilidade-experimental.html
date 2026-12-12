@@ -114,7 +114,9 @@ footer{font-size:.84rem;color:var(--muted);margin-top:15px}
   .animal-lab .screen{border-width:7px;padding:7px}
 }
 </style>
-<script defer src="tela-cheia-simuladores.js?v=20261207c"></script></head>
+<script defer src="tela-cheia-simuladores.js?v=20261207c"></script><style id="fi-graficos-revisao-20261212">.plot svg text{font-variant-numeric:tabular-nums}.rat-plot svg{overflow:visible}.plot svg{overflow:visible}.legend{line-height:1.4}
+@media(max-width:600px){.plot svg text{font-size:19px}.rat-axis{font-size:26px}.rat-plot h3{font-size:.9rem;line-height:1.4}.block{padding:10px}.readout{gap:10px}}
+</style></head>
 <body>
 <main>
 <header>
@@ -376,7 +378,8 @@ function graph(groups, isDelta) {
   const bottom = ticks[0], top = ticks.at(-1);
   const y = value => 163 - (value-bottom)/(top-bottom)*136;
   const score = (rates,phase) => isDelta ? change(rates,phase) : rates[phase];
-  let svg = '<svg viewBox="0 0 480 201" role="img" aria-labelledby="svg-title svg-desc"><title id="svg-title">'+ (isDelta ? 'Mudança desde o repouso' : 'Frequência cardíaca') +'</title><desc id="svg-desc">Cada ponto representa um animal. Os segmentos unem as médias de cada linhagem. Os valores estão disponíveis na tabela de valores individuais.</desc>';
+  let svg = '<svg viewBox="0 0 480 209" role="img" aria-labelledby="svg-title svg-desc"><title id="svg-title">'+ (isDelta ? 'Mudança desde o repouso' : 'Frequência cardíaca') +'</title><desc id="svg-desc">Cada ponto representa um animal. Os segmentos unem as médias de cada linhagem. Os valores estão disponíveis na tabela de valores individuais.</desc>';
+  svg += '<defs><radialGradient id="cohortSphereA" cx="30%" cy="25%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="'+colors.A+'"/><stop offset="78%" stop-color="'+colors.A+'"/><stop offset="100%" stop-color="#20333d"/></radialGradient></defs>';
   svg += '<text x="8" y="16" fill="#a9c0ce" font-size="12">'+(isDelta ? 'Δ bpm' : 'bpm')+'</text>';
   for (const tick of ticks) {
     svg += '<path d="M49 '+y(tick)+'H460" stroke="'+(tick===0 ? '#77939f' : '#304651')+'"/><text x="42" y="'+(y(tick)+4)+'" text-anchor="end" fill="#bdd2dd" font-size="12">'+tick+'</text>';
@@ -394,7 +397,7 @@ function graph(groups, isDelta) {
         const cy = y(score(rates,phase));
         const description = label(group)+' · Animal '+(index+1)+' · '+phases[phase]+' · '+fmt(score(rates,phase))+' bpm';
         svg += group === 'A'
-          ? '<circle cx="'+cx+'" cy="'+cy+'" r="3.35" fill="'+colors[group]+'" stroke="#091823"><title>'+description+'</title></circle>'
+          ? '<circle cx="'+cx+'" cy="'+cy+'" r="3.35" fill="url(#cohortSphereA)" stroke="#091823"><title>'+description+'</title></circle>'
           : '<rect x="'+(cx-2.8)+'" y="'+(cy-2.8)+'" width="5.6" height="5.6" fill="'+colors[group]+'" stroke="#091823"><title>'+description+'</title></rect>';
       });
     }
@@ -595,7 +598,7 @@ requestAnimationFrame(frame);
       const points=series.map(b=>x(b.time).toFixed(2)+','+y(b[field]).toFixed(2)).join(' ');
       return '<polyline points="'+points+'" fill="none" stroke="'+palette[i]+'" stroke-width="1.7" vector-effect="non-scaling-stroke" '+(i?'stroke-dasharray="5 3"':'')+'/>';
     }).join('');
-    return '<div class="rat-plot"><h3>'+title+' ('+unit+')</h3><svg viewBox="0 15 714 150" role="img" aria-label="'+title+' nos primeiros 20 segundos; linha contínua para o primeiro grupo e tracejada para o segundo">'+axis+grid+lines+'</svg></div>';
+    return '<div class="rat-plot"><h3>'+title+' ('+unit+')</h3><svg viewBox="0 15 714 158" role="img" aria-label="'+title+' nos primeiros 20 segundos; linha contínua para o primeiro grupo e tracejada para o segundo">'+axis+grid+lines+'</svg></div>';
   }
 
   function toggle(revealed) {
