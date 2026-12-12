@@ -39,7 +39,7 @@ export function mountDailyView({pauseExperiment,drawExperiment}) {
   $('daily-chart').setAttribute('viewBox',`0 0 ${width} ${height}`);
   let svg='<title id="daily-chart-title">'+esc(STUDIES[study].label)+'</title><desc id="daily-chart-desc">Zhang: pontos publicados e interpolação. Russell: ajuste coletivo reconstruído, sem pontos medidos.</desc>';
   for(let v=min;v<=max+step/10;v+=step)svg+=`<line class="daily-grid" x1="${left}" x2="${right}" y1="${y(v)}" y2="${y(v)}"/><text x="${left-8}" y="${y(v)+4}" text-anchor="end">${num(v)}%</text>`;
-  for(const t of [...HOURS,24])svg+=`<text x="${x(t)}" y="${bottom+22}" text-anchor="middle">${t}h</text>`;
+  const ticks=width<350?[0,8,16,24]:[...HOURS,24];for(const t of ticks)svg+=`<text x="${x(t)}" y="${bottom+22}" text-anchor="${t===24?'end':'middle'}">${t}h</text>`;
   const reference=ref==='08h'?'valor às 08h':study==='zhang'?'média de 6 medianas':'mesor publicado';
   svg+=`<text x="${left}" y="17">100% = ${esc(reference)}</text><line class="daily-basal" x1="${left}" x2="${right}" y1="${y(100)}" y2="${y(100)}"/>`;
   for(const g of groups)for(const h of ids){const info=DAILY_HORMONES[h],dash=g==='women'?' stroke-dasharray="7 5"':'',bodyTimes=study==='zhang'?HOURS:times;
