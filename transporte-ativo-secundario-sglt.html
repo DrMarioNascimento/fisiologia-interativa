@@ -960,6 +960,18 @@ const MembraneArt=(()=>{
     return y + lh;
   }
 
+  // Posicionamento de rótulos restrito a faixas livres, sem alterar os tempos das etapas.
+  function stageAnnotation(ctx, occupied, txt, preferred, baseline, left, right, rows, step){
+    if(!txt)return false;ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    const width=ctx.measureText(txt).width;if(width>right-left-8){ctx.restore();return false;}
+    const px=Math.max(left+4,Math.min(right-width-4,preferred));
+    for(let lane=0;lane<rows;lane++){
+      const y=baseline+lane*step,box={x:px-3,r:px+width+3,y:y-step+3,b:y+3};
+      if(occupied.some(o=>box.x<o.r&&box.r>o.x&&box.y<o.b&&box.b>o.y))continue;
+      occupied.push(box);ctx.fillText(txt,px,y);ctx.restore();return true;
+    }
+    ctx.restore();return false;
+  }
   function drawGraph(){
     const sc = getScenario();
     const scCfg = getScenarioConfig();
@@ -977,6 +989,7 @@ const MembraneArt=(()=>{
     gctx.fillText('Intensidade relativa (%)', 18, 74);
     gctx.fillText('Tempo', x0 + w + 6, y0 + 5);
 
+    const stageBoxes=[];
     stages.forEach((st, i) => {
       const sx = x0 + (st.start/TOTAL)*w, ex = x0 + (st.end/TOTAL)*w;
       gctx.fillStyle = st.color + '22';
@@ -985,7 +998,7 @@ const MembraneArt=(()=>{
       gctx.font = '12px Inter, Arial';
       const stepCycle = [0, 14, 28];
       const stepOffset = stepCycle[i % 3];
-      gctx.textAlign = 'right'; gctx.fillText(st.name, sx + 120, 655 + stepOffset); gctx.textAlign = 'start';
+      stageAnnotation(gctx,stageBoxes,st.name,sx+2,655,x0,x0+w,3,14);
     });
 
     [0,20,40,60,80,100].forEach(v=>{
