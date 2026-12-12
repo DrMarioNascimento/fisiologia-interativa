@@ -157,7 +157,14 @@ input[type=range]::-moz-range-track{background:transparent}
 @media(max-width:900px){.focus-mode .workspace{grid-template-columns:1fr}}
 </style><link rel="stylesheet" href="mobile-smartphone.css?v=20260815"><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style>#focus{--fi-screen-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%203h6v6m-12%2012H3v-6M21%203l-7%207M3%2021l7-7%22%2F%3E%3C%2Fsvg%3E");}
 #focus[aria-pressed="true"]{--fi-screen-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%203l-7%207m0-6v6h6M3%2021l7-7m0%206v-6H4%22%2F%3E%3C%2Fsvg%3E");}
-#focus::before{content:"";display:inline-block;width:1.08em;height:1.08em;margin-inline-end:.4em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--fi-screen-icon) center/contain no-repeat;mask:var(--fi-screen-icon) center/contain no-repeat;}</style></head>
+#focus::before{content:"";display:inline-block;width:1.08em;height:1.08em;margin-inline-end:.4em;vertical-align:-.15em;background:currentColor;-webkit-mask:var(--fi-screen-icon) center/contain no-repeat;mask:var(--fi-screen-icon) center/contain no-repeat;}</style><style id="fi-graficos-revisao-20261212">.dot{background-image:radial-gradient(circle at 29% 24%,#ffffffed 0%,#ffffff68 18%,#ffffff08 38%,#00000000 49%,#0000003d 77%,#00000065 100%)!important;box-shadow:inset 0 1px 1px #ffffff9c,inset 0 -2px 3px #00000040,0 2px 3px #0000003b!important;}
+body.focus-mode:has(>.fi-mf-dock:not([hidden])){top:calc(60px + env(safe-area-inset-top))!important;bottom:0!important;height:auto!important;min-height:0!important;padding-top:0!important;overflow-y:auto!important}
+body.focus-mode:has(>.fi-mf-dock:not([hidden])) main{padding-block-start:8px!important}
+body.focus-mode>.fi-mf-dock:not([hidden]){position:fixed!important;top:calc(4px + env(safe-area-inset-top))!important;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))!important;width:auto!important;max-width:none!important;height:52px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:5px;align-items:center}
+body.focus-mode>.fi-mf-dock .fi-mf-action{width:100%;font-size:clamp(.78rem,3.7vw,.95rem)!important}
+body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start:0!important}
+
+.test-panel .chart-title{flex-wrap:wrap;align-items:flex-start;gap:3px 12px}.test-panel .chart-title span{line-height:1.4}.test-panel .legend{gap:7px 13px;line-height:1.4;align-items:center}.test-panel .legend>span{display:inline-flex;align-items:center;gap:5px}.test-panel .legend i{flex:0 0 20px;margin-right:0}#results .metric strong{white-space:normal;line-height:1.2}#results .metric strong i{display:inline-block;max-width:100%;overflow-wrap:anywhere}#results .metric em{line-height:1.4;overflow-wrap:anywhere}#results .metric em span,#results .metric em b{display:block}@media(max-width:760px){.test-panel .chart-title{flex-direction:column}.focus-mode .strip{height:150px}.focus-mode .vt,.focus-mode .fv{height:clamp(245px,44vh,320px)}#results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#results .metric{padding:10px 8px}#results .metric strong{font-size:clamp(1.15rem,5vw,1.5rem)}}</style></head>
 <body><div class="mobile-topbar"><h2>Espirometria em tempo real</h2><button class="mobile-playtoggle" id="mobilePlayToggle" type="button">▶ Manobra</button></div><div class="mobile-tabnav" role="tablist" aria-label="Seções do simulador"><button type="button" data-tabnav="teste" class="active">Teste</button><button type="button" data-tabnav="paciente">Paciente</button><button type="button" data-tabnav="resultados">Resultados</button></div>
 <header><div class="brand"><small>FISIOLOGIA INTERATIVA</small><strong>Espirometria em tempo real</strong></div><div class="head-note">UM LABORATÓRIO PARA APRENDER</div></header>
 <main><section class="intro"><div><span class="eyebrow">PULMÃO · FLUXO · VOLUME</span><h1>Respire fundo.<br><em>Sopre forte.</em></h1><p>Acompanhe um teste de espirometria do começo ao fim: veja as curvas sendo construídas, os valores sendo capturados e descubra o que a mecânica do pulmão revela sobre a saúde das vias aéreas.</p></div><div class="intro-side"><span>EXPERIMENTE</span><p>Escolha um paciente, ajuste a fisiopatologia e realize a manobra.</p><a href="#laboratorio">Começar o teste</a></div></section>
@@ -339,11 +346,11 @@ const V={fvc:'#1F78B4',fev1:'#E31A1C',ratio:'#6A3D9A',pef:'#FF7F00',fef:'#33A02C
 const COL={cur:'#17324d',pre:'#455A64',post:'#E7298A',pred:'#B0BEC5',mark:'#d54646',grid:'#e3ecf5',axis:'#8aa1b5',text:'#526d83'};
 function setup(cv){const r=cv.getBoundingClientRect(),w=Math.max(60,r.width),h=Math.max(60,r.height),dpr=Math.min(window.devicePixelRatio||1,1.5);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);return {g,w,h};}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g._annotationBoxes=[];return {g,w,h};}
 function niceStep(range,target){const raw=range/target,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return (f<1.5?1:f<3?2:f<7?5:10)*p;}
 function axes(g,w,h,xr,yr,o){const l=o.l??42,r=8,t=o.t??8,b=o.b??26,X=v=>l+(v-xr[0])/(xr[1]-xr[0])*(w-l-r),Y=v=>h-b-(v-yr[0])/(yr[1]-yr[0])*(h-t-b);
   g.font='600 10.5px Inter,Segoe UI,sans-serif';g.lineWidth=1;g.fillStyle=COL.text;
-  const xs=o.xstep||niceStep(xr[1]-xr[0],7),ys=o.ystep||niceStep(yr[1]-yr[0],5);
+  const xbase=o.xstep||niceStep(xr[1]-xr[0],7),ybase=o.ystep||niceStep(yr[1]-yr[0],5),xs=xbase*Math.max(1,Math.ceil((xr[1]-xr[0])/xbase/Math.max(2,Math.floor((w-l-r)/36)))),ys=ybase*Math.max(1,Math.ceil((yr[1]-yr[0])/ybase/Math.max(2,Math.floor((h-t-b)/22))));
   for(let v=Math.ceil(xr[0]/xs)*xs;v<=xr[1]+1e-9;v+=xs){g.strokeStyle=COL.grid;g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),h-b);g.stroke();g.textAlign='center';g.fillText(String(+v.toFixed(2)).replace('.',','),X(v),h-b+13);}
   for(let v=Math.ceil(yr[0]/ys)*ys;v<=yr[1]+1e-9;v+=ys){g.strokeStyle=v===0&&yr[0]<0?COL.axis:COL.grid;g.beginPath();g.moveTo(l,Y(v));g.lineTo(w-r,Y(v));g.stroke();g.textAlign='right';g.fillText(String(+v.toFixed(2)).replace('.',','),l-5,Y(v)+3.5);}
   g.strokeStyle=COL.axis;g.strokeRect(l,t,w-l-r,h-t-b);g._clip=[l,t,w-l-r,h-t-b];
@@ -351,7 +358,32 @@ function axes(g,w,h,xr,yr,o){const l=o.l??42,r=8,t=o.t??8,b=o.b??26,X=v=>l+(v-xr
   if(o.yl){g.save();g.translate(11,t+ (h-t-b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(o.yl,0,0);g.restore();}
   return {X,Y,l,r,t,b};}
 function poly(g,X,Y,xs,ys,n,col,wd,dash){if(n<2)return;g.save();if(g._clip){g.beginPath();g.rect(...g._clip);g.clip();}g.strokeStyle=col;g.lineWidth=wd;g.setLineDash(dash||[]);g.lineJoin='round';g.beginPath();for(let i=0;i<n;i++){const x=X(xs[i]),y=Y(ys[i]);if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();g.setLineDash([]);g.restore();}
-function dot(g,x,y,col,label,dx,dy){g.fillStyle=col;g.beginPath();g.arc(x,y,4,0,6.3);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();if(label){g.font='700 10.5px Inter,Segoe UI,sans-serif';g.textAlign=dx<0?'right':'left';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#fff';g.strokeText(label,x+dx,y+dy);g.fillStyle=col;g.fillText(label,x+dx,y+dy);}}
+function annotate(g,txt,x,y,col,dx=6,dy=-12){
+  if(!txt||!g._clip)return false;
+  const [l,t,pw,ph]=g._clip,r=l+pw,b=t+ph,pad=4;
+  if(pw<20||ph<20)return false;
+  g.font='700 10.5px Inter,Segoe UI,sans-serif';g.textBaseline='alphabetic';
+  const tw=g.measureText(txt).width,h=14;
+  if(tw+pad*2>pw)return false;
+  const boxes=g._annotationBoxes||(g._annotationBoxes=[]);
+  const clampLocal=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const alignX=dx<0?x+dx-tw:x+dx;
+  const starts=[[alignX,y+dy],[x+7,y-10],[x+7,y+16],[x-tw-7,y-10],[x-tw-7,y+16],[x-tw/2,y-23],[x-tw/2,y+28]];
+  for(const [sx,sy] of starts){
+    const px=clampLocal(sx,l+pad,r-tw-pad),py=clampLocal(sy,t+12,b-pad);
+    const box={x:px-2,y:py-12,w:tw+4,h:h+2};
+    if(boxes.some(q=>box.x<q.x+q.w+3&&box.x+box.w+3>q.x&&box.y<q.y+q.h+3&&box.y+box.h+3>q.y))continue;
+    boxes.push(box);
+    g.save();g.lineJoin='round';g.textAlign='left';g.lineWidth=3.5;g.strokeStyle='#fff';g.strokeText(txt,px,py);g.fillStyle=col;g.fillText(txt,px,py);g.restore();return true;
+  }
+  return false;
+}
+function dot(g,x,y,col,label,dx,dy){
+  g.save();const rad=4.5,grad=g.createRadialGradient(x-1.5,y-1.7,.2,x,y,rad);
+  grad.addColorStop(0,'#fff');grad.addColorStop(.32,col);grad.addColorStop(.76,col);grad.addColorStop(1,'#26384a');
+  g.fillStyle=grad;g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=1;g.stroke();g.restore();
+  if(label&&!annotate(g,label,x,y,col,dx,dy)){const compact=label.split(' ')[0];if(compact!==label)annotate(g,compact,x,y,col,dx,dy);}
+}
 const PH=['Aguardando','Respiração tranquila','Inspiração máxima','Expiração forçada','Inspiração forçada','Teste concluído'];
 function phaseNow(){const c=S.cur;if(!c)return 0;const t=S.tCur,tl=c.tl;if(t>=tl.total-1e-6)return 5;if(t<tl.i1*DT)return 1;if(t<tl.tF)return 2;if(t<=tl.tE)return 3;return 4;}
 function drawStrip(){const cv=$('cvStrip'),{g,w,h}=setup(cv),c=S.cur,P=P0();
@@ -360,7 +392,7 @@ function drawStrip(){const cv=$('cvStrip'),{g,w,h}=setup(cv),c=S.cur,P=P0();
   if(!c)return;
   const bounds=[0,tl.i1*DT,tl.tF,tl.tE,tl.total],names=['Tranquila','Inspiração máx.','Expiração forçada','Insp. forçada'];
   g.font='700 9.5px Inter,sans-serif';
-  for(let k=0;k<4;k++){g.fillStyle=k%2?'#edf4fc':'#f8fbff';g.fillRect(A.X(bounds[k]),A.t,A.X(bounds[k+1])-A.X(bounds[k]),h-A.t-A.b);g.fillStyle='#7a93a8';g.textAlign='center';const cx=(A.X(bounds[k])+A.X(bounds[k+1]))/2;if(A.X(bounds[k+1])-A.X(bounds[k])>46)g.fillText(names[k],cx,A.t-6);}
+  for(let k=0;k<4;k++){g.fillStyle=k%2?'#edf4fc':'#f8fbff';g.fillRect(A.X(bounds[k]),A.t,A.X(bounds[k+1])-A.X(bounds[k]),h-A.t-A.b);g.fillStyle='#7a93a8';g.textAlign='center';const cx=(A.X(bounds[k])+A.X(bounds[k+1]))/2;const span=A.X(bounds[k+1])-A.X(bounds[k]),short=['Resp.','Insp.','Exp.','Insp.'][k],txt=g.measureText(names[k]).width<=span-6?names[k]:short;if(g.measureText(txt).width<=span-6)g.fillText(txt,cx,A.t-6);}
   axes(g,w,h,[0,total],yr,{l:42,b:20,t:20,xl:'s',ystep:niceStep(yr[1]-yr[0],3)});
   const n=Math.min(tl.L.length,Math.floor(S.tCur/DT)+1),step=Math.max(1,Math.round(n/900)),xs=[],ys=[];for(let i=0;i<n;i+=step){xs.push(i*DT);ys.push(tl.frc-tl.L[i]);}
   poly(g,A.X,A.Y,xs,ys,xs.length,COL.cur,1.8);}
@@ -374,13 +406,13 @@ function drawVT(){const cv=$('cvVT'),{g,w,h}=setup(cv),c=S.cur,P=P0(),pl=predLoo
   const B=bounds(),Tview=B.tmax,ymax=Math.ceil(B.vmax+.6),A=axes(g,w,h,[0,Tview],[0,ymax],{l:40,xl:'s',yl:'L',xstep:Tview>10?2:1,ystep:1});
   if(S.showPred)poly(g,A.X,A.Y,pl.ts,pl.vs,pl.ts.length,COL.pred,1.6,[5,4]);
   for(const tr of S.trials){if(tr!==c&&tr.dec)poly(g,A.X,A.Y,tr.dec.ts,tr.dec.vs,tr.dec.ts.length,tr.phase==='post'?COL.post:COL.pre,1.4);}
-  g.fillStyle=COL.text;g.font='600 9.5px Inter,sans-serif';g.strokeStyle='#c7d6e4';g.setLineDash([2,4]);g.beginPath();g.moveTo(A.X(6),A.t);g.lineTo(A.X(6),h-A.b);g.stroke();g.setLineDash([]);g.textAlign='left';g.fillText('6 s',A.X(6)+3,A.t+10);
+  g.fillStyle=COL.text;g.font='600 9.5px Inter,sans-serif';g.strokeStyle='#c7d6e4';g.setLineDash([2,4]);g.beginPath();g.moveTo(A.X(6),A.t);g.lineTo(A.X(6),h-A.b);g.stroke();g.setLineDash([]);annotate(g,'6 s',A.X(6),A.t,COL.text,4,13);
   if(!c)return;const tl=c.tl,m=c.m,el=S.tCur-tl.tF;if(el<=0)return;
   const n=Math.min(c.c.t.length,Math.floor(el/DT)+1),step=Math.max(1,Math.round(n/700)),xs=[],ys=[];for(let i=0;i<n;i+=step){xs.push(c.c.t[i]);ys.push(c.c.v[i]);}
   poly(g,A.X,A.Y,xs,ys,xs.length,COL.cur,2.6);
   if(el>=m.tslope+.12){g.strokeStyle=V.t;g.lineWidth=1.4;g.setLineDash([4,3]);g.beginPath();g.moveTo(A.X(m.t0),A.Y(0));g.lineTo(A.X(m.t0+Math.min(.45,.5)),A.Y(m.slope*.45));g.stroke();g.setLineDash([]);dot(g,A.X(m.t0),A.Y(0),V.t,'t₀',4,-6);}
   if(el>=m.t0+1){const vv=m.fev1+m.ev;g.strokeStyle=V.fev1;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(A.X(m.t0+1),h-A.b);g.lineTo(A.X(m.t0+1),A.Y(vv));g.lineTo(A.l,A.Y(vv));g.stroke();g.setLineDash([]);dot(g,A.X(m.t0+1),A.Y(vv),V.fev1,'VEF₁ '+fmt(m.fev1)+' L',6,14);}
-  if(S.tCur>=tl.tE-1e-6){const vv=m.fvc+m.ev;g.strokeStyle=V.fvc;g.setLineDash([6,3]);g.lineWidth=1.2;g.beginPath();g.moveTo(A.l,A.Y(vv));g.lineTo(w-A.r,A.Y(vv));g.stroke();g.setLineDash([]);g.fillStyle=V.fvc;g.font='700 10.5px Inter,sans-serif';g.textAlign='right';g.fillText('CVF '+fmt(m.fvc)+' L'+(m.plateau?' · platô':''),w-A.r-4,A.Y(vv)-5);}
+  if(S.tCur>=tl.tE-1e-6){const vv=m.fvc+m.ev;g.strokeStyle=V.fvc;g.setLineDash([6,3]);g.lineWidth=1.2;g.beginPath();g.moveTo(A.l,A.Y(vv));g.lineTo(w-A.r,A.Y(vv));g.stroke();g.setLineDash([]);if(!annotate(g,'CVF '+fmt(m.fvc)+' L'+(m.plateau?' · platô':''),w-A.r,A.Y(vv),V.fvc,-5,-5))annotate(g,'CVF',w-A.r,A.Y(vv),V.fvc,-5,-5);}
 }
 function drawFV(){const cv=$('cvFV'),{g,w,h}=setup(cv),c=S.cur,P=P0(),pl=predLoop();
   const B=bounds(),xmax=Math.ceil(B.vmax+.4),ymax=Math.ceil(B.fmax+.6),ymin=-Math.ceil(B.qm+.4),A=axes(g,w,h,[0,xmax],[ymin,ymax],{l:40,xl:'L',yl:'L/s',xstep:1,ystep:niceStep(ymax-ymin,6)});
@@ -404,8 +436,8 @@ function buildResultCards(){$('results').innerHTML=rows.map(([k])=>`<div class="
 function updateCapture(){const c=S.cur,P=P0(),R=c?revealed(c):{};
   rows.forEach(([k,lb,d])=>{const has=c&&R[k],v=has?valOf(c.m,k):NaN,low=has&&v<P.lln[k];
     $('m_'+k).classList.toggle('flag',!!low);
-    $('mv_'+k).innerHTML=has?fmt(v,d)+'<i>'+UN[k]+'</i>':'…';
-    $('ms_'+k).innerHTML=has?fmt(100*v/P[k],0)+'% do previsto ('+fmt(P[k],d)+')'+(low?' · <b>abaixo do LLN</b>':''):'previsto '+fmt(P[k],d)+' · LLN '+fmt(P.lln[k],d);});
+    $('mv_'+k).innerHTML=has?fmt(v,d)+'<i>'+UN[k]+'</i>':'—';
+    $('ms_'+k).innerHTML=has?'<span>'+fmt(100*v/P[k],0)+'% do previsto</span><span>Previsto: '+fmt(P[k],d)+'</span>'+(low?'<b>abaixo do LLN</b>':''):'<span>Previsto: '+fmt(P[k],d)+'</span><span>LLN: '+fmt(P.lln[k],d)+'</span>';});
   let q='Realize uma manobra para capturar os valores.';
   if(c&&S.tCur>=c.tl.tE-1e-6){q=`<b class="${c.accept?'ok':'no'}">${c.accept?'Manobra aceitável':'Manobra não aceitável'}</b> · início: volume extrapolado ${fmt(c.m.ev*1000,0)} mL (${fmt(c.m.evPct,1)}% da CVF) ${c.startOk?'✓':'✗'} · expiração: ${fmt(c.m.texp,1)} s, platô ${c.m.plateau?'sim':'não'} ${c.expOk?'✓':'✗'}${c.reasons.length?' · '+c.reasons.join('; '):''}`;}
   else if(c)q='Capturando valores durante a manobra…';
@@ -494,7 +526,7 @@ function keep(){KEEP.forEach(i=>{const el=$(i);if(!el)return;const h=el.offsetHe
 function reserveAll(){const P=P0();
   reserve($('coach'),COACH);
   reserve($('capQuality'),['Realize uma manobra para capturar os valores.','<b class="no">Manobra não aceitável</b> · início: volume extrapolado 999 mL (99,9% da CVF) ✗ · expiração: 9,9 s, platô não ✗ · início hesitante (volume extrapolado 999 mL); expiração interrompida antes do platô ou de 6 s<br>&nbsp;']);
-  rows.forEach(([k,lb,d])=>reserve($('ms_'+k),['previsto 99,99 · LLN 99,99','999% do previsto (99,99) · <b>abaixo do LLN</b>']));
+  rows.forEach(([k,lb,d])=>reserve($('ms_'+k),['<span>Previsto: 99,99</span><span>LLN: 99,99</span>','<span>999% do previsto</span><span>Previsto: 99,99</span><b>abaixo do LLN</b>']));
   reserve($('sPhase'),PH);
   reserve($('profileInfo'),profiles.map(p=>p.info).concat(['Paciente personalizado: combine idade, obstrução, restrição e esforço para investigar o efeito de cada um nas curvas.']));
   reserve($('rangeHint'),[GRP.adulto+'. Altura fora da faixa do estudo de referência (152–192 cm): os valores previstos são extrapolados. Idade acima de 90 anos, limite do estudo de referência: os valores previstos são extrapolados.',GRP.crianca+'. Altura fora da faixa do estudo infantil (85–176 cm): o previsto usa o limite da faixa.']);}
