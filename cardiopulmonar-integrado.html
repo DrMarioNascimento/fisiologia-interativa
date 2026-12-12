@@ -937,7 +937,14 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 :root{--c-vo2:#e7a3d0}.app .c-vo2,.app .metric.c-vo2 small,.app .metric.c-vo2 strong{color:var(--c-vo2)}.app .metric.c-vo2{border-left-color:var(--c-vo2)}
 :root{--c-vco2:#d2ce91}.app .c-vco2,.app .metric.c-vco2 small,.app .metric.c-vco2 strong{color:var(--c-vco2)}.app .metric.c-vco2{border-left-color:var(--c-vco2)}
 :root{--c-avo2:#d6a9ff}.app .c-avo2,.app .metric.c-avo2 small,.app .metric.c-avo2 strong{color:var(--c-avo2)}.app .metric.c-avo2{border-left-color:var(--c-avo2)}
-:root{--c-rvs:#d8b8a0}.app .c-rvs,.app .metric.c-rvs small,.app .metric.c-rvs strong{color:var(--c-rvs)}.app .metric.c-rvs{border-left-color:var(--c-rvs)}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+:root{--c-rvs:#d8b8a0}.app .c-rvs,.app .metric.c-rvs small,.app .metric.c-rvs strong{color:var(--c-rvs)}.app .metric.c-rvs{border-left-color:var(--c-rvs)}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-graficos-revisao-20261212">
+.app .dashboard-grid canvas{width:100%;height:clamp(235px,24vw,300px)!important;aspect-ratio:auto!important;min-height:0}
+.app .dashboard-grid .graph-label{min-height:0;line-height:1.6;text-transform:none;font-size:.85rem;letter-spacing:0}
+.app .dashboard-grid .graph-label span[class^="c-"]{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.app .dashboard-grid .graph-label span[class^="c-"]::before{content:"";display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffffffc9 0%,currentColor 38%,currentColor 63%,#14242f 100%);box-shadow:0 1px 3px #0007}
+.app .dashboard-grid .graph-label .legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+@media(max-width:760px){.app .dashboard-grid{padding:10px;gap:12px}.app .dashboard-grid>.graph-block{padding:10px;gap:8px}.app .dashboard-grid canvas{height:245px!important}.app .dashboard-grid .graph-label{font-size:.81rem}}
+</style></head>
 <body>
 <div id="uxFeedback" class="ux-feedback">Atualizado em tempo real</div>
 <div class="app">
@@ -1886,10 +1893,10 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 
 
 <div class="graphs dashboard-grid"><div class="graph-block">
-<div class="graph-label">Fluxo em L/min · <span class="c-rv">RV</span> e <span class="c-dc">DC</span></div>
+<div class="graph-label">Fluxo em L/min · <span class="c-rv">RV (tracejado)</span> e <span class="c-dc">DC (contínuo)</span></div>
 <canvas height="220" id="flowChart" width="640"></canvas>
 </div><div class="graph-block">
-<div class="graph-label">Volumes cardíacos · <span class="c-edv">EDV</span>, <span class="c-esv">ESV</span> e <span class="c-vs">VS</span></div>
+<div class="graph-label">Volumes cardíacos (mL) · <span class="c-edv">EDV</span>, <span class="c-esv">ESV</span> e <span class="c-vs">VS</span></div>
 <canvas height="220" id="volumeChart" width="640"></canvas>
 </div><div class="graph-block">
 <div class="graph-label stage-title">Saturação de O₂ (%) · <span class="c-satp">SatO₂ pulm</span> / <span class="c-sata">SaO₂</span> / <span class="c-satv">SvO₂</span></div>
@@ -2836,9 +2843,18 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
       fill('pco2Pulm', v.pco2Pulm); fill('paCO2', v.paCO2); fill('pvCO2', v.pvCO2);
     }
 
-        function drawChart(canvas, series, labels, colors=[], decimals=0, options={}){
-      const ctx=canvas.getContext('2d');
-      const w=canvas.width,h=canvas.height;
+    // A área de desenho acompanha a dimensão CSS, inclusive após rotação/tela cheia.
+    function prepareDashboardCanvas(canvas){
+      if(!canvas||canvas.clientWidth<100||canvas.clientHeight<100)return null;
+      const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+      const pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+      if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+      const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+      return {ctx,w,h};
+    }
+    function drawChart(canvas, series, labels, colors=[], decimals=0, options={}){
+      const frame=prepareDashboardCanvas(canvas);if(!frame)return;
+      const {ctx,w,h}=frame;
       ctx.clearRect(0,0,w,h);
       ctx.fillStyle='#0c1c29'; ctx.fillRect(0,0,w,h);
 
@@ -2865,8 +2881,8 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
       }
       if(globalMax <= globalMin) globalMax = globalMin + 1;
 
-      const chartLeft = 48;
-      const chartRight = w - 10;
+      const chartLeft = w<340?42:48;
+      const chartRight = w - 12;
       const chartTop = 16;
       const chartBottom = h - 20;
       const chartH = chartBottom - chartTop;
@@ -2931,26 +2947,21 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
         const x = chartLeft + prog * (chartRight-chartLeft);
         const y = chartBottom-((val-globalMin)/(globalMax-globalMin))*chartH;
 
-        const markerSphere = ctx.createRadialGradient(x-3, y-3, 1, x, y, 8);
+        const markerSphere = ctx.createRadialGradient(x-2, y-2, .5, x, y, 6);
         markerSphere.addColorStop(0, '#ffffff');
         markerSphere.addColorStop(0.28, color);
         markerSphere.addColorStop(1, color);
         ctx.save();
         ctx.shadowColor = color;
-        ctx.shadowBlur = 7;
+        ctx.shadowBlur = 3;
         ctx.fillStyle = markerSphere;
         ctx.beginPath();
-        ctx.arc(x, y, 7, 0, Math.PI*2);
+        ctx.arc(x, y, 5.5, 0, Math.PI*2);
         ctx.fill();
         ctx.restore();
       });
 
-      ctx.font='700 12px Inter, Arial';
-      labels.forEach((lab,idx)=>{
-        const color = (colors[idx] || fallback[idx % fallback.length] || '#000000').trim();
-        ctx.fillStyle=color;
-        ctx.fillText(lab, 58 + idx*150, 18);
-      });
+      // Legenda em HTML acima do gráfico, sem texto sobreposto ao traçado.
     }
 
     function lastValue(arr){
@@ -2958,13 +2969,13 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
     }
 
     function drawStageLineChart(canvas, groups, options={}){
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width, h = canvas.height;
+      const frame=prepareDashboardCanvas(canvas);if(!frame)return;
+      const {ctx,w,h}=frame;
       ctx.clearRect(0,0,w,h);
       ctx.fillStyle='#0c1c29';
       ctx.fillRect(0,0,w,h);
 
-      const left = 52, right = w - 16, top = 30, bottom = h - 28;
+      const left = w<340?39:52, right = w - 12, top = 30, bottom = h - 24;
       const chartW = right - left, chartH = bottom - top;
       const minV = options.min ?? 0;
       let maxV = options.max ?? 100;
@@ -3017,7 +3028,7 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       titles.forEach((title, i)=>{
-        ctx.fillText(title, stageStarts[i] + stageW/2, top - 11);
+        const short=['Pulm.','Art.','Ven.'][i],txt=ctx.measureText(title).width<=stageW-6?title:short;ctx.fillText(txt,stageStarts[i]+stageW/2,top-11,Math.max(12,stageW-6));
       });
       ctx.restore();
 
@@ -3063,16 +3074,16 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
           const x = innerL + localProg * innerW;
           const y = bottom - ((val - minV) / (maxV - minV)) * chartH;
 
-          const markerSphere = ctx.createRadialGradient(x-3, y-3, 1, x, y, 8);
+          const markerSphere = ctx.createRadialGradient(x-2, y-2, .5, x, y, 6);
           markerSphere.addColorStop(0, '#ffffff');
           markerSphere.addColorStop(0.28, vdef.stageColors?.[stageIdx]||vdef.color);
           markerSphere.addColorStop(1, vdef.stageColors?.[stageIdx]||vdef.color);
           ctx.save();
           ctx.shadowColor = vdef.stageColors?.[stageIdx]||vdef.color;
-          ctx.shadowBlur = 7;
+          ctx.shadowBlur = 3;
           ctx.fillStyle = markerSphere;
           ctx.beginPath();
-          ctx.arc(x, y, 7, 0, Math.PI * 2);
+          ctx.arc(x, y, 5.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
@@ -3083,9 +3094,8 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
 
     function drawFlowChartDirect(){
       const canvas = document.getElementById('flowChart');
-      if(!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width, h = canvas.height;
+      const frame=prepareDashboardCanvas(canvas);if(!frame)return;
+      const {ctx,w,h}=frame;
       const css = getComputedStyle(document.documentElement);
       const C_RV = css.getPropertyValue('--c-rv').trim() || '#000000';
       const C_DC = css.getPropertyValue('--c-dc').trim() || '#E31A1C';
@@ -3106,7 +3116,7 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
       allSeries.forEach(arr=>arr.forEach(v=>{ if(Number.isFinite(v)) maxV = Math.max(maxV, v); }));
       maxV = Math.ceil((maxV * 1.10) / 2) * 2;
       const minV = 0;
-      const left = 48, right = w - 10, top = 16, bottom = h - 20;
+      const left = w<340?42:48, right = w - 12, top = 16, bottom = h - 20;
       const chartW = right - left, chartH = bottom - top;
       const ticks = 5;
 
@@ -3155,15 +3165,15 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
         const val = arr[i0] + (arr[i1] - arr[i0]) * frac;
         const x = left + prog * chartW;
         const y = yFor(val) + offset;
-        const g = ctx.createRadialGradient(x-3, y-3, 1, x, y, 8);
+        const g = ctx.createRadialGradient(x-2, y-2, .5, x, y, 6);
         g.addColorStop(0, '#ffffff');
         g.addColorStop(0.28, color);
         g.addColorStop(1, color);
         ctx.save();
         ctx.shadowColor = color;
-        ctx.shadowBlur = 7;
+        ctx.shadowBlur = 3;
         ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x,y,5.5,0,Math.PI*2); ctx.fill();
         ctx.restore();
 
         // ponto final menor: garante conferência direta do valor atual.
@@ -3180,9 +3190,7 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
       drawSeries(dcSeries, C_DC, 'DC', false, 0);
       drawSeries(rvSeries, C_RV, 'RV', true, 0);
 
-      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic'; ctx.font = '700 12px Inter, Arial';
-      ctx.fillStyle = C_RV; ctx.fillText('RV (L/min)', 58, 18);
-      ctx.fillStyle = C_DC; ctx.fillText('DC (L/min)', 208, 18);
+      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
     }
 
     function renderCharts(){
