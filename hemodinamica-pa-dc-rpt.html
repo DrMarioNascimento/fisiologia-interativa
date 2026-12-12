@@ -205,7 +205,7 @@ input[type=checkbox]{appearance:none;flex:0 0 38px;width:38px;height:23px;border
 .v-DC,#cardDC .card-title,#cardDC .card-value,label:has(#dcRange),label:has(#pickDC){color:#ff8990!important}#cardDC{--variable:#ff8990}label:has(#dcRange){--thumb:#ff8990}
 .v-RPT,#cardRPT .card-title,#cardRPT .card-value,label:has(#rptRange),label:has(#pickRPT){color:#d8b8a0!important}#cardRPT{--variable:#d8b8a0}label:has(#rptRange){--thumb:#d8b8a0}
 .v-PAM,#cardPAM .card-title,#cardPAM .card-value,label:has(#pamRange),label:has(#pickPAM){color:#f8c16b!important}#cardPAM{--variable:#f8c16b}label:has(#pamRange){--thumb:#f8c16b}
-.v-PP,#cardPP .card-title,#cardPP .card-value,label:has(#ppRange),label:has(#pickPP){color:#6cd8f3!important}#cardPP{--variable:#6cd8f3}label:has(#ppRange){--thumb:#6cd8f3}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+.v-PP,#cardPP .card-title,#cardPP .card-value,label:has(#ppRange),label:has(#pickPP){color:#6cd8f3!important}#cardPP{--variable:#6cd8f3}label:has(#ppRange){--thumb:#6cd8f3}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">#graphCanvas{width:100%;height:clamp(410px,40vw,470px)!important;aspect-ratio:auto!important}.hill-dialog:has(#graphCanvas) .figure-scroll{width:100%!important}.hill-dialog #graphCanvas{height:clamp(410px,65dvh,590px)!important}.hemo-chart-note{margin:7px 0 0;font-size:12px;line-height:1.5;color:#b7cddd}</style></head>
 <body>
 <h1>Pressão arterial, débito cardíaco e resistência periférica total</h1>
 <p class="subtitle">Simulador interativo da relação entre PAS, PAD, DC, RPT, PAM e pressão de pulso.</p>
@@ -325,7 +325,7 @@ input[type=checkbox]{appearance:none;flex:0 0 38px;width:38px;height:23px;border
 
 <div class="layout">
   <div class="panel"><div class="scene-heading"><h2>Circuito integrado</h2><button data-expand="sceneCanvas" type="button">Tela cheia</button></div><div class="canvas-home"><canvas id="sceneCanvas" width="980" height="860"></canvas></div></div>
-  <div class="panel"><div class="scene-heading"><h2>Painel hemodinâmico</h2><button data-expand="graphCanvas" type="button">Tela cheia</button></div><div class="canvas-home"><canvas id="graphCanvas" width="980" height="860"></canvas></div></div>
+  <div class="panel"><div class="scene-heading"><h2>Painel hemodinâmico</h2><button data-expand="graphCanvas" type="button">Tela cheia</button></div><div class="canvas-home"><canvas id="graphCanvas" width="980" height="860" role="img" aria-label="Débito cardíaco, resistência periférica total e pressão de pulso em escalas próprias; pressões arteriais em escala comum."></canvas><p class="hemo-chart-note">DC, RPT e PP têm escalas próprias. PAD, PAM e PAS compartilham a mesma escala em mmHg.</p></div></div>
 </div>
 
 <div class="legend">
@@ -884,125 +884,37 @@ sctx.restore();
 }
 
 function drawGraph(){
-  gctx.clearRect(0,0,graphCanvas.width,graphCanvas.height);
-
-  roundedBox(gctx,18,18,944,824,18);
-  gctx.fillStyle="#102633";
-  gctx.fill();
-  gctx.strokeStyle='#345164';
-  gctx.lineWidth=1.4;
-  gctx.stroke();
-
-  gctx.fillStyle='#cadce8';
-  gctx.font='bold 24px Arial';
-  gctx.textAlign='center';
-  gctx.fillText('Painel hemodinâmico', 490, 50);
-  gctx.fillStyle='#cadce8';
-  gctx.font='14px Arial';
-  gctx.fillText('Comparação entre PAS, PAD, PAM, DC e RPT.', 490, 78);
-
-  const pam = PAMfromPressures(PAS,PAD);
-  const pp = PP(PAS,PAD);
-  const maxPP = Math.max(100, Math.ceil((pp*1.18)/20)*20);
-
-  // painel superior
-  const left=110, right=900, top=132, bottom=418, width=right-left, height=bottom-top, barW=122;
-  
-
-  for(let i=0;i<=11;i++){
-    const y = bottom - (i/11)*height;
-    gctx.strokeStyle = i===0||i===11 ? '#345164' : '#345164';
-    gctx.lineWidth = i===0||i===11 ? 1 : 0.7;
-    gctx.beginPath();
-    gctx.moveTo(left,y);
-    gctx.lineTo(right,y);
-    gctx.stroke();
-
-    gctx.fillStyle='#cadce8';
-    gctx.font='bold 12px Arial';
-    gctx.textAlign='right';
-    
+ const w=graphCanvas.clientWidth,h=graphCanvas.clientHeight;if(w<150||h<300)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(w*dpr),ph=Math.round(h*dpr);
+ if(graphCanvas.width!==pw||graphCanvas.height!==ph){graphCanvas.width=pw;graphCanvas.height=ph;}
+ gctx.setTransform(dpr,0,0,dpr,0,0);gctx.clearRect(0,0,w,h);gctx.fillStyle='#102633';gctx.fillRect(0,0,w,h);
+ const pam=PAMfromPressures(PAS,PAD),pp=PP(PAS,PAD),gap=9,margin=8,topH=Math.round((h-2*margin-gap)*.51);
+ const panels=[
+ {x:margin,y:margin,w:w-margin*2,h:topH,title:'Escalas independentes',items:[
+ {label:'DC',value:DC,max:Math.max(25,DC),color:'#ff8990',unit:'L/min',d:1},
+ {label:'RPT',value:RPT,max:Math.max(40,RPT),color:'#d8b8a0',unit:'mmHg·min/L',d:1},
+ {label:'PP',value:pp,max:Math.max(100,Math.ceil(pp*1.18/20)*20),color:'#6cd8f3',unit:'mmHg',d:0}]},
+ {x:margin,y:margin+topH+gap,w:w-margin*2,h:h-2*margin-gap-topH,title:'Pressões arteriais (mmHg)',common:true,items:[
+ {label:'PAD',value:PAD,max:Math.max(220,PAS),color:'#f892c1',unit:'mmHg',d:0},
+ {label:'PAM',value:pam,max:Math.max(220,PAS),color:'#f8c16b',unit:'mmHg',d:0},
+ {label:'PAS',value:PAS,max:Math.max(220,PAS),color:'#84abff',unit:'mmHg',d:0}]}];
+ for(const p of panels){
+  gctx.fillStyle='#183342';gctx.beginPath();gctx.roundRect(p.x,p.y,p.w,p.h,10);gctx.fill();
+  const left=p.x+(p.common?32:5),right=p.x+p.w-8,top=p.y+55,bottom=p.y+p.h-(p.common?28:42),height=bottom-top;
+  gctx.fillStyle='#dce9f3';gctx.font='700 12px Arial';gctx.textAlign='center';gctx.textBaseline='alphabetic';gctx.fillText(p.title,p.x+p.w/2,p.y+17,p.w-12);
+  const slot=(right-left)/3,bw=Math.min(82,slot*.48);
+  if(p.common)for(let i=0;i<=4;i++){const y=bottom-height*i/4;gctx.strokeStyle='#385365';gctx.lineWidth=1;gctx.beginPath();gctx.moveTo(left,y);gctx.lineTo(right,y);gctx.stroke();gctx.textAlign='right';gctx.font='10px Arial';gctx.fillStyle='#b4cad8';gctx.fillText(fmt(p.items[0].max*i/4),left-4,y+3,25);}
+  for(const [i,item] of p.items.entries()){
+   const cx=left+slot*(i+.5),bh=Math.max(0,Math.min(height,item.value/item.max*height)),y=bottom-bh,x=cx-bw/2;
+   if(!p.common){gctx.strokeStyle='#486474';gctx.strokeRect(cx-slot*.39,top,slot*.78,height);gctx.fillStyle='#b4cad8';gctx.font='10px Arial';gctx.textAlign='center';gctx.fillText('0–'+fmt(item.max,item.max%1?1:0),cx,top-23,slot-5);}
+   if(bh>.5){const grad=gctx.createLinearGradient(x,0,x+bw,0);grad.addColorStop(0,item.color+'80');grad.addColorStop(.27,item.color);grad.addColorStop(.48,'#eaf6fc');grad.addColorStop(.67,item.color);grad.addColorStop(1,item.color+'70');gctx.fillStyle=grad;gctx.beginPath();gctx.roundRect(x,y,bw,bh,Math.min(6,bh/2));gctx.fill();}
+   gctx.fillStyle=item.color;gctx.textAlign='center';gctx.font='700 12px Arial';gctx.fillText(fmt(item.value,item.d),cx,y-5,slot-6);
+   gctx.font='700 11px Arial';gctx.fillText(item.label,cx,bottom+15,slot-6);
+   if(!p.common){gctx.font='10px Arial';gctx.fillStyle='#c4d8e6';gctx.fillText(item.unit,cx,bottom+30,slot-6);}
   }
-
-    gctx.fillStyle='#cadce8';
-  gctx.font='bold 16px Arial';
-  gctx.textAlign='left';
-  gctx.fillText('Fluxo, resistência e pressão de pulso', left, top-34);
-  gctx.font='bold 12px Arial';
-  gctx.fillStyle='#6cd8f3';
-  gctx.fillText(`PP: escala dinâmica até ${maxPP} mmHg`, left+430, top-34);
-  const topItems = [
-    {x:240,label:'DC',value:DC,color:'#ff8990',unit:'L/min',max:25},
-    {x:450,label:'RPT',value:RPT,color:'#d8b8a0',unit:'mmHg·min/L',max:40},
-    {x:660,label:'PP',value:pp,color:'#6cd8f3',unit:'mmHg',max:maxPP}
-  ];
-
-  topItems.forEach(item=>{
-    const h = Math.min(height, (item.value/item.max) * height);
-    const y = bottom-h;
-    draw3DBar(gctx,item.x,y,barW,h,item.color);
-
-    gctx.fillStyle=item.color;
-    gctx.font='bold 13px Arial';
-    gctx.textAlign='center';
-    gctx.fillText(item.label==='DC' ? fmt(item.value,1)+' L/min' : item.label==='RPT' ? fmt(item.value,1)+' mmHg·min/L' : fmt(item.value)+' mmHg', item.x+barW/2, y-14);
-
-    gctx.fillStyle=item.color;
-    gctx.font='bold 14px Arial';
-    gctx.fillText(item.label, item.x+barW/2, bottom+18);
-  });
-
-  // painel inferior
-  const top2=500, bottom2=706, height2=bottom2-top2;
-  
-
-  for(let i=0;i<=10;i++){
-    const y = bottom2 - (i/10)*height2;
-    gctx.strokeStyle = i===0||i===10 ? '#345164' : '#345164';
-    gctx.lineWidth = i===0||i===10 ? 1 : 0.7;
-    gctx.beginPath();
-    gctx.moveTo(left,y);
-    gctx.lineTo(right,y);
-    gctx.stroke();
-  }
-
-    gctx.textAlign='left';
-  gctx.fillStyle='#cadce8';
-  gctx.font='bold 16px Arial';
-  gctx.fillText('Pressões (mmHg)', left, top2-12);
-
-  const bottomItems = [
-    {x:240,w:122,h:(PAD/220)*height2,color:'#f892c1',label:'PAD',txt:`${fmt(PAD)} mmHg`},
-    {x:450,w:122,h:(pam/220)*height2,color:'#f8c16b',label:'PAM',txt:`${fmt(pam)} mmHg`},
-    {x:660,w:122,h:(PAS/220)*height2,color:'#84abff',label:'PAS',txt:`${fmt(PAS)} mmHg`}
-  ];
-
-  bottomItems.forEach(item=>{
-    const y = bottom2-item.h;
-    draw3DBar(gctx,item.x,y,item.w,item.h,item.color);
-
-    gctx.fillStyle=item.color;
-    gctx.font='bold 13px Arial';
-    gctx.textAlign='center';
-    gctx.fillText(item.txt, item.x+item.w/2, y-14);
-
-    gctx.fillStyle=item.color;
-    gctx.font='bold 14px Arial';
-    gctx.fillText(item.label, item.x+item.w/2, bottom2+18);
-  });
-
-  // caixa final
-  roundedBox(gctx,120,766,740,56,14);
-  gctx.fillStyle="#102633";
-  gctx.fill();
-  gctx.strokeStyle='#345164';
-  gctx.stroke();
-  gctx.fillStyle='#cadce8';
-  gctx.font='bold 15px Arial';
-  gctx.textAlign='center';
-  gctx.fillText(`PAM clínica ≈ ${fmt(pam)} mmHg | PAM hemodinâmica = DC × RPT + PVC = ${fmt(DC*RPT+PVC)} mmHg`, 490, 801);
+ }
 }
-
+if(window.ResizeObserver)new ResizeObserver(()=>drawGraph()).observe(graphCanvas);
 function render(){
   deriveAll();
   renderLabels();
