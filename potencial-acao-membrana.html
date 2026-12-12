@@ -606,6 +606,18 @@ sceneCanvas.getContext('2d').fillStyle='#0d2030';sceneCanvas.getContext('2d').fi
     sctx.fillStyle = '#f59e0b'; sctx.fillText('▲ Canal por ligante', 356, 719);
   }
 
+  // Posicionamento de rótulos restrito a faixas livres, sem alterar os tempos das etapas.
+  function stageAnnotation(ctx, occupied, txt, preferred, baseline, left, right, rows, step){
+    if(!txt)return false;ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    const width=ctx.measureText(txt).width;if(width>right-left-8){ctx.restore();return false;}
+    const px=Math.max(left+4,Math.min(right-width-4,preferred));
+    for(let lane=0;lane<rows;lane++){
+      const y=baseline+lane*step,box={x:px-3,r:px+width+3,y:y-step+3,b:y+3};
+      if(occupied.some(o=>box.x<o.r&&box.r>o.x&&box.y<o.b&&box.b>o.y))continue;
+      occupied.push(box);ctx.fillText(txt,px,y);ctx.restore();return true;
+    }
+    ctx.restore();return false;
+  }
   function drawGraphBase(){
     gctx.clearRect(0,0,graphCanvas.width,graphCanvas.height);
 graphCanvas.getContext('2d').fillStyle='#0d2030';graphCanvas.getContext('2d').fillRect(0,0,graphCanvas.width,graphCanvas.height);
@@ -643,7 +655,7 @@ graphCanvas.getContext('2d').fillStyle='#0d2030';graphCanvas.getContext('2d').fi
       gctx.setLineDash(v===-55 ? [6,6] : []);
       gctx.lineWidth = v===-55 ? 2.1 : (v===-70 ? 1.8 : 1.1);
       gctx.beginPath(); gctx.moveTo(left,y); gctx.lineTo(right,y); gctx.stroke();
-      gctx.fillStyle = v===-55 ? '#b45309' : '#334155';
+      gctx.fillStyle = v===-55 ? '#f8c16b' : '#c4d8e6';
       gctx.font='bold 14px Arial'; gctx.fillText(`${v} mV`, 16, y+5);
     });
     gctx.setLineDash([]);
@@ -653,13 +665,14 @@ graphCanvas.getContext('2d').fillStyle='#0d2030';graphCanvas.getContext('2d').fi
     gctx.beginPath(); gctx.moveTo(left,top); gctx.lineTo(left,bottom); gctx.lineTo(right,bottom); gctx.stroke();
 
     gctx.fillStyle='#b45309'; gctx.font='bold 14px Arial'; gctx.fillText('Limiar', 854, pressureToY(-55)+5);
-    gctx.fillStyle='#475569'; gctx.font='bold 15px Arial'; gctx.textAlign = 'center'; gctx.fillText('Tempo relativo (esquema didático)', (left+right)/2, 548); gctx.textAlign = 'left';
+    gctx.fillStyle='#c4d8e6'; gctx.font='bold 15px Arial'; gctx.textAlign = 'center'; gctx.fillText('Tempo relativo (esquema didático)', (left+right)/2, 548); gctx.textAlign = 'left';
 
+    const stageBoxes=[];
     getStages().forEach((st, index)=>{
       if (st.start === st.end) return; // The peak is an event, not a time band.
       const sx=timeToX(st.start), ex=timeToX(st.end);
       gctx.fillStyle=st.color+'30'; roundedBox(gctx,sx,566,ex-sx,16,5);gctx.fill();
-      if(labelsToggle.checked){gctx.fillStyle=st.color;gctx.font='bold 12px Arial';gctx.textAlign='center';gctx.fillText(st.short,(sx+ex)/2,index%2 ? 620 : 600);gctx.textAlign='left';}
+      if(labelsToggle.checked){gctx.fillStyle=st.color;gctx.font='bold 12px Arial';gctx.textAlign='center';stageAnnotation(gctx,stageBoxes,st.short,(sx+ex)/2-gctx.measureText(st.short).width/2,600,left,right,2,20);gctx.textAlign='left';}
     });
   }
 
