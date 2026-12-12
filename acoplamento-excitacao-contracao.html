@@ -737,6 +737,18 @@ function drawMotorNeuronAnatomy(c,showLabels){
     let v=0; for(const s of muscleSpikes()) v+=paShape((f-s)/PA_WIDTH);
     return v;
   }
+  // Posicionamento de rótulos restrito a faixas livres, sem alterar os tempos das etapas.
+  function stageAnnotation(ctx, occupied, txt, preferred, baseline, left, right, rows, step){
+    if(!txt)return false;ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    const width=ctx.measureText(txt).width;if(width>right-left-8){ctx.restore();return false;}
+    const px=Math.max(left+4,Math.min(right-width-4,preferred));
+    for(let lane=0;lane<rows;lane++){
+      const y=baseline+lane*step,box={x:px-3,r:px+width+3,y:y-step+3,b:y+3};
+      if(occupied.some(o=>box.x<o.r&&box.r>o.x&&box.y<o.b&&box.b>o.y))continue;
+      occupied.push(box);ctx.fillText(txt,px,y);ctx.restore();return true;
+    }
+    ctx.restore();return false;
+  }
   function drawGraph(){
     const ctx=gctx,x0=60,w=860,bandY=470;
     const electrical='#70bcff',mechanical='#64d8d0';
@@ -777,11 +789,11 @@ function drawMotorNeuronAnatomy(c,showLabels){
     ctx.strokeStyle='#a9c2d299';ctx.lineWidth=1;ctx.setLineDash([4,5]);
     ctx.beginPath();ctx.moveTo(x(frame),125);ctx.lineTo(x(frame),bandY);ctx.stroke();ctx.setLineDash([]);
     const names=['Repouso','Impulso','Ca²⁺ terminal','ACh','Na⁺ / placa','DHPR → RyR1','Ca²⁺ / troponina C','Pontes cruzadas',tetanusToxin()?'Novos PAs: sem relaxamento':'SERCA / relaxamento'];
-    const rows=[0,1,2,1,0,1,2,0,1];
+    const rows=[0,1,2,1,0,1,2,0,1],stageBoxes=[];
     stages.forEach((st,i)=>{
       const sx=x(st.start),ex=x(st.end);
       ctx.fillStyle=st.color;ctx.fillRect(sx,bandY,ex-sx,16);
-      if(labelsToggle.checked)text(names[i],sx+2,505+rows[i]*18,st.color,13);
+      if(labelsToggle.checked){ctx.fillStyle=st.color;ctx.font='13px Arial';stageAnnotation(ctx,stageBoxes,names[i],sx+2,505,x0,x0+w,3,18);}
     });
     ctx.fillStyle=getStage(frame).color;ctx.beginPath();ctx.moveTo(x(frame),bandY-2);ctx.lineTo(x(frame)-5,bandY-10);ctx.lineTo(x(frame)+5,bandY-10);ctx.closePath();ctx.fill();
     ctx.restore();
