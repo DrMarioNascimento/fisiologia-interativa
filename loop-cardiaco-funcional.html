@@ -670,7 +670,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       </figure>
       <figure class="chart-card">
         <figcaption><strong>Pressões e volume ao longo de um ciclo</strong><span>Cruzamentos das pressões abrem e fecham as valvas.</span></figcaption>
-        <svg id="timeChart" viewBox="0 0 560 380" role="img" aria-label="Pressões do VE, aorta e átrio esquerdo e volume do VE ao longo do ciclo"></svg>
+        <svg id="timeChart" viewBox="0 0 560 380" role="img" aria-label="Pressões do VE, aorta e átrio esquerdo e volume do VE ao longo do ciclo"></svg><p id="cycleVolumeReadout" style="font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums;color:#b9cddd;margin:8px 0 0"></p>
         <ul class="chart-legend">
           <li><i class="ln plv"></i>Pressão do VE</li><li><i class="ln pao"></i>Pressão aórtica</li><li><i class="ln pla"></i>Pressão do átrio esquerdo</li><li><i class="ln vol"></i>Volume do VE</li>
         </ul>
@@ -1122,8 +1122,7 @@ Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof.
     line(r.cyc.Pao, py, '#ff8990', 2.4);
     line(r.cyc.Plv, py, '#f4f8fb', 2.6);
     line(r.cyc.V, vy, '#70bcff', 2.6);
-    svgEl('text', {x:vb.x+vb.w-4, y:vy(r.edv)-5, fill:'#70bcff', 'font-size':fz(11), 'font-weight':700, 'text-anchor':'end'}, svg).textContent = `VDF ${fmt(r.edv)}`;
-    if(r.ejected) svgEl('text', {x:tx(r.cyc.t[r.ix.ac])+4, y:vy(r.esv)+fz(11)+3, fill:'#87d29e', 'font-size':fz(11), 'font-weight':700}, svg).textContent = `VSF ${fmt(r.esv)}`;
+    const readout=$('#cycleVolumeReadout');if(readout){const text=`VDF ${fmt(r.edv)} mL · VSF ${fmt(r.esv)} mL`;if(readout.textContent!==text)readout.textContent=text;}
     tc.cursor = svgEl('line', {y1:pb.y, y2:vb.y+vb.h, stroke:'#fff', 'stroke-width':1.5, opacity:.9}, svg);
     tc.dots = ['#f4f8fb','#ff8990','#70bcff'].map(c=>svgEl('circle', {r:4, fill:c, stroke:'#0b1925', 'stroke-width':1.5}, svg));
   }
