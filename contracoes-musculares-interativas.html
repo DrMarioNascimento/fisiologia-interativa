@@ -903,7 +903,7 @@ button.action{
         <span id="graphYUnit" class="graph-unit-chip">Y = Força relativa (%)</span>
         <span id="graphXUnit" class="graph-unit-chip">X = Comprimento (L₀)</span>
       </div>
-      <div class="canvas-home"><canvas id="graphCanvas" width="520" height="360"></canvas></div>
+      <div class="canvas-home"><canvas id="graphCanvas" width="520" height="360" role="img" aria-label="Curvas de força, torque ou potência, de acordo com a análise selecionada"></canvas></div>
     </div>
 
     
@@ -2224,8 +2224,8 @@ function drawAnalysisGraph(s){
 
   if(s.analysis===0){
     const u = clamp((s.effectiveLength-0.7)/0.6,0,1), px = xMap(u);
-    drawSphereMarker(ctx, px, yMap(activeVal(u)), 7.5, '#c4b5fd', '#6d28d9');
-    drawSphereMarker(ctx, px, yMap(curveB(u)), 7.5, '#64d8d0', '#315e64');
+    drawSphereMarker(ctx, px, yMap(activeVal(u)), 7.5, '#70bcff', '#285b7a');
+    drawSphereMarker(ctx, px, yMap(curveB(u)), 7.5, colorB, '#625079');
     drawSphereMarker(ctx, px, yMap(s.totalForce), 9.5, colorA, '#456273');
   }else if(s.analysis===1){
     const px = xMap(clamp(s.angle/150,0,1));
@@ -2237,23 +2237,13 @@ function drawAnalysisGraph(s){
     drawSphereMarker(ctx, px, yMap(s.totalForce), 9.5, colorA, '#456273');
   }
 
-  ctx.textAlign='left';
-  ctx.font='13px Arial';
-  if(s.analysis===0){
-    ctx.fillStyle='#70bcff'; ctx.fillRect(gx+78, gy+gh-2, 18, 4);
-    ctx.fillStyle='#cadce8'; ctx.fillText('Ativa clássica', gx+102, gy+gh+4);
-    ctx.fillStyle=colorA; ctx.fillRect(gx+235, gy+gh-2, 18, 4);
-    ctx.fillStyle='#cadce8'; ctx.fillText('Total', gx+259, gy+gh+4);
-    ctx.fillStyle=colorB; ctx.fillRect(gx+330, gy+gh-2, 18, 4);
-    ctx.fillStyle='#cadce8'; ctx.fillText('Passiva', gx+354, gy+gh+4);
-  }else{
-    ctx.fillStyle=colorA; ctx.fillRect(gx+110, gy+gh-2, 18, 4);
-    ctx.fillStyle=colorA; ctx.fillText(s.analysis===1 ? 'Torque muscular' : 'Força', gx+134, gy+gh+4);
-    if(s.analysis===2 || mode!=='iso'){
-      ctx.fillStyle=colorB; ctx.fillRect(gx+290, gy+gh-2, 18, 4);
-      ctx.fillStyle=colorB; ctx.fillText(s.analysis===1 ? 'Torque resistivo' : 'Potência', gx+314, gy+gh+4);
-    }
-  }
+  // Legenda compacta: os marcadores reproduzem exatamente a identidade das curvas.
+  const entries=s.analysis===0?[['Ativa clássica','#70bcff'],['Total',colorA],['Passiva',colorB]]:s.analysis===1?[['Torque muscular',colorA],...(mode!=='iso'?[['Torque resistivo',colorB]]:[])]:[['Força',colorA],['Potência',colorB]];
+  ctx.save();ctx.font='bold 13px Arial';ctx.textAlign='left';ctx.textBaseline='middle';
+  const gap=16, widths=entries.map(([name])=>18+ctx.measureText(name).width);
+  let lx=(graphCanvas.width-widths.reduce((a,b)=>a+b,0)-gap*(entries.length-1))/2;
+  const ly=graphCanvas.height-14;
+  entries.forEach(([name,col],i)=>{drawSphereMarker(ctx,lx+5,ly,5,col,'#243746');ctx.fillStyle='#dcebf5';ctx.fillText(name,lx+15,ly);lx+=widths[i]+gap;});ctx.restore();
 }
 
 for(const c of [ctx,gctx]){const native=c.fillText.bind(c);c.fillText=function(text,x,y,...rest){c.save();const t=String(text);if(/^Comprimento/.test(t))c.fillStyle='#d5adbb';else if(/^Velocidade/.test(t))c.fillStyle='#edb0d7';else if(/^Amplitude|^Ângulo/.test(t))c.fillStyle='#b9db88';else if(/^Carga|^Peso/.test(t))c.fillStyle='#f0cc9d';else if(t==='Força')c.fillStyle='#e0edf5';else if(t==='Movimento')c.fillStyle='#64d8d0';else if(t==='Ativa clássica')c.fillStyle='#70bcff';else if(t==='Total')c.fillStyle='#e0edf5';else if(t==='Passiva')c.fillStyle='#c4a2f6';else if(t.startsWith('Na concêntrica')||t.startsWith('Na excêntrica'))c.fillStyle='#dce9f3';native(text,x,y,...rest);c.restore();};}
