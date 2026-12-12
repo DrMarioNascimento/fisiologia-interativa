@@ -227,7 +227,15 @@ html,body{background:radial-gradient(ellipse at 8% -10%,#2a5d6a 0%,transparent 4
 @media(max-width:900px){.interpret-body{grid-template-columns:1fr}}
 
 </style>
-<script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-graficos-revisao-20261212">
+.tend{min-width:0}.tend .l{flex-wrap:wrap;align-items:baseline;gap:3px 7px;line-height:1.35}
+.tend .l span{margin-inline-start:auto;max-width:100%}
+.tend .cap{line-height:1.45;color:#a9becc}
+.tend .legenda{gap:5px 10px;line-height:1.4}
+.tend .legenda span{display:inline-flex;align-items:center;gap:4px}
+.tend .legenda i{width:10px;height:10px;border-radius:50%;flex:0 0 10px;margin-right:0;background-image:radial-gradient(circle at 28% 25%,#ffffffc7,transparent 48%,#00000070)!important;box-shadow:0 1px 2px #0008}
+@media(max-width:640px){.tend .l{font-size:.82rem}.tend canvas{height:100px}.tend .l span{font-size:.82rem}.tend .cap{font-size:.77rem}}
+</style></head>
 <body>
 
 <header class="topo">
@@ -787,28 +795,39 @@ function atualizarLog(forcar) {
 }
 
 // =============================================================== gráficos
-function grafico(cv, series, lo, hi, faixa, tMax) {
-  const dpr = window.devicePixelRatio || 1;
-  const W = Math.max(50, cv.clientWidth * dpr), H = Math.max(30, cv.clientHeight * dpr);
-  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const g = cv.getContext('2d');
-  g.clearRect(0, 0, W, H);
+function grafico(cv, series, lo, hi, faixa, tMax, rightAxis) {
+  if (!cv || cv.clientWidth < 65 || cv.clientHeight < 30) return;
+  const dpr = Math.min(2,window.devicePixelRatio || 1);
+  const W = cv.clientWidth, H = cv.clientHeight;
+  const pxW=Math.round(W*dpr),pxH=Math.round(H*dpr);
+  if(cv.width!==pxW||cv.height!==pxH){cv.width=pxW;cv.height=pxH;}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
   const tm = tMax || s.prova.corteFinal;
-  const x = t => t / tm * W, y = val => H - (clamp(val, lo, hi) - lo) / (hi - lo) * H;
-  if (faixa) { g.fillStyle = '#123a2455'; g.fillRect(0, y(faixa[1]), W, y(faixa[0]) - y(faixa[1])); }
-  g.strokeStyle = '#1b2a38'; g.lineWidth = 1;
-  (s.splits || []).forEach(sp => { g.beginPath(); g.moveTo(x(sp.fim), 0); g.lineTo(x(sp.fim), H); g.stroke(); });
-  series.forEach(se => {
-    const pts = s.trend;
-    if (pts.length < 2) return;
-    g.strokeStyle = se.cor; g.lineWidth = 1.6 * dpr; g.beginPath();
-    let prim = true;
-    pts.forEach((p, i) => { const val = se.f(p, i, pts); if (val == null || !isFinite(val)) { prim = true; return; } const X = x(p.t), Y = y(val); prim ? g.moveTo(X, Y) : g.lineTo(X, Y); prim = false; });
+  g.font = '600 10px JetBrains Mono, monospace';
+  const upper=String(hi).replace('.', ','),lower=String(lo).replace('.', ',');
+  const left=Math.max(26,Math.ceil(Math.max(g.measureText(upper).width,g.measureText(lower).width))+8);
+  const right=rightAxis?36:5,top=8,bottom=H-8;
+  if(W-left-right<15||bottom<=top)return;
+  const x=t=>left+t/tm*(W-left-right),y=val=>bottom-(clamp(val,lo,hi)-lo)/(hi-lo)*(bottom-top);
+  g.save();g.beginPath();g.rect(left,top,W-left-right,bottom-top);g.clip();
+  if(faixa){g.fillStyle='#123a2455';g.fillRect(left,y(faixa[1]),W-left-right,y(faixa[0])-y(faixa[1]));}
+  g.strokeStyle='#1b2a38';g.lineWidth=1;
+  (s.splits||[]).forEach(sp=>{g.beginPath();g.moveTo(x(sp.fim),top);g.lineTo(x(sp.fim),bottom);g.stroke();});
+  series.forEach(se=>{
+    const pts=s.trend;if(pts.length<2)return;
+    g.strokeStyle=se.cor;g.lineWidth=1.6;g.beginPath();let prim=true;
+    pts.forEach((p,i)=>{const val=se.f(p,i,pts);if(val==null||!isFinite(val)){prim=true;return;}const X=x(p.t),Y=y(val);prim?g.moveTo(X,Y):g.lineTo(X,Y);prim=false;});
     g.stroke();
   });
-  g.fillStyle = '#6f8597'; g.font = (10 * dpr) + 'px JetBrains Mono, monospace';
-  g.textBaseline = 'top'; g.fillText(String(hi).replace('.', ','), 3 * dpr, 2 * dpr);
-  g.textBaseline = 'bottom'; g.fillText(String(lo).replace('.', ','), 3 * dpr, H - 2 * dpr);
+  g.restore();
+  g.strokeStyle='#3d5262';g.lineWidth=1;g.beginPath();g.moveTo(left,top);g.lineTo(left,bottom);g.lineTo(W-right,bottom);g.stroke();
+  g.fillStyle=rightAxis?'#9fd0ff':'#a9becc';g.font='600 10px JetBrains Mono, monospace';g.textAlign='right';g.textBaseline='middle';
+  g.fillText(upper,left-4,top);g.fillText(lower,left-4,bottom);
+  if(rightAxis){
+    g.strokeStyle='#506472';g.beginPath();g.moveTo(W-right,top);g.lineTo(W-right,bottom);g.stroke();
+    g.textAlign='left';g.fillStyle='#ff8a65';g.fillText(rightAxis.hi,W-right+3,top);g.fillText(rightAxis.lo,W-right+3,bottom);
+  }
 }
 const taxa = campo => (p, i, pts) => {
   let j = i; while (j > 0 && p.t - pts[j].t < 60) j--;
@@ -825,13 +844,13 @@ function montarTendencias() {
     { nome: 'Líquido ingerido', un: 'mL/h', lo: 0, hi: 1800, faixa: [400, 900], series: [{ f: taxa('agua'), cor: '#6ee7ff' }], atual: () => fmt(janela('agua', 60), 0) },
     { nome: 'Carboidrato ingerido', un: 'g/h', lo: 0, hi: 140, faixa: [P.alvos.cho[0], P.alvos.cho[1] - 5], series: [{ f: taxa('cho'), cor: '#7dffb0' }], atual: () => fmt(janela('cho', 60), 0) },
     P.altitude
-      ? { nome: 'Altitude (azul) e SpO₂ (laranja)', un: 'm', lo: 0, hi: 3200, series: [{ f: p => p.alt, cor: '#9fd0ff' }, { f: p => (p.sao2 - 0.7) / 0.3 * 3200, cor: '#ff8a65' }], atual: () => fmt(s.v.pos.alt, 0) }
+      ? { nome: 'Altitude (m) · SpO₂ (%)', un: 'm', lo: 0, hi: 3200, rightAxis:{lo:'70%',hi:'100%'}, series: [{ f: p => p.alt, cor: '#9fd0ff' }, { f: p => (p.sao2 - 0.7) / 0.3 * 3200, cor: '#ff8a65' }], atual: () => fmt(s.v.pos.alt, 0) }
       : { nome: 'Temperatura do ar e IBUTG', un: '°C', lo: 15, hi: 40, series: [{ f: p => p.tar, cor: '#9fb2c1' }, { f: p => p.wbgt, cor: '#ff8a65' }], atual: () => fmt(s.v.am.tar, 0) }
   ];
-  $('tendencias').innerHTML = TENDS.map((t, i) => `<div class="tend"><div class="l">${t.nome}<span id="tv${i}">--</span></div><canvas id="tc${i}"></canvas></div>`).join('');
+  $('tendencias').innerHTML = TENDS.map((t, i) => `<div class="tend"><div class="l">${t.nome}<span id="tv${i}">--</span></div><canvas id="tc${i}" role="img" aria-label="Tendência: ${t.nome}"></canvas>${t.rightAxis?'<div class="legenda"><span><i style="background:#9fd0ff"></i>Altitude · eixo esquerdo</span><span><i style="background:#ff8a65"></i>SpO₂ · eixo direito</span></div>':''}</div>`).join('');
 }
 function desenharTendencias() {
-  TENDS.forEach((t, i) => { grafico($('tc' + i), t.series, t.lo, t.hi, t.faixa); $('tv' + i).textContent = t.atual() + ' ' + t.un; });
+  TENDS.forEach((t, i) => { grafico($('tc' + i), t.series, t.lo, t.hi, t.faixa, undefined, t.rightAxis); $('tv' + i).textContent = t.atual() + ' ' + t.un; });
 }
 
 // ==================================================================== fim
