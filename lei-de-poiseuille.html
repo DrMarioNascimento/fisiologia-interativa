@@ -801,12 +801,12 @@ function drawGraphBase(){
   gctx.font='14px Arial';
   gctx.fillText(`Referência (1×): estado Normal · raio em escala log de 3 µm a 15 mm · eixo Y ${logToggle.checked ? 'logarítmico' : 'linear dinâmico'}.`, 460, 68);
 
-  const left=104, right=852, top=104, bottom=592;
+  const left=104, right=852, top=104, bottom=552;
   const width=right-left, height=bottom-top;
 
   for(let i=0;i<=8;i++){
     const y=bottom-(i/8)*height;
-    gctx.strokeStyle=i===0||i===8 ? '#d6dde7' : '#ecf0f5';
+    gctx.strokeStyle=i===0||i===8 ? '#a4bfcd' : 'rgba(164,191,205,.22)';
     gctx.lineWidth=i===0||i===8 ? 1 : 0.7;
     gctx.beginPath();
     gctx.moveTo(left,y);
@@ -829,7 +829,7 @@ function drawGraphBase(){
   const xTicks=[0.003,0.01,0.03,0.1,0.3,1,3,10];
   for(const tv of xTicks){
     const x=graphXFromRadius(tv);
-    gctx.strokeStyle='#ecf0f5';
+    gctx.strokeStyle='rgba(164,191,205,.22)';
     gctx.lineWidth=0.7;
     gctx.beginPath();
     gctx.moveTo(x,top);
@@ -842,7 +842,7 @@ function drawGraphBase(){
     gctx.fillText(fmtRadius(tv), x, bottom+26);
   }
 
-  gctx.strokeStyle='#334155';
+  gctx.strokeStyle='#a4bfcd';
   gctx.lineWidth=2.2;
   gctx.beginPath();
   gctx.moveTo(left,top);
@@ -918,6 +918,12 @@ function drawGraphBase(){
   gctx.moveTo(readX+326,legY); gctx.lineTo(readX+368,legY); gctx.stroke();
   gctx.setLineDash([]);
   gctx.fillText('Estado Normal: 1×', readX+378, legY+4);
+  const markerX=readX+550, markerR=7;
+  const markerGrad=gctx.createRadialGradient(markerX-2.3,legY-2.5,.7,markerX,legY,markerR);
+  markerGrad.addColorStop(0,'#fff');markerGrad.addColorStop(.38,COLORS.flow);markerGrad.addColorStop(1,'#0f172a');
+  gctx.beginPath();gctx.arc(markerX,legY,markerR,0,2*Math.PI);gctx.fillStyle=markerGrad;gctx.fill();
+  gctx.strokeStyle='#e4f3fb';gctx.lineWidth=1;gctx.stroke();
+  gctx.fillStyle='#c0d5e3';gctx.fillText('Ponto atual',markerX+12,legY+4);
 }
 function sup(n){ return String(n).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); }
 function yAxis(){
@@ -938,7 +944,7 @@ function graphXFromRadius(r){
   return left + (Math.log(r/R_MIN)/Math.log(R_MAX/R_MIN))*(right-left);
 }
 function graphYFromFlow(mult){
-  const top=104, bottom=592;
+  const top=104, bottom=552;
   const ax=yAxis();
   if(logToggle && logToggle.checked){
     const lg=Math.log10(Math.max(mult,1e-30));
@@ -962,7 +968,7 @@ function drawGraphCurves(){
 
   if(curveToggle.checked){
     gctx.save();
-    gctx.beginPath(); gctx.rect(left-6,100,right-left+12,496); gctx.clip();
+    gctx.beginPath(); gctx.rect(left-6,100,right-left+12,456); gctx.clip();
     gctx.lineCap='round';
     gctx.lineJoin='round';
     gctx.shadowColor='rgba(31,120,180,.22)';
@@ -1031,20 +1037,14 @@ function drawGraphCurves(){
   gctx.lineWidth=1.5;
   gctx.setLineDash([4,4]);
   gctx.beginPath();
-  gctx.moveTo(px,592);
+  gctx.moveTo(px,552);
   gctx.lineTo(px,py);
   gctx.moveTo(104,py);
   gctx.lineTo(px,py);
   gctx.stroke();
   gctx.setLineDash([]);
 
-  gctx.fillStyle='#c0d5e3';
-  gctx.font='bold 14px Arial';
-  gctx.textAlign = px > 640 ? 'right' : 'left';
-  const lx = px > 640 ? px-14 : px+14;
-  const ly = py < 130 ? py+24 : py-10;
-  gctx.fillText('Ponto atual', Math.max(116,Math.min(840,lx)), Math.max(119,Math.min(570,ly)));
-  // A classificação completa do vaso aparece na leitura externa, não sobre a curva.
+  // O marcador é identificado pela legenda, sem texto sobre o traçado.
   gctx.textAlign='left';
 
 }
