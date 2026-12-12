@@ -173,7 +173,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
 }
 </style>
 <style>.mech-legend{display:none}body.mech-mode .mech-legend{display:inline}</style>
-<script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head><body>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.press-graph-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 12px;color:#b9cddb;font-size:12px;line-height:1.4}.press-graph-legend span{display:inline-flex;gap:5px;align-items:center}.press-graph-legend span[hidden]{display:none!important}.press-graph-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 24%,#fff 0%,var(--vc) 34%,var(--vc) 62%,#142534 100%);box-shadow:0 2px 3px #0006}.press-graph-legend i.press-dashed,.press-graph-legend i.press-atm{height:0;width:19px;border-radius:0;background:none;border-top:2px dashed #a2b8cc;box-shadow:none}.press-graph-legend i.press-atm{border-color:#7f96ad}@media(max-width:760px){.press-graph-legend{padding:8px;gap:6px 11px}.panel-foot{flex-wrap:wrap}}</style></head><body>
 <div class="mobile-sticky">
   <div class="mobile-topbar">
     <div class="mt-title">Ventilação <span>neonatal</span></div>
@@ -225,7 +225,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
 
 <div class="layout">
 <section class="panel" data-tab="animacao"><header class="panel-header"><div><div class="eyebrow">02 / Mecânica em movimento</div><h2>Anatomia funcional</h2></div><div class="view-tools"><label><input type="checkbox" id="depthToggle" checked>Efeito 3D</label><label><input type="checkbox" id="pleuraToggle">Pleuras</label></div></header><div class="canvas-stage" id="anatomyStage"><canvas id="sceneCanvas" width="860" height="540" role="img" aria-label="Pulmões, pleuras e diafragma animados conforme o ciclo respiratório. Representação didática volumétrica."></canvas></div><div class="panel-foot"><span><strong class="scene-detail">●</strong> Pulmões &nbsp; <strong style="color:#62e5bd">●</strong> Pleura visceral &nbsp; <strong style="color:#afa0ff">●</strong> Pleura parietal</span><span>ILUSTRAÇÃO SEM ESCALA</span></div></section>
-<section class="panel" data-tab="graficos"><header class="panel-header"><div><div class="eyebrow">03 / Sinais sincronizados</div><h2>Pressões durante o ciclo</h2></div><span class="panel-chip" id="playbackBadge">EM PAUSA</span></header><div class="canvas-stage"><canvas id="graphCanvas" width="860" height="540" role="img" aria-label="Gráfico sincronizado das pressões na via aérea, alveolar e pleural ao longo das fases respiratórias, em cmH₂O."></canvas></div><div class="panel-foot"><span><strong style="color:#f2c986">●</strong> Palv &nbsp; <strong style="color:#79bcff">●</strong> Ppl &nbsp; <strong class="mech-legend" style="color:#f2a9a4">●</strong><span class="mech-legend"> Paw</span> &nbsp; · &nbsp; cmH₂O</span><div class="cycle-track" aria-hidden="true"><span id="cycleProgress"></span></div><span id="cycleLabel">0% do ciclo</span></div></section>
+<section class="panel" data-tab="graficos"><header class="panel-header"><div><div class="eyebrow">03 / Sinais sincronizados</div><h2>Pressões durante o ciclo</h2></div><span class="panel-chip" id="playbackBadge">EM PAUSA</span></header><div class="canvas-stage"><canvas id="graphCanvas" width="860" height="540" role="img" aria-label="Gráfico sincronizado das pressões na via aérea, alveolar e pleural ao longo das fases respiratórias, em cmH₂O."></canvas></div><div id="pressGraphLegend" class="press-graph-legend" aria-label="Legenda das pressões"><span id="pressLegendPaw" hidden><i style="--vc:#f2a9a4"></i>Paw</span><span><i style="--vc:#f2c986"></i>Palv</span><span><i style="--vc:#79bcff"></i>Ppl</span><span id="pressLegendNormal" hidden><i class="press-dashed"></i>Normal esperado</span><span><i class="press-atm"></i>Pressão atmosférica (0)</span></div><div class="panel-foot"><span>cmH₂O</span><div class="cycle-track" aria-hidden="true"><span id="cycleProgress"></span></div><span id="cycleLabel">0% do ciclo</span></div></section>
 </div>
   <div class="mode-line" data-tab="animacao"><div id="modeBadge" class="mode-badge">Ventilação espontânea · contínuo</div></div>
   <div class="physio-alerts" id="physioAlerts" data-tab="animacao" aria-live="polite" hidden></div>
@@ -1547,35 +1547,8 @@ function drawVentilator(airwayX,airwayY,flow){
   }
 
   function drawGraphLegend(includeNormal){
-    const mob = isMobile();
-    const items = [];
-    if(model.mode === 'mech') items.push(['#f2a9a4', 'Paw', false]);
-    items.push(['#f2c986', 'Palv', false], ['#79bcff', 'Ppl', false]);
-    if(includeNormal) items.push(['#a2b8cc', mob ? 'normal' : 'normal esperado', true]);
-    gctx.save();
-    setFont(gctx, 12, 'bold');
-    const seg = mob ? 34 : 30;
-    const widths = items.map(it => seg + 8 + gctx.measureText(it[1]).width + (mob ? 22 : 18));
-    const total = widths.reduce((a,b) => a + b, 0) + 14;
-    const x0 = mob ? Math.max(10, 850 - total) : clamp(430 - total / 2, 90, 800 - total);
-    const y = mob ? 54 : 418;
-    const h = mob ? fz(gctx, 12) + 16 : 30;
-    roundedBox(gctx, x0 - 8, y - h / 2 - 2, total, h, 12);
-    gctx.fillStyle = 'rgba(13,26,43,0.94)'; gctx.fill();
-    gctx.strokeStyle = 'rgba(132,165,194,0.25)'; gctx.lineWidth = 1; gctx.stroke();
-    gctx.lineCap = 'round';
-    let x = x0 + 6;
-    items.forEach((it, i) => {
-      gctx.setLineDash(it[2] ? [5,6] : []);
-      gctx.strokeStyle = it[2] ? 'rgba(162,184,204,0.65)' : it[0];
-      gctx.lineWidth = it[2] ? 2 : 3.4;
-      gctx.beginPath(); gctx.moveTo(x, y); gctx.lineTo(x + seg, y); gctx.stroke();
-      gctx.setLineDash([]);
-      gctx.fillStyle = it[0];
-      gctx.fillText(it[1], x + seg + 8, y + fz(gctx, 12) * 0.36);
-      x += widths[i];
-    });
-    gctx.restore();
+    const paw=document.getElementById('pressLegendPaw'),normal=document.getElementById('pressLegendNormal');
+    if(paw)paw.hidden=model.mode!=='mech';if(normal)normal.hidden=!includeNormal;
   }
 
   function drawCurve(){
@@ -1603,7 +1576,7 @@ function drawVentilator(airwayX,airwayY,flow){
       gctx.fillStyle = '#ffb3b8'; setFont(gctx, 26, 'bold'); gctx.textAlign = 'center';
       gctx.fillText(`APNEIA · ${nf(apneaRt.t, 0)} s`, GX0 + 355, (GTOP + GBOT) / 2);
       setFont(gctx, 14); gctx.fillStyle = '#c9d8e6';
-      gctx.fillText('Sem esforço nem fluxo: Palv igual à pressão na via aérea, Ppl estável', GX0 + 355, (GTOP + GBOT) / 2 + fz(gctx, 14) + 14);
+      const detailY=(GTOP+GBOT)/2+fz(gctx,14)+14;if(isMobile()){gctx.fillText('Sem esforço nem fluxo',GX0+355,detailY,650);gctx.fillText('Palv = Paw; Ppl estável',GX0+355,detailY+fz(gctx,14)+9,650);}else gctx.fillText('Sem esforço nem fluxo: Palv igual à pressão na via aérea, Ppl estável',GX0+355,detailY,690);
       gctx.restore();
     } else {
       const x = frameToX(frame);
