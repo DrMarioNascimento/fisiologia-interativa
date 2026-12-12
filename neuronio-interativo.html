@@ -776,6 +776,18 @@ function drawNeuronAnatomy(c,showLabels){drawMotorNeuronAnatomy(c,showLabels);}
     }
   }
 
+  // Posicionamento de rótulos restrito a faixas livres, sem alterar os tempos das etapas.
+  function stageAnnotation(ctx, occupied, txt, preferred, baseline, left, right, rows, step){
+    if(!txt)return false;ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    const width=ctx.measureText(txt).width;if(width>right-left-8){ctx.restore();return false;}
+    const px=Math.max(left+4,Math.min(right-width-4,preferred));
+    for(let lane=0;lane<rows;lane++){
+      const y=baseline+lane*step,box={x:px-3,r:px+width+3,y:y-step+3,b:y+3};
+      if(occupied.some(o=>box.x<o.r&&box.r>o.x&&box.y<o.b&&box.b>o.y))continue;
+      occupied.push(box);ctx.fillText(txt,px,y);ctx.restore();return true;
+    }
+    ctx.restore();return false;
+  }
   function drawGraphBase(){
     gctx.clearRect(0,0,graphCanvas.width, graphCanvas.height);
 graphCanvas.getContext('2d').fillStyle='#0d2030';graphCanvas.getContext('2d').fillRect(0,0,graphCanvas.width,graphCanvas.height);
@@ -816,7 +828,7 @@ graphCanvas.getContext('2d').fillStyle='#0d2030';graphCanvas.getContext('2d').fi
       gctx.strokeStyle = m === -55 ? "rgba(217,119,6,0.45)" : "#d1d5db";
       gctx.lineWidth = m === -55 ? 1.6 : 1;
       gctx.beginPath(); gctx.moveTo(x0, y); gctx.lineTo(graphRight, y); gctx.stroke();
-      gctx.fillStyle = m === -55 ? "#d97706" : "#4b5563";
+      gctx.fillStyle = m === -55 ? "#f8c16b" : "#c4d8e6";
       gctx.fillText((m > 0 ? "+" : "") + m, 34, y + 5);
     }
 
@@ -833,6 +845,7 @@ graphCanvas.getContext('2d').fillStyle='#0d2030';graphCanvas.getContext('2d').fi
       gctx.fillText("hiperpolarização", 104, graphBottom - 14);
     }
 
+    const stageBoxes=[];
     phases.forEach((ph, idx) => {
       const sx = x0 + (ph.start / TOTAL) * xW;
       const ex = x0 + (ph.end / TOTAL) * xW;
@@ -842,7 +855,7 @@ graphCanvas.getContext('2d').fillStyle='#0d2030';graphCanvas.getContext('2d').fi
         gctx.fillStyle = ph.color;
         gctx.font = "11px Arial";
         const label = ph.name === "Retorno ao repouso" ? "Retorno" : ph.name;
-        gctx.fillText(label, sx + 2, idx % 2 ? 513 : 499);
+        stageAnnotation(gctx,stageBoxes,label,sx+2,499,x0,graphRight,2,14);
       }
     });
 
