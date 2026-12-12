@@ -1,5 +1,5 @@
 import { referenceTrajectory } from './thyroid-reference.js?v=20261019-reference4';
-import { mountDailyView } from './thyroid-daily-ui.js?v=20261019-reference4';
+import { mountDailyView } from './thyroid-daily-ui.js?v=20261212-graficos';
 import { recordSample, chartBounds, exportCSV } from './thyroid-recording.js?v=20261019-reference4';
 import { BASELINE_STATE, DEFAULT_PARAMS, advance, scenarioState, flows } from './thyroid-model.js?v=20261019-reference4';
 const bindings = [['capacity', 'thyroidFn'], ['replacement', 'levothyroxine'], ['conversion', 'deiodinase'], ['iodine', 'iodine'], ['nis', 'nis'], ['tpo', 'tpo'], ['pendrin', 'pendrin'], ['destruction', 'destruction'], ['trab', 'trab']];
@@ -129,8 +129,9 @@ function drawProfiles() {
   for (let value = 0; value <= yMax + step / 10; value += step) {
     svg += '<line class="chart-grid" x1="' + box.left + '" x2="' + right + '" y1="' + y(value) + '" y2="' + y(value) + '"/><text x="' + (left - 10) + '" y="' + (y(value) + 5) + '" text-anchor="end">' + axisNumber(value) + '%</text>';
   }
-  for (let i = 0; i <= 4; i++) {
-    const day = xMax * i / 4;
+  const divisions=width<350?2:4;
+  for (let i = 0; i <= divisions; i++) {
+    const day = xMax * i / divisions;
     svg += '<line class="chart-grid" x1="' + x(day) + '" x2="' + x(day) + '" y1="30" y2="' + bottom + '"/><text x="' + x(day) + '" y="' + (bottom + 24) + '" text-anchor="middle">' + fmt(day) + '</text>';
   }
   svg += '<text x="' + left + '" y="18">% do basal</text><text x="' + (left + box.width / 2) + '" y="' + (height - 11) + '" text-anchor="middle">Dias do experimento</text>';
