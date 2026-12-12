@@ -81,7 +81,7 @@ function renderValues(){
  $('labs').innerHTML=axis.panel.map(chip).join('');drawChart();
 }
 function drawChart(){
- const left=56,top=18,w=720,h=218,start=history[0]?.t||0,end=Math.max(start+.1,state.t);
+ const chart=$('chart'),width=Math.max(240,Math.min(1100,chart.clientWidth||800)),left=width<400?54:64,top=18,w=width-left-20,h=218,start=history[0]?.t||0,end=Math.max(start+.1,state.t);chart.setAttribute('viewBox',`0 0 ${width} 280`);
  const normalized=(l,id)=>l[id]/(BASELINE_LABS[id]||100)*100;
  let max=150;for(const row of history)for(const s of axis.chart.series)max=Math.max(max,normalized(row.labs,s.lab)*1.1);
  max=Math.ceil(max/50)*50;
@@ -99,4 +99,4 @@ $('sliders').oninput=e=>{const key=e.target.dataset.param;if(!key||!PARAM_DEFS[k
 $('restore').onclick=()=>{params={...DEFAULT_PARAMS};scenarioId='normal';labs=computeLabs(state,params);sample();renderStructure();renderValues();$('scenario-description').textContent='Todas as variáveis foram restauradas. O estado e o histórico são preservados para observar a recuperação; Resetar inicia um novo experimento.';};
 $('export').onclick=()=>{const ids=axis.panel;const rows=[['modelo','natureza','cenario','parametros','dia',...ids.map(id=>LAB_DEFS[id].label+' ('+LAB_DEFS[id].unit+')')],...history.map(r=>[MODEL_VERSION,'estimativa conceitual; não é dosagem',r.scenario,JSON.stringify(r.params),r.t,...ids.map(id=>r.labs[id])])];const csv='\uFEFF'+rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sistema-endocrino-'+axis.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 reset();
-
+if(window.ResizeObserver)new ResizeObserver(()=>drawChart()).observe($('chart'));
