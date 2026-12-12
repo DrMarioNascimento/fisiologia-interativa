@@ -979,6 +979,18 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
     ctx.restore();
   }
 
+  // Posicionamento de rótulos restrito a faixas livres, sem alterar os tempos das etapas.
+  function stageAnnotation(ctx, occupied, txt, preferred, baseline, left, right, rows, step){
+    if(!txt)return false;ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    const width=ctx.measureText(txt).width;if(width>right-left-8){ctx.restore();return false;}
+    const px=Math.max(left+4,Math.min(right-width-4,preferred));
+    for(let lane=0;lane<rows;lane++){
+      const y=baseline+lane*step,box={x:px-3,r:px+width+3,y:y-step+3,b:y+3};
+      if(occupied.some(o=>box.x<o.r&&box.r>o.x&&box.y<o.b&&box.b>o.y))continue;
+      occupied.push(box);ctx.fillText(txt,px,y);ctx.restore();return true;
+    }
+    ctx.restore();return false;
+  }
   function drawGraph(){
     const {mobile:MOB,fs} = canvasScale(graphCanvas);
     const wantH = MOB ? 700 : 620;
@@ -1005,7 +1017,7 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
       gctx.textAlign = 'right'; gctx.fillText(String(i*20), x0-8, gy+(MOB?9:5)); gctx.textAlign = 'start';
     }
 
-    const skipped = skippedStages();
+    const skipped = skippedStages(),stageBoxes=[];
     stages.forEach((st, i) => {
       const sx = x0 + (st.start/TOTAL)*w, ex = x0 + (st.end/TOTAL)*w;
       gctx.fillStyle = st.color + (skipped.includes(i) ? '10' : '22'); gctx.fillRect(sx, 514, ex - sx, 18);
@@ -1013,7 +1025,7 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
         gctx.fillStyle = skipped.includes(i) ? '#6b8193' : st.color;
         gctx.font = '12px Inter, Arial';
         const stepCycle = [0, 14, 28];
-        gctx.fillText(st.short, sx + 2, 548 + stepCycle[i % 3]);
+        stageAnnotation(gctx,stageBoxes,st.short,sx+2,548,x0,x0+w,3,14);
       }
     });
 
