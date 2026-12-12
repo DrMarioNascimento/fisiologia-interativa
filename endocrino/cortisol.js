@@ -56,8 +56,8 @@ function render(){
 }
 function draw(){
  if(!rows.length)return;
- const canvas=$('chart'),ctx=canvas.getContext('2d'),width=canvas.clientWidth,height=270,dpr=window.devicePixelRatio||1;
- canvas.width=width*dpr;canvas.height=height*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,width,height);
+ const canvas=$('chart'),ctx=canvas.getContext('2d'),width=canvas.clientWidth,height=Math.max(230,canvas.clientHeight||270),dpr=Math.min(2,window.devicePixelRatio||1);
+ if(width<120)return;const pw=Math.round(width*dpr),ph=Math.round(height*dpr);if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
  const end=rows[cursor].t,start=$('chart-window').value==='day'?Math.max(0,end-1440):0;
  const extent=Math.max(start+1440,end),left=42,right=16,top=18,bottom=36,w=width-left-right,h=height-top-bottom;
  const visible=rows.filter(r=>r.t>=start&&r.t<=end);
@@ -66,7 +66,7 @@ function draw(){
  for(const r of visible){const dx=Math.max(1,x(r.t+10)-x(r.t));if(r.asleep){ctx.fillStyle='#102537';ctx.fillRect(x(r.t),top,dx,h);}if(r.exercise){ctx.fillStyle='#ffb764';ctx.fillRect(x(r.t),top+h-5,dx,5);}if(r.stress){ctx.fillStyle='#c4a2f6';ctx.fillRect(x(r.t),top,dx,5);}}
  ctx.font='11px system-ui';ctx.fillStyle='#a0b8c9';ctx.textAlign='right';ctx.setLineDash([]);
  for(let i=0;i<=4;i++){const n=ymax*i/4;ctx.strokeStyle='#385466';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y(n));ctx.lineTo(width-right,y(n));ctx.stroke();ctx.fillText(String(Math.round(n)),left-7,y(n)+4);}
- ctx.textAlign='center';for(let i=0;i<=4;i++){const t=start+(extent-start)*i/4;ctx.fillText(params.days>1&&$('chart-window').value==='all'?`${fmt(t/1440)} d`:`${Math.floor(t/60)%24}h`,x(t),height-12);}
+ ctx.textAlign='center';const divisions=width<310?2:4;for(let i=0;i<=divisions;i++){const t=start+(extent-start)*i/divisions,txt=params.days>1&&$('chart-window').value==='all'?`${fmt(t/1440)} d`:`${Math.floor(t/60)%24}h`;const tw=ctx.measureText(txt).width;ctx.fillText(txt,Math.max(tw/2+2,Math.min(width-tw/2-2,x(t))),height-12);}
  for(const [key,color,dash] of [['baseline','#9fb3c2',[5,5]],['sym','#ffb764',[]],['acth','#c4a2f6',[]],['cortisol','#80d4c0',[]]]){
  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=key==='cortisol'?2.5:1.7;ctx.setLineDash(dash);visible.forEach((r,i)=>i?ctx.lineTo(x(r.t),y(r[key])):ctx.moveTo(x(r.t),y(r[key])));ctx.stroke();
  if(visible.length===1){ctx.beginPath();ctx.arc(x(visible[0].t),y(visible[0][key]),3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
