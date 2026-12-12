@@ -97,7 +97,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
 .app .metric.fc,.app .metric.edv,.app .metric.esv,.app .metric.vs,.app .metric.ef,.app .metric.dc{border-left-color:var(--metric-strong)}
 .app .metric.fc{--metric-strong:var(--c-fc)}.app .metric.edv{--metric-strong:var(--c-edv)}.app .metric.esv{--metric-strong:var(--c-esv)}.app .metric.vs{--metric-strong:var(--c-vs)}.app .metric.ef{--metric-strong:var(--c-ef)}.app .metric.dc{--metric-strong:var(--c-dc)}
 .app .metric.fc small,.app .metric.edv small,.app .metric.esv small,.app .metric.vs small,.app .metric.ef small,.app .metric.dc small{color:var(--metric-strong)}
-</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.press-graph-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 12px;color:#b9cddb;font-size:12px;line-height:1.4}.press-graph-legend span{display:inline-flex;gap:5px;align-items:center}.press-graph-legend span[hidden]{display:none!important}.press-graph-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 24%,#fff 0%,var(--vc) 34%,var(--vc) 62%,#142534 100%);box-shadow:0 2px 3px #0006}.press-graph-legend i.press-dashed,.press-graph-legend i.press-atm{height:0;width:19px;border-radius:0;background:none;border-top:2px dashed #a2b8cc;box-shadow:none}.press-graph-legend i.press-atm{border-color:#7f96ad}@media(max-width:760px){.press-graph-legend{padding:8px;gap:6px 11px}.panel-foot{flex-wrap:wrap}}</style></head>
 <body>
 <header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> FISIOLOGIA INTERATIVA</div><span class="edition">LABORATÓRIO RESPIRATÓRIO</span></header>
 <section class="hero"><div><div class="eyebrow">Explore / Observe / Compreenda</div><h1>Ventilação <span>Pulmonar</span></h1><p class="subtitle">Uma visão integrada da respiração. Explore a mecânica pulmonar e acompanhe, em tempo real, o comportamento das pressões.</p></div><div class="hero-note"><strong>Da pressão ao movimento.</strong>Um ciclo. Múltiplas conexões.<br>Simulação didática interativa.</div></section>
@@ -131,7 +131,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
 
 <div class="layout">
 <section class="panel"><header class="panel-header"><div><div class="eyebrow">02 / Mecânica em movimento</div><h2>Anatomia funcional</h2></div><div class="view-tools"><label><input type="checkbox" id="depthToggle" checked>Efeito 3D</label><label><input type="checkbox" id="pleuraToggle">Pleuras</label></div></header><div class="canvas-stage" id="anatomyStage"><canvas id="sceneCanvas" width="860" height="540" role="img" aria-label="Pulmões, pleuras e diafragma animados conforme o ciclo respiratório. Representação didática volumétrica."></canvas></div><div class="panel-foot"><span><strong class="scene-detail">●</strong> Pulmões &nbsp; <strong style="color:#62e5bd">●</strong> Pleura visceral &nbsp; <strong style="color:#afa0ff">●</strong> Pleura parietal</span><span>ILUSTRAÇÃO SEM ESCALA</span></div></section>
-<section class="panel"><header class="panel-header"><div><div class="eyebrow">03 / Sinais sincronizados</div><h2>Pressões durante o ciclo</h2></div><span class="panel-chip" id="playbackBadge">EM PAUSA</span></header><div class="canvas-stage"><canvas id="graphCanvas" width="860" height="540" role="img" aria-label="Gráfico sincronizado das pressões alveolar e pleural ao longo das fases respiratórias."></canvas></div><div class="panel-foot"><span><strong style="color:#f2c986">●</strong> Palv &nbsp; <strong style="color:#79bcff">●</strong> Ppl &nbsp; · &nbsp; cmH₂O</span><div class="cycle-track" aria-hidden="true"><span id="cycleProgress"></span></div><span id="cycleLabel">0% do ciclo</span></div></section>
+<section class="panel"><header class="panel-header"><div><div class="eyebrow">03 / Sinais sincronizados</div><h2>Pressões durante o ciclo</h2></div><span class="panel-chip" id="playbackBadge">EM PAUSA</span></header><div class="canvas-stage"><canvas id="graphCanvas" width="860" height="540" role="img" aria-label="Gráfico sincronizado das pressões alveolar e pleural ao longo das fases respiratórias."></canvas></div><div id="pressGraphLegend" class="press-graph-legend" aria-label="Legenda das pressões"><span id="pressLegendPaw" hidden><i style="--vc:#f2a9a4"></i>Paw</span><span><i style="--vc:#f2c986"></i>Palv</span><span><i style="--vc:#79bcff"></i>Ppl</span><span id="pressLegendNormal" hidden><i class="press-dashed"></i>Normal esperado</span><span><i class="press-atm"></i>Pressão atmosférica (0)</span></div><div class="panel-foot"><span>cmH₂O</span><div class="cycle-track" aria-hidden="true"><span id="cycleProgress"></span></div><span id="cycleLabel">0% do ciclo</span></div></section>
 </div>
   <div class="mode-line"><div id="modeBadge" class="mode-badge">Ventilação espontânea · contínuo</div></div>
   <div class="physio-alerts" id="physioAlerts" aria-live="polite" hidden></div>
@@ -1321,8 +1321,8 @@ function drawVentilator(airwayX,airwayY,flow){
     for(let x = GX0; x <= 795; x += 34){ gctx.beginPath(); gctx.moveTo(x,GTOP); gctx.lineTo(x,GBOT); gctx.stroke(); }
     gctx.restore();
     const c = current();
-    gctx.fillStyle = '#7794ad'; gctx.font = '12px Consolas';
-    gctx.fillText(`PRESSÃO (cmH₂O) / TEMPO ${isManeuver() ? 'DA MANOBRA' : 'DO CICLO'} (${nf(c.sim.run.Ttot, 1)} s)`, 22, 28);
+    const narrow=graphCanvas.clientWidth>0&&graphCanvas.clientWidth<500;gctx.fillStyle = '#a2b9cb'; gctx.font = narrow?'bold 25px Arial':'12px Consolas';
+    gctx.fillText(narrow?`PRESSÃO (cmH₂O) · ${nf(c.sim.run.Ttot,1)} s`:`PRESSÃO (cmH₂O) / TEMPO ${isManeuver() ? 'DA MANOBRA' : 'DO CICLO'} (${nf(c.sim.run.Ttot, 1)} s)`,22,narrow?36:28,810);
 
     gctx.strokeStyle = '#9fb5ca'; gctx.lineWidth = 1.8;
     gctx.beginPath(); gctx.moveTo(GX0, GTOP); gctx.lineTo(GX0, 438); gctx.lineTo(795, 438); gctx.stroke();
@@ -1331,8 +1331,8 @@ function drawVentilator(airwayX,airwayY,flow){
     const axis = graphAxis;
     const span = axis.max - axis.min;
     const steps = [1, 2, 5, 10, 20];
-    const step = steps.find(s => span / s <= 7) || 20;
-    gctx.fillStyle = '#9aafc4'; gctx.font = '14px Arial';
+    const step = steps.find(s => span / s <= (narrow?4:7)) || 20;
+    gctx.fillStyle = '#b7cddd'; gctx.font = narrow?'24px Arial':'14px Arial';
     gctx.textAlign = 'right';
     for(let v = Math.ceil(axis.min / step) * step; v <= axis.max; v += step){
       const y = pressureToY(v);
@@ -1348,7 +1348,7 @@ function drawVentilator(airwayX,airwayY,flow){
     gctx.beginPath(); gctx.moveTo(GX0, atmY); gctx.lineTo(795, atmY); gctx.stroke();
     gctx.setLineDash([]);
     gctx.fillStyle = '#7f96ad'; gctx.font = 'bold 15px Arial';
-    gctx.fillText('Pressão atmosférica (0)', 92, atmY - 8);
+    // A identificação da pressão atmosférica está na legenda externa.
     gctx.fillText('Tempo', 20, 438);
 
     let labelEnd = [0, 0];
@@ -1365,7 +1365,7 @@ function drawVentilator(airwayX,airwayY,flow){
         const row = idx % 2;
         const w = gctx.measureText(phaseLabel).width;
         if(sx + 2 < labelEnd[row] + 6) return; // evita sobreposição em fases curtas
-        gctx.fillText(phaseLabel, sx + 2, baseY);
+        if(sx+2+w<=838)gctx.fillText(phaseLabel,sx+2,baseY);
         labelEnd[row] = sx + 2 + w;
       }
     });
@@ -1404,33 +1404,8 @@ function drawVentilator(airwayX,airwayY,flow){
   }
 
   function drawGraphLegend(includeNormal){
-    const items = [];
-    if(model.mode === 'mech') items.push(['#f2a9a4', 'Paw', false]);
-    items.push(['#f2c986', 'Palv', false], ['#79bcff', 'Ppl', false]);
-    if(includeNormal) items.push(['#a2b8cc', 'normal esperado', true]);
-    gctx.save();
-    gctx.font = 'bold 12px Arial';
-    const seg = 30;
-    const widths = items.map(it => seg + 8 + gctx.measureText(it[1]).width + 18);
-    const total = widths.reduce((a,b) => a + b, 0) + 14;
-    const x0 = clamp(430 - total / 2, 90, 800 - total);
-    const y = 418, h = 30;
-    roundedBox(gctx, x0 - 8, y - h / 2 - 2, total, h, 12);
-    gctx.fillStyle = 'rgba(13,26,43,0.94)'; gctx.fill();
-    gctx.strokeStyle = 'rgba(132,165,194,0.25)'; gctx.lineWidth = 1; gctx.stroke();
-    gctx.lineCap = 'round';
-    let x = x0 + 6;
-    items.forEach((it, i) => {
-      gctx.setLineDash(it[2] ? [5,6] : []);
-      gctx.strokeStyle = it[2] ? 'rgba(162,184,204,0.65)' : it[0];
-      gctx.lineWidth = it[2] ? 2 : 3.4;
-      gctx.beginPath(); gctx.moveTo(x, y); gctx.lineTo(x + seg, y); gctx.stroke();
-      gctx.setLineDash([]);
-      gctx.fillStyle = it[0];
-      gctx.fillText(it[1], x + seg + 8, y + 4);
-      x += widths[i];
-    });
-    gctx.restore();
+    const paw=document.getElementById('pressLegendPaw'),normal=document.getElementById('pressLegendNormal');
+    if(paw)paw.hidden=model.mode!=='mech';if(normal)normal.hidden=!includeNormal;
   }
 
   function drawCurve(){
