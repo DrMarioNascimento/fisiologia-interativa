@@ -572,6 +572,18 @@ function isAmio(){ return pharmMode === 'amio'; }
     sctx.fillStyle = '#ff8990'; sctx.fillText('▲ K⁺ → fora', 424, 728);
   }
 
+  // Posicionamento de rótulos restrito a faixas livres, sem alterar os tempos das etapas.
+  function stageAnnotation(ctx, occupied, txt, preferred, baseline, left, right, rows, step){
+    if(!txt)return false;ctx.save();ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    const width=ctx.measureText(txt).width;if(width>right-left-8){ctx.restore();return false;}
+    const px=Math.max(left+4,Math.min(right-width-4,preferred));
+    for(let lane=0;lane<rows;lane++){
+      const y=baseline+lane*step,box={x:px-3,r:px+width+3,y:y-step+3,b:y+3};
+      if(occupied.some(o=>box.x<o.r&&box.r>o.x&&box.y<o.b&&box.b>o.y))continue;
+      occupied.push(box);ctx.fillText(txt,px,y);ctx.restore();return true;
+    }
+    ctx.restore();return false;
+  }
   function drawGraphBase(){
     gctx.clearRect(0,0,graphCanvas.width,graphCanvas.height);
     gctx.fillStyle='#0d2030'; gctx.fillRect(0,0,graphCanvas.width,graphCanvas.height);
@@ -609,7 +621,7 @@ function isAmio(){ return pharmMode === 'amio'; }
       gctx.setLineDash(thr ? [6,6] : []);
       gctx.lineWidth = thr ? 2.1 : (rest ? 1.8 : 1.1);
       gctx.beginPath(); gctx.moveTo(left,y); gctx.lineTo(right,y); gctx.stroke();
-      gctx.fillStyle = thr ? '#b45309' : '#334155';
+      gctx.fillStyle = thr ? '#f8c16b' : '#c4d8e6';
       gctx.font='bold 14px Arial'; gctx.fillText(`${v} mV`, 16, y+5);
     });
     gctx.setLineDash([]);
@@ -623,18 +635,17 @@ function isAmio(){ return pharmMode === 'amio'; }
     gctx.textAlign='left';
 
     gctx.fillStyle='#b45309'; gctx.font='bold 14px Arial'; gctx.fillText('Limiar', 854, pressureToY(THRESHOLD)+5);
-    gctx.fillStyle='#475569'; gctx.fillText('Repouso', 854, pressureToY(REST)+5);
-    gctx.fillStyle='#475569'; gctx.font='bold 15px Arial'; gctx.textAlign = 'center'; gctx.fillText('Tempo (ms)', (left+right)/2, 548); gctx.textAlign = 'left';
+    gctx.fillStyle='#c4d8e6'; gctx.fillText('Repouso', 854, pressureToY(REST)+5,60);
+    gctx.fillStyle='#c4d8e6'; gctx.font='bold 15px Arial'; gctx.textAlign = 'center'; gctx.fillText('Tempo (ms)', (left+right)/2, 548); gctx.textAlign = 'left';
 
-    let narrowRow = 0;
+    const stageBoxes=[];
     getStages().forEach((st, idx)=>{
       const sx=timeToX(st.start), ex=timeToX(st.end);
       gctx.fillStyle = st.color+'30'; roundedBox(gctx, sx, 566, Math.max(3, ex-sx), 16, Math.min(7, Math.max(1,(ex-sx)/2))); gctx.fill();
       if(labelsToggle.checked){
         const narrow = ex - sx < 40;
         gctx.fillStyle=st.color; gctx.font= narrow ? 'bold 12px Arial' : 'bold 13px Arial'; gctx.textAlign= narrow ? 'left' : 'center';
-        if (narrow) { gctx.fillText(st.short, sx + 4 + narrowRow * 8, 598 + narrowRow * 14); narrowRow++; }
-        else gctx.fillText(st.short, (sx + ex)/2, 604);
+        stageAnnotation(gctx,stageBoxes,st.short,(sx+ex)/2-gctx.measureText(st.short).width/2,600,left,right,3,14);
         gctx.textAlign='left';
       }
     });
