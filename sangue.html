@@ -44,7 +44,7 @@
       if(!html.toLowerCase().includes('<!doctype html')) throw new Error('O pacote do simulador não pôde ser validado.');
       /* Aparência aprovada: pacote fisiológico permanece intacto. */
       html=html.replace('<body>','<body class="sangue-aprovado">');
-      html=html.replaceAll('Prof. Mário César Nascimento, PhD ©','Prof. Dr. Mário César Nascimento ©');
+      html=html.replace(/Simuladores\s+interativos\s+utilizados\s+nas\s+disciplinas\s+de\s+Fisiologia Humana\s+do\s+(?:Prof\.\s*)?(?:Dr\.\s*)?Mário César Nascimento(?:\s*[,\.]?\s*PhD)?\s*(?:©|&copy;|&#169;|&#xA9;)/gi,"© Prof. Mário César Nascimento, PhD · Fisiologia Interativa");
       // Colors shared by SVG paths, labels and dynamically generated legends.
       html=html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi,block=>block.replace(/#e07a00|#1f78c1|#7a1f1f/gi,c=>({'#e07a00':'var(--series-neutrophil)','#1f78c1':'var(--series-rbc)','#7a1f1f':'var(--series-blast)'}[c.toLowerCase()])));
       html+='<link rel="stylesheet" href="./aprofundamento-visual.css?v=20260908"><link rel="stylesheet" href="./sangue-visual.css?v=20260908-volume">';
