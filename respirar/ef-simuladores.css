@@ -24,6 +24,11 @@
 }
 .fi-ef-ui [data-fi-ef-card]:not(#fi-curva-reservada):not(#fi-curva-reservada).fi-ef-flat-strip::before,
 .fi-ef-ui [data-fi-ef-card]:not(#fi-curva-reservada):not(#fi-curva-reservada).fi-ef-flat-strip-after::after{content:none!important;display:none!important}
+/* Conserve a largura da moldura, mas não empilhe sua cor na faixa de
+   um card interno que não tem respiro suficiente. */
+.fi-ef-ui [data-fi-ef-card][data-fi-ef-edge-muted]:not(#fi-curva-reservada):not(#fi-curva-reservada){
+ border-left-color:transparent!important;
+}
 .fi-ef-ui .fi-ef-legacy-label{display:none!important}
 /* As linhas de leitura também precisam de cantos reais nas células externas. */
 .fi-ef-ui table:has(tr[data-fi-ef-card]){border-collapse:separate!important;border-spacing:0 8px!important}

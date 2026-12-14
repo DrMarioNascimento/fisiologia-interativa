@@ -104,7 +104,7 @@
     },
     {
       "path": "pleura/index.html",
-      "sha256": "1e80a9e645cfc29708d40aa9a579ceae3d7dbda9a2e91a90d1b2c067224ca2f4"
+      "sha256": "6f975be97e87328af24804cf2355c6ca36f86b1d09b175b767fe716d9f057b49"
     },
     {
       "path": "pleura/modelos.js",
@@ -144,7 +144,7 @@
     },
     {
       "path": "retorno-venoso/index.html",
-      "sha256": "cc3e6f2bfa31a737c67008b45c4b9972d06e6fc2d9008ce32f97364218f8129e"
+      "sha256": "a7e65b1379097060061cc7d72a53f209818cf96085b143d13f3d7ffe6d9188d3"
     },
     {
       "path": "retorno-venoso/modelos.js",
@@ -196,7 +196,7 @@
     },
     {
       "path": "coracao/index.html",
-      "sha256": "f7cee84786eb2dd05a1a27ab835b23005020239214a99330cdd74ff5254e2cfa"
+      "sha256": "79506ccf5288879a60133325761dcf7ff257b00157c334a7f359514559a4b880"
     },
     {
       "path": "coracao/legendas-a.js",
@@ -248,7 +248,7 @@
     },
     {
       "path": "musculo-sarcomero/index.html",
-      "sha256": "245a478985210aaa0e7922efa6f22cda5254c6fc44db8c3feed9f0fba59b72dd"
+      "sha256": "d5854febac4b9e9064d076487cc2beba5a1abd40429345f96d3ae279ebbfc1a6"
     },
     {
       "path": "musculo-sarcomero/modelos.js",
@@ -272,7 +272,7 @@
     },
     {
       "path": "potencial-membrana/index.html",
-      "sha256": "1a686c42296758be4b0600a1330900cd123f3b4fa4af343f5f2018226617f3d3"
+      "sha256": "90822e7300ae185030fa6e99f2a0248bba4b3d4bee84c045f4b3e45c47d96084"
     },
     {
       "path": "potencial-membrana/modelos.js",
@@ -308,7 +308,7 @@
     },
     {
       "path": "starling/index.html",
-      "sha256": "52c6fce91861d88fbd9a5808676931e3b1569b58047cbe88ae28ba6837428298"
+      "sha256": "163b0b4e9a9ac8285188df179471901eb4a78c833ee825edcd1c44f916ddf28d"
     },
     {
       "path": "starling/modelos.js",
@@ -336,7 +336,7 @@
     },
     {
       "path": "juncao-neuromuscular/index.html",
-      "sha256": "5ab7f6e33482006326722470d406b2401faac6301593e95222164b2ac1de0fd1"
+      "sha256": "26bcb0d99ae3124a9250102dc57cc6a6e8314a7e371cffd261e0c50729da286c"
     },
     {
       "path": "juncao-neuromuscular/modelos.js",
@@ -372,7 +372,7 @@
     },
     {
       "path": "osso-vivo/index.html",
-      "sha256": "edc28a89210d24a7316dc64989402c554cb7647913e5ede0f52ee8ce6c8b737a"
+      "sha256": "b3a10d5ee42dd19b4af85a7878cd6330ea91ef1fd2d5fcd15e5d5a45e163ba9c"
     },
     {
       "path": "osso-vivo/modelos.js",
@@ -396,7 +396,7 @@
     },
     {
       "path": "pleura/vasos.html",
-      "sha256": "5c83735e8a54293430f49bee23d884e244d0315c9153048a683dbc1e9d3a6fa7"
+      "sha256": "2322aa0b242279a1dce73c2d2a2c8a6bac7a0e85041cbf5c387cbe0dd116d04b"
     },
     {
       "path": "pleura/vasos-foco.js",
@@ -408,7 +408,7 @@
     },
     {
       "path": "pleura/modelo-aprovado.html",
-      "sha256": "891cd56c70b3058f5f6abdd14176d3193d4953a833d7f47a65b8cf397f85e569"
+      "sha256": "dee3b9418d51c97a6cc53b2d766c01558b1a04d07301cc5ecfc712f23b716174"
     },
     {
       "path": "assets/pleura-duas-camadas.glb",
@@ -416,7 +416,7 @@
     },
     {
       "path": "pleura/pleuras.html",
-      "sha256": "1ddae632dcc49722539f6e1c3662a4d73cc22ed24b4b31c6a3b679b3446bbe48"
+      "sha256": "5146011941502fc27d683202454aae6b852930046c04f44ece6c4d8b3e6dace9"
     },
     {
       "path": "assets/pleura-osso-texturizado.glb",
@@ -668,7 +668,7 @@
     },
     {
       "path": "biceps-braquial/index.html",
-      "sha256": "9738f6047d5026925efbc64a3e149845ee1b67cdbfd6ee36382c711a04fb3ff3"
+      "sha256": "23591e87f269c150fbf601404d9b8bcf0cdf14f747a283a2f86ff41031492359"
     },
     {
       "path": "biceps-braquial/style.css",
@@ -798,5 +798,10 @@
   "atualizacao": {
     "data": "2026-10-25",
     "escopo": "Placas e textos extrudados; ciclos GLB e USDZ derivados dos motores das bancadas; arquivos públicos para Android e iPhone."
+  },
+  "padronizacao_autoral": {
+    "data": "2026-12-14",
+    "commit": "8094705ac9e10bc3cc221ca07bd497a26bd9cbdf",
+    "escopo": "Somente apresentação da assinatura; os modelos, a lógica, os créditos e a procedência original são preservados."
   }
 }

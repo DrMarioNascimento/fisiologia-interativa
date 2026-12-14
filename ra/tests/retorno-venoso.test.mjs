@@ -29,5 +29,5 @@ test('coração e corpo usam recursos locais sem acesso à origem',async()=>{
  assert.match(await ler('retorno-venoso/modelos.js'),/\.\/corpo\.glb/);
  const html=await ler('retorno-venoso/index.html');assert.doesNotMatch(html,/guard\.js|bancadas\.html|Laboratório do Pesquisar/);
  assert.match(html,/data-voltar-tutor/);assert.match(html,/Velocidade de execução/);
- assert.match(html,/Simuladores interativos utilizados nas disciplinas de Fisiologia Humana/);
+ assert.match(html,/© Prof. Mário César Nascimento, PhD · Fisiologia Interativa/);
 });

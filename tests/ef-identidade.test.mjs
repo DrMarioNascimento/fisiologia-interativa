@@ -21,7 +21,7 @@ test('Cortisol entra como aprofundamento endócrino com identidade e leitura pub
  const readingPath=cards[0].leitura.split('?')[0];assert.equal(fs.readFileSync(new URL(readingPath,root)).subarray(0,5).toString(),'%PDF-');
  assert.ok(read('endocrino/cortisol.html').includes('../'+cards[0].leitura));
  assert.equal(manifest[cards[0].href].unit,'endocrino');assert.equal(manifest[cards[0].href].number,'06');
- assert.match(read('endocrino/cortisol.html'),/ef-simuladores\.js/);assert.match(read('endocrino/cortisol.html'),/Prof\. Dr\. Mário César Nascimento/);
+ assert.match(read('endocrino/cortisol.html'),/ef-simuladores\.js/);assert.match(read('endocrino/cortisol.html'),/© Prof\. Mário César Nascimento, PhD · Fisiologia Interativa/);
  assert.match(read('endocrino/index.html'),/class="button module-deep" href="cortisol\.html"/);
 });
 test('O acesso seleciona o manifesto do próprio curso sem levar a identidade da EF para Fisioterapia',()=>{
