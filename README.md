@@ -1,5 +1,11 @@
 # Fisiologia Interativa
 
+## Identidade editorial — 14/12/2026
+
+**Assinatura institucional:** © Prof. Mário César Nascimento, PhD · Fisiologia Interativa. Nos jogos expressamente vinculados ao **Universo MOSAICO**, acrescenta-se a identidade **Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento**, mantendo a identificação disciplinar e a autoria específica de cada obra. O selo não se aplica automaticamente a outros simuladores ou jogos.
+
+As titularidades, autorizações, restrições, referências e créditos existentes permanecem inalterados.
+
 ## Disponibilidade e novidades — 25 de outubro de 2026
 
 **Público e gratuito**, sem conta Google para os simuladores, mapas e experiências de RA nas entradas de [EF](https://fisiologia.drmarionascimento.com.br/) e [Fisioterapia](https://fisiologia.drmarionascimento.com.br/fisioterapia/). O catálogo EF inclui a Unidade 06 — Sistema Endócrino. Os quatro acessos de tutoria são `tutor-ef.html`, `tutor-fisio.html`, `tutor-moodle.html` e `tutor-moodle.html?percurso=fisioterapia`; serviços de IA dependem de sua configuração e disponibilidade.

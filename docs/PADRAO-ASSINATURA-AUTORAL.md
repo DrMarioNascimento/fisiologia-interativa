@@ -7,6 +7,12 @@ Padrão aprovado pelo professor: **© Prof. Mário César Nascimento, PhD**. A t
 
 Não substituir citações bibliográficas, créditos/licenças de terceiros ou avisos educacionais. Não alterar arquivos históricos ou redirecionamentos que não apresentam conteúdo próprio. Em avaliações sensoriais cronometradas, manter a assinatura fora da área ativa de estímulo (nas telas de entrada/relatório). Não fixar rodapés sobre controles. Atualizar a fonte e a página publicada quando coexistirem.
 
+## Identidade editorial — 14/12/2026
+
+**Assinatura institucional:** © Prof. Mário César Nascimento, PhD · Fisiologia Interativa. Nos jogos expressamente vinculados ao **Universo MOSAICO**, acrescenta-se a identidade **Studio Dragon Games · Universo MOSAICO · Criação e Desenvolvimento**, mantendo a identificação disciplinar e a autoria específica de cada obra. O selo não se aplica automaticamente a outros simuladores ou jogos.
+
+As titularidades, autorizações, restrições, referências e créditos existentes permanecem inalterados.
+
 ## Rastreabilidade desta revisão
 
 Base: commit `507b2d4b4a52445bddc745c8f3ebcc3f28dd1ad2`. Registros abaixo abrangem as rotas em circulação selecionadas na auditoria, inclusive preexistentes e cópias. Os rodapés incorporados não alteram regras, Firebase, cronometragem ou modelos fisiológicos. A sintaxe dos scripts JS alterados foi verificada; a confirmação visual de todas as rotas e dispositivos não foi realizada.
