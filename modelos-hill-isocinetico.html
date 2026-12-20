@@ -434,7 +434,7 @@ input[type=range]{appearance:none;width:100%;height:12px;min-width:0;background:
     <div id="labelIso" class="ios-mode-label">Isocinético</div>
   </div>
 </div>
-<div class="badge-line"><span id="modeBadge" class="badge">Modo atual: Hill — a velocidade emerge da relação entre força e carga.</span></div>
+<div class="badge-line"><span id="modeBadge" class="badge">Modelo de Hill • Ajuste a carga e leia a velocidade no painel. Toque em “Iniciar” para ver o movimento.</span></div>
 
 <div id="hillControls" class="controls">
   <label class="control"><span class="control-name">Ativação</span>
@@ -503,9 +503,9 @@ input[type=range]{appearance:none;width:100%;height:12px;min-width:0;background:
   <button id="btnPause" style="border:1px solid #b9c0cc;border-radius:10px;padding:10px 14px;font-size:15px;background:#fff;cursor:pointer">Pausar</button>
   <button id="btnReset" style="border:1px solid #b9c0cc;border-radius:10px;padding:10px 14px;font-size:15px;background:#fff;cursor:pointer">Resetar</button>
   <label class="control" style="min-width:170px"><input id="labelsToggle" type="checkbox" checked> Mostrar rótulos</label>
-  <label class="control" style="min-width:250px"><span class="control-name">Velocidade</span>
+  <label class="control" style="min-width:250px"><span class="control-name">Ritmo da animação</span>
     <input id="speedRange" type="range" min="0.5" max="2.0" step="0.1" value="1.0">
-    <span id="speedLabel" class="control-value">1,0×</span>
+    <span id="speedLabel" class="control-value" style="min-width:3.5em">1,0×</span>
   </label>
 </div>
 
@@ -605,7 +605,6 @@ let t=0;
 let timeSec=0;
 let running=false;
 let raf=null,lastTs=0;
-let displayHillActive=0, displayHillLoad=0, displayHillVelocity=0;
 let displayIsoVel=0, displayIsoTorque=0, displayIsoPower=0;
 
 function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
@@ -761,7 +760,7 @@ function setMode(next){
 
 
   if(hill){
-    modeBadge.textContent='Modo atual: Hill — a velocidade emerge da relação entre força e carga.';
+    modeBadge.textContent='Modelo de Hill • Ajuste a carga e leia a velocidade no painel. Toque em “Iniciar” para ver o movimento.';
     eqMain.innerHTML='<span style="color:#2563eb;font-size:22px">(F + a)(v + b) = (F0 + a)b</span>';
     eqSub.textContent='No modelo de Hill, a velocidade não é imposta diretamente; é aquela em que a força muscular iguala a carga externa.';
     interpretText.innerHTML='<b>Modelo de Hill:</b> a velocidade de contração não é controlada diretamente; ela é dada pela equação de Hill, (F + a)(v + b) = (F0 + a)b, com a/F0 ≈ 0,25 e b/Vmáx ≈ 0,25: a força cai de forma hiperbólica com a velocidade de encurtamento. <b>Potência:</b> força × velocidade é máxima perto de 30% da força isométrica e de 30% da velocidade máxima. <b>Excêntrica:</b> quando a carga supera a força isométrica, o músculo ativo alonga-se; a força sobe rapidamente com a velocidade de alongamento até um platô de cerca de 1,5–1,8 vez a força isométrica; acima disso a carga vence o músculo. <b>Ativação:</b> aumenta o componente ativo e eleva a força disponível. <b>Comprimento inicial:</b> modifica a sobreposição entre filamentos (curva em sino, com platô perto de 2,64–2,81 µm de sarcômero); acima do ótimo soma-se a força passiva, que cresce de forma exponencial. <b>Tendão:</b> sua rigidez altera quanto da deformação ocorre no componente elástico em série. <b>Sem ativação</b> não há contração: a carga apenas estira o músculo passivamente.';
@@ -905,19 +904,17 @@ function updateLabels(){
 function updateReadouts(){
   if(mode==='hill'){
     const s=hillState();
-    displayHillActive = approach(displayHillActive, s.active, 0.10);
-    displayHillLoad = approach(displayHillLoad, s.total, 0.10);
-    displayHillVelocity = approach(displayHillVelocity, s.v, 0.10);
+    // Em Hill, o painel e o gráfico usam o mesmo estado, inclusive com a animação pausada.
 
-    document.getElementById('hillTotalForce').innerHTML=`<span class="hill-number">${fmt1(displayHillLoad)}</span>`;
-    document.getElementById('hillActiveForce').innerHTML=`<span class="hill-number">${fmt1(displayHillActive)}</span>`;
+    document.getElementById('hillTotalForce').innerHTML=`<span class="hill-number">${fmt1(s.total)}</span>`;
+    document.getElementById('hillActiveForce').innerHTML=`<span class="hill-number">${fmt1(s.active)}</span>`;
     document.getElementById('hillPassiveForce').innerHTML=`<span class="hill-number">${fmt1(s.passive)}</span>`;
-    document.getElementById('hillVelocityOut').innerHTML=`<span class="hill-number">${fmt2(displayHillVelocity)}</span>`;
+    document.getElementById('hillVelocityOut').innerHTML=`<span class="hill-number">${fmt2(s.v)}</span>`;
     document.getElementById('hillMuscleLengthOut').innerHTML=`<span class="hill-number">${fmt2(s.muscle)}</span>`;
     document.getElementById('hillTendonLengthOut').innerHTML=`<span class="hill-number">${fmt2(s.tendon)}</span>`;
     document.getElementById('hillContractionType').textContent=s.type;
 
-    eqMain.innerHTML=`<span style="color:#e0edf5">F</span> = <span style="color:#70bcff">a·F(L)</span> · <span style="color:#ffb45f">(1 − v)/(1 + v/0,25)</span> + <span style="color:#c4a2f6">F<sub>passiva</sub></span> = <span style="color:#f0cc9d">Carga: ${fmt1(s.load)}</span> → <span style="color:#ffb45f">v = ${fmt2(displayHillVelocity)} Vmáx</span>`;
+    eqMain.innerHTML=`<span style="color:#e0edf5">F</span> = <span style="color:#70bcff">a·F(L)</span> · <span style="color:#ffb45f">(1 − v)/(1 + v/0,25)</span> + <span style="color:#c4a2f6">F<sub>passiva</sub></span> = <span style="color:#f0cc9d">Carga: ${fmt1(s.load)}</span> → <span style="color:#ffb45f">v = ${fmt2(s.v)} Vmáx</span>`;
     eqSub.textContent=`Força isométrica disponível = ${fmt1(s.iso)}% Fmáx (ativa ${fmt1(s.drive*100)} + passiva ${fmt1(s.passive)}). Na equação de Hill, (F + a)(v + b) = (F0 + a)b com a/F0 = b/Vmáx = 0,25: a velocidade é aquela em que a força muscular iguala a carga. Força total = ${fmt1(s.total)}% Fmáx.`;
   }else{
     const s=isoState();
