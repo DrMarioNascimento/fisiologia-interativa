@@ -566,10 +566,10 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
 }
 
 </style>
-<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p1"></script>
-<script src="ef-resistido.js?v=20261221-p1"></script>
-<script src="ef-perfil.js?v=20261221-p1"></script>
-<script src="ef-perfil-ui.js?v=20261221-p1"></script>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p2"></script>
+<script src="ef-resistido.js?v=20261221-p2"></script>
+<script src="ef-perfil.js?v=20261221-p2"></script>
+<script src="ef-perfil-ui.js?v=20261221-p2"></script>
 </head>
 <body>
 <h1>Consumo de oxigênio, débito cardíaco e diferença arteriovenosa de O₂</h1>
@@ -889,8 +889,12 @@ function applyDashboardKeys(){
 function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
 function r1(v){ return Math.round(v*10)/10; }
 function r2(v){ return Math.round(v*100)/100; }
-function fmtPt(v){ return v.toFixed(2).replace('.',','); }
-function fmt1(v){ return v.toFixed(1).replace('.',','); }
+// Mesmo arredondamento de Fick, inclusive nos meios centésimos de L/min.
+function fmtPt(v,d=2){
+  const scale=10**d;
+  return (Math.round(Number((v*scale).toPrecision(11)))/scale).toFixed(d).replace('.',',');
+}
+function fmt1(v){ return fmtPt(v,1); }
 function clampSat(v){ return Math.max(0, Math.min(100, v)); }
 // As duas direções da curva de dissociação usam a mesma P50 do cenário.
 const o2Content=EFGases.content;
@@ -1068,7 +1072,7 @@ function updateReadouts(){
   relMain.textContent = `${fmtPt(rel)}`;
   venMain.textContent = `${fmtPt(currentCv)}`;
   qCard.textContent = `${fmtPt(Q)}`;
-  davCard.textContent = `${(currentCa-currentCv).toFixed(2).replace('.',',')}`;
+  davCard.textContent = `${fmtPt(currentCa-currentCv)}`;
   massCard.textContent = `${Math.round(MASS)}`;
 
   if(altQ) altQ.textContent = fmtPt(Q);
@@ -1566,7 +1570,7 @@ function fromProfile(s,local=false){
   const label=cycle?preset('moderate').textContent:
     profile.custom&&s.key==='marathon'?preset('marathon').textContent:
     profile.custom&&s.key==='athlete'?preset('intense').textContent:EFPerfil.labels[s.key];
-  limits={emax:s.trained?0.85:0.77,qmax:Math.max(s.q,(s.resistance?s.hr:s.hrMax)*s.svMax/1000),label};
+  limits={emax:s.extractionCeiling,qmax:Math.max(s.q,(s.resistance?s.hr:s.hrMax)*s.svMax/1000),label};
   const description=s.resistance ?
     'Na fase de força, a FC e o volume sistólico podem variar em sentidos opostos. As leituras representam um instante da repetição. O VO₂ indica apenas a parcela aeróbia da demanda.' :
     `O consumo é de ${fmtPt(s.vo2/1000)} L/min, cerca de ${Math.round(100*s.vo2/s.vo2max)}% do VO₂máx de ${fmtPt(s.vo2max/1000)} L/min.`;

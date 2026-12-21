@@ -51,8 +51,9 @@
   }
   // Limites didáticos do controle ventilatório espontâneo no adulto saudável.
   // Não os aplicar ao alterar manualmente FR ou VT, nem nos quadros clínicos.
+  const individual = s => s.custom && !s.resistance && (s.sex === 'F' || s.sex === 'M');
   function limits(s) {
-    const vtMax = Math.min(3.4, 3 * ((s.height ?? 175) / 175) ** 2);
+    const vtMax = Math.min(3.4, (individual(s) ? 3.4 : 3) * ((s.height ?? 175) / 175) ** 2);
     const alveolarMax = vtMax - deadSpace({...s, vt:vtMax});
     const rest = s.key === 'rest';
     // Hipóxia aguda: aumento ventilatório aproximado, ajustado à perda média
@@ -65,10 +66,39 @@
     const {pcMax, alveolarMax} = limits(s);
     return pcMax * 55 * alveolarMax / (0.863 * s.rq);
   }
+  // Controle contínuo para o exercício aeróbio e o repouso personalizados.
+  // Collins et al. (PMC9488533) e Stickland et al. (PMC8315793, fig. 6).
+  // A PaCO₂ fica próxima ao repouso no submáximo e cai tipicamente para
+  // 30–35 mmHg no máximo. A curva e seus coeficientes são aproximações.
+  function spontaneous(s, production, pcMin, pcMax, vtMax, alveolarMax) {
+    const a = clamp((s.vo2 - s.vo2rest) / Math.max(1, s.vo2max - s.vo2rest), 0, 1);
+    const capacity = clamp((s.vo2kg - 40) / 40, 0, 1);
+    const compensation = clamp((a - 0.55) / 0.45, 0, 1);
+    const target = 40 - 1.7*a - (6 - 2.4*capacity)*compensation - 3.2*s.altitude/1000;
+    const va = Math.min(production / clamp(target, pcMin, pcMax), 55 * alveolarMax);
+    // Blackie et al. (PMID 1905613), 231 adultos em bicicleta. Distribuir
+    // VA entre FR e VT com maior participação da frequência em esforço alto.
+    // Ajustes suaves de porte e idade, sem medir a capacidade vital.
+    const ref = s.sex === 'F' ? 1.92 * (s.height / 164)**1.4 : 2.70 * (s.height / 176)**1.4;
+    const vtRef = ref * (1 - 0.003*Math.max(0, s.age - 40));
+    const vaRef = 36.1 * (vtRef - deadSpace({...s, vt:vtRef}));
+    const ratio = va / vaRef;
+    const rate = 36.1 * ratio ** (0.38 + 0.22*Math.max(0, 1 - 1/ratio));
+    const minBreath = 0.28 - deadSpace({...s, vt:0.28});
+    const fr = clamp(Math.min(Math.max(12, rate, va / alveolarMax), va / minBreath), 7, 55);
+    return breaths(s, va, fr, vtMax);
+  }
+  function breaths(s, va, fr, vtMax) {
+    const volume = va / fr + 0.0022 * pbw(s);
+    // Inversão de VA/FR = VT − VD(VT), incluindo a expansão das vias aéreas.
+    const vt = clamp(volume > 0.5 ? (volume - 0.03) / 0.94 : volume, 0.28, vtMax);
+    return {fr,vt};
+  }
   function ventilate(s) {
     const {pcMin, pcMax, vtMax, alveolarMax} = limits(s);
     const va = s.fr * (s.vt - deadSpace(s));
     const production = 0.863 * s.vo2 * s.rq;
+    if(individual(s)) return spontaneous(s, production, pcMin, pcMax, vtMax, alveolarMax);
     const pc = production / Math.max(0.01, va);
     if(pc >= pcMin && pc <= pcMax && s.vt <= vtMax && s.fr <= 55)
       return {fr:s.fr, vt:s.vt};
@@ -77,10 +107,7 @@
     const targetVA = production / clamp(pc, pcMin, pcMax);
     const scaled = s.fr * (targetVA / Math.max(0.01, va)) ** 0.30;
     const fr = clamp(Math.max(scaled, targetVA / alveolarMax), 7, 55);
-    const volume = targetVA / fr + 0.0022 * pbw(s);
-    // Inversão de VA/FR = VT − VD(VT), incluindo a expansão das vias aéreas.
-    const vt = clamp(volume > 0.5 ? (volume - 0.03) / 0.94 : volume, 0.28, vtMax);
-    return {fr,vt};
+    return breaths(s, targetVA, fr, vtMax);
   }
   const pressure = (altitude=0) => 760 * (1 - 2.25577e-5 * altitude) ** 5.25588;
   function acidBase(s, paCO2) {

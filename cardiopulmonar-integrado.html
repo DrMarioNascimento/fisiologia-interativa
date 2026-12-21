@@ -944,10 +944,11 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 .app .dashboard-grid .graph-label span[class^="c-"]::before{content:"";display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffffffc9 0%,currentColor 38%,currentColor 63%,#14242f 100%);box-shadow:0 1px 3px #0007}
 .app .dashboard-grid .graph-label .legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 @media(max-width:760px){.app .dashboard-grid{padding:10px;gap:12px}.app .dashboard-grid>.graph-block{padding:10px;gap:8px}.app .dashboard-grid canvas{height:245px!important}.app .dashboard-grid .graph-label{font-size:.81rem}}
-</style><script src="ef-gases.js?v=20261221-p1"></script>
-<script src="ef-resistido.js?v=20261221-p1"></script>
-<script src="ef-perfil.js?v=20261221-p1"></script>
-<script src="ef-perfil-ui.js?v=20261221-p1"></script>
+</style><script src="ef-gases.js?v=20261221-p2"></script>
+<script src="ef-resistido.js?v=20261221-p2"></script>
+<script src="ef-ciclo.js?v=20261221-p2"></script>
+<script src="ef-perfil.js?v=20261221-p2"></script>
+<script src="ef-perfil-ui.js?v=20261221-p2"></script>
 </head>
 <body>
 <div id="uxFeedback" class="ux-feedback">Atualizado em tempo real</div>
@@ -2304,7 +2305,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       'Teste de carga máxima':'max','Atleta (maratona, submáximo)':'marathon','Atleta de endurance no máximo':'athlete',
       'Resistido leve':'resLight','Resistido moderado':'resMedium','Resistido pesado':'resHeavy','Resistido personalizado':'resCustom'
     };
-    let activeReference=null,initialCirculation=null;
+    let activeReference=null,initialCirculation=null,referenceESV=null;
     const depthToVt=(d,s)=>0.2+(Math.max(3,s.vt)-0.2)*Math.pow(clamp((d-20)/80,0,1),2.5);
     function applyPreset(name,selected=null){
       const source=statePresets[name] || (name==='Resistido personalizado' && statePresets['Resistido moderado']);
@@ -2337,6 +2338,9 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         if(lab && def) lab.textContent=`${Number.isInteger(v)?v:fmtBR(v,1)} ${def[5]}`;
       });
       initialCirculation=snap?solveCirculation(model.params):null;
+      // Calcular uma vez por cenário. A mesma integração do loop inclui a
+      // pressão torácica no VSF de referência, inclusive durante a Valsalva.
+      referenceESV=snap?EFCiclo.referenceBeat(snap).esv:null;
       model.flowSmooth.rv=null;
       model.flowSmooth.co=null;
       if(typeof steadyState === 'function' && !model.params.breathHold) model.params.paCO2Set=steadyState({...model.params}).paCO2;
@@ -2467,10 +2471,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     function linkedState(p){
       const s=activeReference,b=initialCirculation,c=solveCirculation(p),gas=EFGases;
       const co=clamp(s.q*c.co/b.co,.5,Math.max(s.q,Math.min(42,p.hr*0.22)));
-      const frac=clamp((s.hr-s.hrRest)/(s.hrMax-s.hrRest),0,1);
-      const ees=(2.35+1.7*Math.sqrt(frac))/(s.svMax/109.5)*(1+.3*clamp((s.hr-70)/110,0,1));
-      const esvRef=10+(1.055-.07*frac**3)*(s.pam-(s.thoracicLoad||0))/ees;
-      const sv=co*1000/p.hr,esv=Math.max(10,esvRef+c.esv-b.esv),edv=esv+sv;
+      const sv=co*1000/p.hr,esv=Math.max(10,referenceESV+(c.esv-b.esv)),edv=esv+sv;
       const pas=Math.max(10,s.pas+(c.pas-b.pas)),pad=clamp(s.pad+(c.pad-b.pad),5,pas-1);
       const rap=Math.max(0,s.rap+(c.rap-b.rap)),pam=pad+(pas-pad)/3;
       const vt=depthToVt(p.breathDepth,s),fr=p.fr;
@@ -2481,7 +2482,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       const po2Pulm=g.pAO2,paO2=clamp(g.paO2+(loss(baseEff)-loss(eff)),0,po2Pulm);
       const saO2=gas.sat(paO2,g.p50),caO2=gas.content(s.hb,saO2,paO2);
       const floor=gas.content(s.hb,15,gas.po2FromSat(15,g.p50));
-      const avO2=Math.max(0,Math.min(demand/(10*co),caO2-floor,(s.trained?.85:.77)*caO2));
+      const avO2=Math.max(0,Math.min(demand/(10*co),caO2-floor,s.extractionCeiling*caO2));
       const cvO2=caO2-avO2,vo2=co*10*avO2,pvO2=gas.po2FromContent(cvO2,s.hb,g.p50,paO2);
       const ex=clamp(p.exerciseDrive||0,0,1);
       const lap=rap-thr+5+.35*Math.max(0,55-p.contractility);
@@ -2699,7 +2700,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         if(v.pas>=200 || v.pad>=120) al.push('Pressão elevada neste instante do modelo (PAS ≥ 200 ou PAD ≥ 120 mmHg). A pressão pode oscilar bastante durante a repetição.');
         if(v.pam<60 || v.co<2) al.push('Colapso circulatório: PAM abaixo de 60 mmHg ou DC abaixo de 2 L/min não mantêm a perfusão dos órgãos.');
         if(v.vo2<.8*(activeReference?.vo2rest??250)) al.push('VO₂ abaixo da demanda de repouso estimada.');
-        if(v.supplyLimited) al.push(`A oferta de O₂ não atende à demanda: a extração chegou ao limite do perfil (${model.params.trained?'~85% no atleta de endurance':'~77% no adulto não treinado'}) ou à SvO₂ mínima de ~15%.`);
+        if(v.supplyLimited) al.push(`A oferta de O₂ limitou o consumo. A extração atingiu o teto do perfil (${fmtBR(100*(activeReference?.extractionCeiling??profileOf(pr).extractionMax),1)}%) ou a SvO₂ chegou ao mínimo de 15%.`);
         const pl=document.getElementById('profileLabel'); if(pl) pl.textContent = activeReference ? (activeReference.custom?'Perfil personalizado':activeReference.trained?'Atleta de endurance':'Adulto de referência')+' · '+activeReference.mass+' kg' : 'Caso independente do perfil';
         if(pr.fr>0 && ((v.va??99) < 1.5 || v.paCO2>=70) && !pr.breathHold) al.push('Hipoventilação extrema com hipercapnia grave: em regime estável seria incompatível com a vida; PaCO₂ e PaO₂ aparecem no limite do modelo.');
         if(pr.fr===0 && !pr.breathHold) al.push('Sem ventilação: apneia mantida é incompatível com a vida; PaCO₂ e PaO₂ aparecem no limite do modelo.');

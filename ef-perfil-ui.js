@@ -114,7 +114,7 @@
    const launch=$('open');
    const fmt=(n,d=0)=>Number.isFinite(n)?Number(n.toFixed(d)).toLocaleString('pt-BR',{maximumFractionDigits:d}):'—';
    const fieldInfo={
-     sex:['Sexo de referência',{ref:'Padrão',F:'Feminino',M:'Masculino'}],
+     sex:['Sexo de referência',{ref:'Padrão do caderno',F:'Feminino',M:'Masculino'}],
      age:['Idade','anos'],mass:['Massa corporal','kg'],height:['Estatura','cm'],
      training:['Nível de treino',{base:'Sem treino',active:'Ativo',trained:'Treinado'}],
      sport:['Modalidade',{mixed:'Mista',endurance:'Endurance',strength:'Força'}],
@@ -176,7 +176,7 @@
          <div class="section"><button id="example">Usar exemplo de atleta · 72 kg</button><button id="baseline">Partir do adulto de 70 kg</button></div>
          <p class="note">Use dados fictícios. O perfil fica salvo neste navegador e vale para os simuladores compatíveis. As estimativas servem para estudo, sem finalidade de diagnóstico ou prescrição.</p>
          <div class="grid">${basic.map(field).join('')}</div>
-         <p class="note">O sexo orienta as estimativas automáticas em <strong class="light">Avançado</strong>. Em <strong class="light">Exercício</strong>, escolha o esforço e o que manter constante.</p>
+         <p class="note">Escolha <strong class="light">Feminino</strong> ou <strong class="light">Masculino</strong> para individualizar pressão, fluxo e ventilação. O padrão mantém as referências do caderno.</p>
        </div>
        <div id="advanced" hidden>
          <div class="section"><p class="note">Edite as estimativas ou apague um valor para voltar ao automático.</p><button id="auto">Voltar às estimativas</button></div>
@@ -246,7 +246,7 @@
          note=key==='marathon'?'A simulação de maratona usa 80% do VO₂máx do perfil em edição.':'Este teste máximo usa a capacidade do perfil em edição.';
          note+=' Para usar o exemplo de 72 kg, selecione o atleta em Básico e volte a escolher a condição.';
        }else if(aerobic.includes(key)){
-         note=cycle?'A potência no cicloergômetro é a mesma ao comparar perfis. A demanda de O₂ é uma estimativa didática, sem finalidade de prescrição.':
+         note=cycle?'A potência no cicloergômetro é a mesma ao comparar perfis. A massa e o treino aeróbio influenciam o custo estimado de O₂.':
           $('mode').value==='absolute'?'A demanda de O₂ em mL/min é a mesma ao comparar perfis. O consumo relativo varia com a massa corporal.':
           'A fração da reserva de VO₂ é a mesma ao comparar perfis. A reserva é a diferença entre o consumo máximo e o de repouso.';
        }else note='Escolha uma intensidade aeróbia para comparar condições de esforço ou um exercício resistido para explorar uma série.';

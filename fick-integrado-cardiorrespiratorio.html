@@ -253,10 +253,10 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
 .fick-graph-note{color:#adc5d7;font-size:.78rem;line-height:1.45;margin:8px 0}
 .graph-legend{align-items:center}.graph-legend .item{max-width:100%;min-width:0}
 @media(max-width:760px){#barGraph{height:490px!important}dialog #barGraph{height:clamp(380px,72vh,510px)!important}}
-</style><script src="ef-gases.js?v=20261221-p1"></script>
-<script src="ef-resistido.js?v=20261221-p1"></script>
-<script src="ef-perfil.js?v=20261221-p1"></script>
-<script src="ef-perfil-ui.js?v=20261221-p1"></script>
+</style><script src="ef-gases.js?v=20261221-p2"></script>
+<script src="ef-resistido.js?v=20261221-p2"></script>
+<script src="ef-perfil.js?v=20261221-p2"></script>
+<script src="ef-perfil-ui.js?v=20261221-p2"></script>
 </head>
 <body>
   <h1>Fick Integrado</h1>
@@ -876,7 +876,13 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
     const metricsConfig=[['VO₂ absoluto','vo2Abs','L/min'],['VO₂ relativo','vo2Rel','mL/kg/min'],['Q / débito cardíaco','q','L/min'],['Δ a-v O₂','delta','mL/dL'],['CaO₂','cao2','mL/dL'],['CvO₂','cvo2','mL/dL'],['SaO₂','sao2','%'],['SvO₂','svo2','%']];
     const sliderConfig=[['debitoCardiaco','Débito cardíaco',Q_MIN,Q_MAX,0.01,2],['hemoglobina','Hemoglobina',5,20,0.1,1],['sao2','SaO₂',30,99.9,0.1,1],['pao2','PaO₂',30,150,0.1,1],['svo2','SvO₂',15,99,0.1,1],['pvo2','PvO₂',5,100,0.1,1],['massa','Massa corporal',45,110,1,0],['extracao','Extração tecidual',5,85,0.1,1],['demanda','Demanda metabólica',0.5,28,0.01,2]];
     const columnMap={hemoglobina:'col-left',sao2:'col-left',pao2:'col-left',debitoCardiaco:'col-mid',massa:'col-mid',demanda:'col-mid',svo2:'col-right',pvo2:'col-right',extracao:'col-right'};
-    function clamp(v,min,max){return Math.max(min,Math.min(max,v))} function formatPt(v,d=1){return Number(v).toFixed(d).replace('.',',')}
+    function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+    // Eliminar apenas o ruído numérico da inversão da curva de O₂ antes de
+    // arredondar o visor. Os cálculos conservam a precisão completa.
+    function formatPt(v,d=1){
+      const scale=10**d;
+      return (Math.round(Number((v*scale).toPrecision(11)))/scale).toFixed(d).replace('.',',');
+    }
     // As duas direções da curva de dissociação usam a mesma P50 do cenário.
     const o2Content=EFGases.content;
     const satFromPO2=p=>EFGases.sat(p,model.p50);
@@ -911,7 +917,7 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       }
       return clamp(interpolate(guide,vo2,'vo2','q'),Q_MIN,qHeartMax());
     }
-    // O VO₂ segue a demanda; a extração ajusta-se ao fluxo e ao CaO₂ até o limite (~85%), a partir do qual o VO₂ fica limitado pela oferta.
+    // O VO₂ segue a demanda; a extração ajusta-se ao fluxo e ao CaO₂ até o limite de cada perfil, a partir do qual o VO₂ fica limitado pela oferta.
     function eMax(){return Math.min(model.eMaxProfile||0.77,1-o2Content(model.hemoglobina,15,po2FromSat(15))/calcCaO2())}
     function solveFromDemand(){
       const ca=calcCaO2(),em=eMax(),qLow=model.vo2Target/(ca*E_MIN*10);
@@ -995,7 +1001,7 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       notes=[...(s.warnings||[])];
       Object.assign(model,{hemoglobina:s.hb,massa:s.mass,pao2:s.paO2,p50:s.p50,debitoCardiaco:s.q,
         hrRest:s.hrRest,hrMax:s.hrMax,svMax:s.svMax,beat:s.resistance?s.hr:0,endurance:s.trained,
-        eMaxProfile:s.trained?0.85:0.77,vo2Target:s.demand,demanda:s.demand/(MET*s.mass),
+        eMaxProfile:s.extractionCeiling,vo2Target:s.demand,demanda:s.demand/(MET*s.mass),
         supplyLimited:s.vo2<s.demand-1});
       calcCaO2();
       Object.assign(model,{pvo2:s.pvO2,svo2:s.svO2,extracao:100*s.dav/s.caO2});
