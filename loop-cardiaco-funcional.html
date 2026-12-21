@@ -931,9 +931,9 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     els.paVal.textContent = `${fmt(r.pas)}/${fmt(r.pad)}`;
     els.pdfVal.textContent = fmt(r.pdf);
     els.eaVal.textContent = fmt(r.ea,1);
-    els.fVs.textContent = `${fmt(r.sv)} mL = ${fmt(r.edv)} − ${fmt(r.esv)} mL`;
-    els.fEf.textContent = `${fmt(r.ef)}% = ${fmt(r.sv)} / ${fmt(r.edv)} × 100`;
-    els.fDc.textContent = `${fmt(r.co,1)} L/min = ${fmt(p.fc)} × ${fmt(r.sv)} / 1000`;
+    els.fVs.textContent = `${fmt(r.sv)} mL ≈ ${fmt(r.edv)} − ${fmt(r.esv)} mL`;
+    els.fEf.textContent = `${fmt(r.ef)}% ≈ ${fmt(r.sv)} / ${fmt(r.edv)} × 100`;
+    els.fDc.textContent = `${fmt(r.co,1)} L/min ≈ ${fmt(p.fc)} × ${fmt(r.sv)} / 1000`;
     els.fCpl.textContent = `Pressão sistólica final ≈ ${fmt(r.pes)} mmHg · Ees efetiva ${fmt(r.Ees,1)}${r.Ees > p.ees + 0.05 ? ' (com efeito escada)' : ''} · Ea ${fmt(r.ea,1)} mmHg/mL · Ea/Ees ${fmt(r.ea/r.Ees,2)}`;
 
     const s = fmt; const T = r.T;
@@ -965,12 +965,12 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     const w = [];
     if(!r.ejected || r.sv < 20) w.push('volume sistólico muito baixo: o ventrículo quase não consegue abrir a valva aórtica');
     if(r.ef > 85) w.push('fração de ejeção acima do limite fisiológico (~85%)');
-    if(r.pas > 220 || r.pad > 130) w.push('pressão arterial acima da faixa compatível com o organismo');
+    if(r.pas > 220 || r.pad > 130) w.push('pressão arterial acima da faixa usual neste modelo');
     if(r.pas < 75) w.push('pressão arterial sistólica muito baixa (perfusão comprometida)');
     if(r.pdf > 25) w.push('pressão diastólica final muito alta (congestão pulmonar)');
     if(r.edv < 60) w.push('enchimento ventricular insuficiente (VDF muito baixo)');
     if(r.co < 2.5) w.push('débito cardíaco muito baixo (choque)');
-    if(r.co > 25) w.push('débito cardíaco acima do alcançado mesmo por atletas');
+    if(r.co > 25) w.push('débito cardíaco acima da faixa prevista para o adulto não treinado deste modelo');
     if(els.warn){
       els.warn.hidden = !w.length;
       els.warn.innerHTML = w.length ? `<strong>Fora da faixa fisiológica:</strong> ${w.join('; ')}. Combine os controles de forma mais moderada.` : '';

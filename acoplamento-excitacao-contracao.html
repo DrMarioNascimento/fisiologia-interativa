@@ -223,7 +223,7 @@ canvas{border:1px solid #d7e1ec;border-radius:16px;box-shadow:inset 0 1px 0 rgba
   const getStage = f => stages.find(s => f >= s.start && f <= s.end) || stages[0];
 
   // Modelo esquemático (tempo didático, sem escala em ms).
-  // Placa motora tudo ou nada: abaixo do limiar não há PA muscular, Ca²⁺ nem encurtamento.
+  // O potencial de placa é graduado. O potencial de ação muscular segue a lei do tudo ou nada.
   const plateBlocked = () => activePreset==="curare" || activePreset==="botulismo";
   const tetanusToxin = () => activePreset==="tetano";
   const ryrBlocked = () => activePreset==="semca";
@@ -366,7 +366,7 @@ ctx.save();const g=ctx.createRadialGradient(x-r*.35,y-r*.4,.5,x,y,r);g.addColorS
       if(i>=4){
         v.name=["Potencial de placa abaixo do limiar","Túbulos T sem despolarização","RyR1 fechado: sem liberação de Ca²⁺","Sem pontes cruzadas","Músculo em repouso"][i-4];
         v.desc=curare?"O curare é antagonista competitivo dos receptores nicotínicos: a ACh chega, mas o potencial de placa não atinge o limiar.":"A toxina botulínica impede a liberação de ACh: o potencial de placa é mínimo e não atinge o limiar.";
-        v.signal="Sem PA muscular"; v.signalDesc="A placa motora é tudo ou nada: abaixo do limiar não há PA no sarcolema, o DHPR não abre o RyR1 e o Ca²⁺ permanece basal.";
+        v.signal="Sem PA muscular"; v.signalDesc="O potencial de placa é graduado. Se a despolarização não atinge o limiar, não há PA muscular. O RyR1 não se abre e o Ca²⁺ permanece basal.";
         v.effect="Paralisia flácida"; v.effectDesc="A maquinaria contrátil está íntegra, mas não recebe o comando: sem Ca²⁺ na troponina C, sem força.";
       }
     } else if(tetanusToxin()){

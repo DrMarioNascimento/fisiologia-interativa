@@ -513,6 +513,14 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
   const caCard = document.getElementById("caCard");
   const eventCard = document.getElementById("eventCard");
   const timelineSteps = [...document.querySelectorAll('.timeline-step')];
+  const baselineLabels = timelineSteps.map(el => el.textContent);
+  const rigorLabels = {
+    7: {text:'Sem ATP, a miosina continua ligada à actina', short:'Sem ATP'},
+    8: {text:'SERCA inativa, sem relaxamento', short:'Rigor mantido'}
+  };
+  function graphStageLabel(st){
+    return rigorMode() && rigorLabels[st.timeline] ? rigorLabels[st.timeline].short : st.short;
+  }
 
   const TOTAL = 900;
   const STD_COLORS = {
@@ -688,7 +696,7 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
   // Estágios que não ocorrem no estado selecionado.
   function skippedStages(){
     if (noExcitation()) return [1,2,3,4,5,6,7,8];
-    if (rigorMode()) return [7,8];
+    // No rigor, as etapas finais descrevem o bloqueio em vez dos eventos normais.
     if (tetanoMode()) return [8];
     return [];
   }
@@ -755,6 +763,8 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
   function updateTimeline(idx){
     const skipped = skippedStages();
     timelineSteps.forEach((el, i) => {
+      const text = rigorMode() && rigorLabels[i] ? rigorLabels[i].text : baselineLabels[i];
+      if (el.textContent !== text) el.textContent = text;
       el.classList.toggle('active', i === idx);
       el.classList.toggle('skipped', skipped.includes(i));
     });
@@ -1025,12 +1035,12 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
         gctx.fillStyle = skipped.includes(i) ? '#6b8193' : st.color;
         gctx.font = '12px Inter, Arial';
         const stepCycle = [0, 14, 28];
-        stageAnnotation(gctx,stageBoxes,st.short,sx+2,548,x0,x0+w,3,14);
+        stageAnnotation(gctx,stageBoxes,graphStageLabel(st),sx+2,548,x0,x0+w,3,14);
       }
     });
 
     const cur = getStage(frame);
-    if (labelsToggle.checked && MOB){ gctx.fillStyle = cur.color; gctx.font = `${fs(12)}px Inter, Arial`; gctx.fillText(cur.short, x0, 572); }
+    if (labelsToggle.checked && MOB){ gctx.fillStyle = cur.color; gctx.font = `${fs(12)}px Inter, Arial`; gctx.fillText(graphStageLabel(cur), x0, 572); }
     const cs = x0 + (cur.start/TOTAL)*w, ce = x0 + (cur.end/TOTAL)*w;
     gctx.fillStyle = cur.color + '16'; gctx.fillRect(cs, 84, ce - cs, h+20);
 

@@ -585,13 +585,17 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
 </div>
 
 <div class="quick" id="quickStates">
-  <strong style="margin-right:4px" id="profileLabel">Estados rápidos (perfil: adulto não treinado):</strong>
+  <strong style="margin-right:4px" id="profileLabel">Estados rápidos</strong>
   <button data-preset="rest">Repouso</button>
   <button data-preset="light">Exercício leve</button>
   <button data-preset="moderate">Exercício moderado</button>
   <button data-preset="vigorous">Exercício intenso</button>
   <button data-preset="intense">Esforço máximo (não treinado)</button>
+  <button data-preset="marathon">Atleta (maratona, submáximo)</button>
   <button data-preset="athlete">Atleta de endurance no máximo</button>
+  <button data-preset="resLight">Resistido leve</button>
+  <button data-preset="resMedium">Resistido moderado</button>
+  <button data-preset="resHeavy">Resistido pesado</button>
   <button data-preset="hf">Insuficiência cardíaca</button>
   <button data-preset="anemia">Anemia</button>
   <button data-preset="normal">Normalizar</button>
@@ -777,7 +781,7 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
 </div>
 
 <div class="interpret-block">
-  <div class="interpret-title">Como interpretar</div><p>Para o adulto não treinado de 70 kg, os exercícios leve, moderado e intenso utilizam cerca de 32%, 44% e 77% da reserva de VO₂, respectivamente. O esforço máximo corresponde a 3,10 L/min.</p>
+  <div class="interpret-title">Como interpretar</div><p id="scenarioText"></p><p>Para o adulto não treinado de 70 kg, os exercícios leve, moderado e intenso utilizam cerca de 32%, 44% e 77% da reserva de VO₂, respectivamente. O esforço máximo corresponde a 3,10 L/min.</p>
   <div class="interpret-text">
     <b>Equação de Fick:</b> este simulador usa a relação <b>VO2 = Q × Δ a-v O₂ × 10</b>, em que <b>Q</b> representa o débito cardíaco em L/min e <b>Δ a-v O₂</b> representa a diferença arteriovenosa de oxigênio em mL/dL.
     <b>Débito cardíaco:</b> quanto maior o fluxo sanguíneo enviado aos tecidos, maior tende a ser o potencial de oferta de oxigênio.
@@ -850,12 +854,12 @@ const satCard=document.getElementById('satCard');
 const pao2Card=document.getElementById('pao2Card');
 const altEquationMain=document.getElementById('altEquationMain');
 
-let VO2=250, Q=5.0, DAV=5.0, MASS=70, HB=15.0, SaO2=97.7, SvO2=75, PaO2=100, PvO2=40, advancedMode=false;
+let VO2=250, Q=5.0, DAV=5.0, MASS=70, HB=15.0, SaO2=97.7, SvO2=75, PaO2=93, PvO2=40, advancedMode=false;
 // Limites fisiológicos compartilhados com os demais simuladores de Fick do site.
 const Q_MIN=2.0, DAV_MIN=2.0, SVO2_FLOOR=15, VO2_BASAL_MIN=150, VO2_REL_RECORD=90;
 // Perfis: o não treinado (padrão) extrai até ~77% do O₂ e tem DC máximo ~21 L/min (FC 190 × VS ~110 mL);
-// o atleta de endurance extrai até ~85% e alcança DC ~35 L/min (VS ~180 mL).
-const PROFILES={untrained:{emax:0.77,qmax:21.0,label:'adulto não treinado'},athlete:{emax:0.85,qmax:35.0,label:'atleta de endurance'}};
+// o atleta de endurance extrai até ~85% e alcança DC de 32 L/min (VS ~168 mL).
+const PROFILES={untrained:{emax:0.77,qmax:20.805,label:'adulto não treinado'},athlete:{emax:0.85,qmax:32.0,label:'atleta de endurance'}};
 let PROFILE='untrained';
 const prof=()=>PROFILES[PROFILE];
 let Q_MAX=PROFILES.untrained.qmax;
@@ -938,7 +942,7 @@ function updateActiveButtons(){
         : '0 2px 7px rgba(18,42,66,.06), inset 0 1px 0 rgba(255,255,255,.9)';
     }
   });
-  quickButtons.forEach(btn=>btn.classList.toggle('active', false));
+  
 }
 
 function syncDisabled(){
@@ -997,6 +1001,7 @@ function derive(){
 function renderLabels(){
   davRange.max = (Math.floor(davMax()*100)/100).toFixed(2);
   vo2Range.value = VO2;
+  qRange.max = Q_MAX.toFixed(1);
   qRange.value = Q;
   davRange.value = DAV;
   massRange.value = MASS;
@@ -1490,7 +1495,7 @@ sctx.fillText=function(text,x,y,...rest){const str=String(text),parts=str.split(
 
 function render(){
   derive();
-  const pl=document.getElementById('profileLabel'); if(pl) pl.textContent=`Estados rápidos (perfil: ${prof().label}):`;
+  const pl=document.getElementById('profileLabel'); if(pl) pl.textContent=`Estados rápidos · ${prof().label} · ${MASS} kg`;
   syncDisabled();
   renderLabels();
   updateEquation();
@@ -1508,9 +1513,15 @@ function pause(){
   running=false;
   if(raf) cancelAnimationFrame(raf);
 }
+function clearScenario(){
+  quickButtons.forEach(btn=>btn.classList.remove('active'));
+  document.getElementById('scenarioText').textContent='';
+}
+[vo2Range,qRange,davRange,massRange,hbRange,sao2Range,svo2Range,pao2Range].forEach(el=>el.addEventListener('input',clearScenario));
 function resetAll(){
+  clearScenario();
   pause();
-  VO2=250; Q=5.0; DAV=5.0; MASS=70; HB=15.0; PaO2=100; PROFILE='untrained'; advancedMode=false; advancedModeToggle.checked=false; solveFor='vo2'; syncReq();
+  VO2=250; Q=5.0; DAV=5.0; MASS=70; HB=15.0; PaO2=93; PROFILE='untrained'; advancedMode=false; advancedModeToggle.checked=false; solveFor='vo2'; syncReq();
   document.querySelector('input[name="solveFor"][value="vo2"]').checked=true;
   setNotice('');
   updateActiveButtons();
@@ -1527,6 +1538,7 @@ function loop(ts){
 
 function applyPreset(name){
   quickButtons.forEach(btn=>btn.classList.toggle('active', btn.dataset.preset===name));
+  document.getElementById('scenarioText').textContent=['resLight','resMedium','resHeavy'].includes(name) ? 'De acordo com o perfil de carga, a FC e o volume sistólico podem variar em sentidos opostos. No resistido, leve, moderado e pesado descrevem a carga muscular. As leituras ilustram a fase de força de uma repetição e não representam médias da série. O VO₂ indica apenas a parcela aeróbia da demanda.' : (name==='athlete'||name==='marathon')?'Atleta de endurance de 72 kg. O ritmo de maratona representa 80% do VO₂máx de 5,10 L/min neste exemplo.':'';
   // Estados definidos por Hb, PaO₂, Q e Δ a-v O₂; VO₂, SaO₂, SvO₂ e CvO₂ são sempre calculados (Fick fechado).
   const P={
     rest:    {Q:5.0,  DAV:5.0,  MASS:70, HB:15.0, PaO2:93},
@@ -1534,12 +1546,16 @@ function applyPreset(name){
     moderate:{Q:12.0, DAV:12.5, MASS:70, HB:15.0, PaO2:95},
     vigorous:{Q:17.5, DAV:14.0, MASS:70, HB:15.0, PaO2:100},
     intense: {Q:20.5, DAV:3100/(20.5*10), MASS:70, HB:15.0, PaO2:103},
-    athlete: {Q:32.0, DAV:16.5, MASS:72, HB:15.0, PaO2:95},
+    marathon: {Q:27.2, DAV:15, MASS:72, HB:15, PaO2:89},
+    athlete: {Q:32, DAV:15.9375, MASS:72, HB:15, PaO2:88},
+    resLight: {Q:7.5, DAV:6, MASS:70, HB:15, PaO2:93},
+    resMedium:{Q:8, DAV:8.75, MASS:70, HB:15, PaO2:92},
+    resHeavy: {Q:8, DAV:11.25, MASS:70, HB:15, PaO2:94},
     hf:      {Q:3.5,  DAV:7.7,  MASS:78, HB:13.0, PaO2:70},
     anemia:  {Q:7.0,  DAV:3.6,  MASS:70, HB:9.0,  PaO2:95},
     normal:  {Q:5.0,  DAV:5.0,  MASS:70, HB:15.0, PaO2:93}
   }[name];
-  if(P){ ({Q,DAV,MASS,HB,PaO2}=P); PROFILE=name==='athlete'?'athlete':'untrained'; solveFor='vo2'; VO2=Q*DAV*10; SvO2=venousFromContent(arterialContent()-DAV).svo2; syncReq(); }
+  if(P){ ({Q,DAV,MASS,HB,PaO2}=P); PROFILE=(name==='athlete'||name==='marathon')?'athlete':'untrained'; solveFor='vo2'; VO2=Q*DAV*10; SvO2=venousFromContent(arterialContent()-DAV).svo2; syncReq(); }
   document.querySelector(`input[name="solveFor"][value="${solveFor}"]`).checked=true;
   updateActiveButtons();
   setNotice('');

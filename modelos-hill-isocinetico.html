@@ -930,8 +930,8 @@ function updateReadouts(){
     document.getElementById('isoAmpOut').innerHTML=`<span class="iso-number">${fmt1(s.amp)}</span>`;
     document.getElementById('isoConditionType').textContent=s.condition;
 
-    eqMain.innerHTML=`<span style="color:#87d29e">Potência${s.action==='ecc'?' (absorvida)':''}</span> = <span style="color:#8cc9ee">Torque: ${fmt1(displayIsoTorque)}</span> × <span style="color:#edb0d7">Velocidade: ${fmt1(displayIsoVel)}</span> → <span style="color:#87d29e">${fmt1(displayIsoPower)}</span>`;
-    eqSub.textContent=`Velocidade imposta = ${fmt1(s.vel)} °/s | Torque = ativação × F(ângulo) × F(v) × braço de momento | Torque pico = ${fmt1(s.torquePeak)} | Torque médio = ${fmt1(s.torqueMean)} | Potência pico = ${fmt1(s.powerPeak)}. O torque concêntrico cai com a velocidade; o excêntrico é maior e varia pouco.`;
+    eqMain.innerHTML=`<span style="color:#8cc9ee">Torque ${fmt1(s.torque)}%</span> · <span style="color:#edb0d7">Velocidade ${fmt1(s.vel)} °/s</span> · <span style="color:#87d29e">Potência${s.action==='ecc'?' absorvida':''} ${fmt1(s.power)}%</span>`;
+    eqSub.textContent=`Potência = torque × velocidade angular (N·m × rad/s = W). O painel usa referências distintas para torque (% do máximo isométrico) e potência (% do máximo concêntrico). Na fase excêntrica, a potência instantânea é negativa. Os picos são apresentados em módulo.`;
   }
 }
 

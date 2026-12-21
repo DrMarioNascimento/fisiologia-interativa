@@ -275,7 +275,7 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
     <div class="top-col"><div class="top-title">Fluxo e demanda metabólica</div><div class="control-stack" id="col-mid"></div></div>
     <div class="top-col"><div class="top-title">Retorno venoso e extração</div><div class="control-stack" id="col-right"></div></div>
   </div>
-  <div class="states"><strong>Estados rápidos (perfil padrão: adulto não treinado):</strong><div id="states" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
+  <div class="states"><strong>Estados rápidos <span id="person"></span></strong><div id="states" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
   <div class="metrics-wide"><div class="panel-title" style="font-size:16px;margin:0 0 6px">Painel de variáveis</div><div class="panel-grid" id="metrics"></div></div>
   <div class="main-layout">
     <div class="panel">
@@ -858,14 +858,24 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       return 12.5+(d-2200)*3/650;
     }
     const referenceHeart={restKg:250/70,reference:true,svRest:5000/70,svMax:109.5};
+    // Duas âncoras do mesmo atleta, com VO₂ de repouso de 250 mL/min.
+    const endurance={hemoglobina:15,massa:72,restKg:250/72,qRest:5,svRest:100,svMax:32000/190,eMaxProfile:0.85,endurance:true};
+    // Durante a fase de força, variar a demanda isolada muda a extração.
+    // A FC de referência permanece constante ao explorar a relação Q = FC × VS.
+    function resistance(nome,vo2,q,fc,pao2,leitura){
+      return {nome,hemoglobina:15,massa:70,pao2,demanda:vo2/(70*3.5),qRest:5,beat:fc,flow:q,svMax:109.5,eMaxProfile:0.77,leitura};
+    }
     const stateProfiles={
       repouso:{nome:'Repouso',hemoglobina:15,pao2:93,massa:70,demanda:250/(70*3.5),qRest:5.0,...referenceHeart,eMaxProfile:0.77,leitura:'Em repouso (≈1 MET), um débito cardíaco de ~5 L/min e uma diferença arteriovenosa de ~5 mL/dL sustentam um VO₂ basal de ~250 mL/min, com extração de ~25%.'},
       exercicioLeve:{nome:'Exercício Leve',hemoglobina:15,pao2:95,massa:70,demanda:1150/(70*3.5),qRest:5.0,...referenceHeart,eMaxProfile:0.77,leitura:'No exercício leve (≈32% da reserva de VO₂ do adulto de 70 kg), o débito cardíaco e a extração periférica sobem juntos, elevando moderadamente o consumo de O₂.'},
       exercicioModerado:{nome:'Exercício Moderado',hemoglobina:15,pao2:95,massa:70,demanda:1500/(70*3.5),qRest:5.0,...referenceHeart,eMaxProfile:0.77,leitura:'No exercício moderado, o adulto não treinado de 70 kg utiliza cerca de 44% da reserva de VO₂ (VO₂máx de 3,10 L/min). A intensidade é relativa à capacidade individual. A extração chega a cerca de 63%.'},
       exercicioIntenso:{nome:'Exercício Intenso',hemoglobina:15,pao2:100,massa:70,demanda:2450/(70*3.5),qRest:5.0,...referenceHeart,eMaxProfile:0.77,leitura:'No exercício intenso, o adulto de 70 kg utiliza cerca de 77% da reserva de VO₂. Ainda há margem para elevar o fluxo e a extração até o esforço máximo.'},
       exercicioPesado:{nome:'Esforço máximo (não treinado)',hemoglobina:15,pao2:103,massa:70,demanda:3100/(70*3.5),qRest:5.0,...referenceHeart,eMaxProfile:0.77,leitura:'No esforço máximo de um adulto não treinado (~44 mL/kg/min), o débito cardíaco chega a ~20 L/min e a extração a ~75% (limite do perfil ~77%), com SvO₂ em torno de 25%.'},
-      atleta:{nome:'Atleta de resistência (maratona, esforço submáximo)',hemoglobina:15,pao2:100,massa:65,demanda:16.0,qRest:5.0,qSlope:6.0,svRest:100,svMax:175,eMaxProfile:0.85,leitura:'Na maratona o atleta trabalha em esforço submáximo (~80% de um VO₂máx de ~70 mL/kg/min): o grande volume sistólico permite débito cardíaco acima de 25 L/min e alto consumo de O₂.'},
-      atletaMax:{nome:'Atleta de endurance no máximo',hemoglobina:15,pao2:95,massa:75,demanda:20.0,qRest:5.0,qSlope:5.5,svRest:100,svMax:175,eMaxProfile:0.85,leitura:'No esforço máximo, o atleta de endurance (VO₂máx ~70 mL/kg/min) combina volume sistólico de ~175 mL, débito cardíaco acima de 30 L/min e extração de ~80% (limite do perfil ~85%).'},
+      atleta:{...endurance,nome:'Atleta (maratona, submáximo)',pao2:89,demanda:4080/(72*3.5),leitura:'O mesmo atleta de 72 kg corre a 80% do VO₂máx de 5,10 L/min. O fluxo e a extração ainda podem aumentar.'},
+      atletaMax:{...endurance,nome:'Atleta de endurance no máximo',pao2:88,demanda:5100/(72*3.5),leitura:'No teste máximo do atleta de 72 kg, o alto volume sistólico contribui para o débito de 32 L/min. O VO₂máx relativo é de cerca de 71 mL/kg/min.'},
+      resLeve:resistance('Resistido leve',450,7.5,96,93,'Na fase de força, o débito e a extração aumentam em relação ao repouso.'),
+      resModerado:resistance('Resistido moderado',700,8,118,92,'Na fase de força, a FC mais alta compensa o menor volume sistólico em relação à carga leve.'),
+      resPesado:resistance('Resistido pesado',900,8,140,94,'Na fase de força, a FC sobe e o volume sistólico cai. Com fluxo semelhante ao da carga moderada, o aumento do VO₂ requer maior extração.'),
       anemia:{nome:'Anemia',hemoglobina:9,pao2:100,massa:70,demanda:1.02,qRest:6.5,qSlope:5.5,svRest:80,svMax:112,eMaxProfile:0.77,leitura:'Na anemia, a redução da hemoglobina diminui o conteúdo arterial de O₂ mesmo com saturação preservada; o débito cardíaco em repouso sobe para manter a oferta.'},
       hipoxemia:{nome:'Hipoxemia',hemoglobina:15,pao2:55,massa:70,demanda:1.02,qRest:5.8,qSlope:5.5,svRest:70,svMax:108,eMaxProfile:0.77,leitura:'Na hipoxemia, a PaO₂ de 55 mmHg reduz a SaO₂ para ~88% (curva de dissociação) e o conteúdo arterial de oxigênio; o débito cardíaco sobe discretamente para compensar.'},
       choque:{nome:'Choque',hemoglobina:15,pao2:85,massa:70,demanda:1.02,qRest:2.8,qSlope:5.5,svRest:22,svMax:40,eMaxProfile:0.77,leitura:'No choque, a queda do débito cardíaco reduz a entrega de O₂ e obriga os tecidos a extrair uma fração muito maior do O₂ que chega.'}
@@ -886,24 +896,29 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
     function setVenousFromExtraction(E){const ca=calcCaO2(),cv=ca*(1-E);let lo=0.5,hi=Math.max(1,model.pao2);for(let i=0;i<60;i++){const m=(lo+hi)/2;if(o2Content(model.hemoglobina,satFromPO2(m),m)<cv)lo=m;else hi=m}model.pvo2=(lo+hi)/2;model.svo2=satFromPO2(model.pvo2);model.extracao=E*100}
     function calcCvO2(){return o2Content(model.hemoglobina,model.svo2,model.pvo2)}
     function vo2Rest(){return (model.restKg ?? MET)*model.massa}
-    function qHeartMax(){return Math.min(Q_MAX,FC_MAX*model.svMax/1000)}
-    function qForDemand(vo2){const q=model.qRest+(model.reference?deltaQ(vo2-vo2Rest()):model.qSlope*(vo2-vo2Rest())/1000),qm=qHeartMax();if(q>qm)notes.push(`Débito cardíaco máximo atingido (FCmáx ~${FC_MAX} bpm × VS máximo ≈ ${formatPt(qm,1)} L/min): acima disso só a extração pode aumentar.`);return clamp(q,Q_MIN,qm)}
+    function qHeartMax(){return Math.min(Q_MAX,(model.beat||FC_MAX)*model.svMax/1000)}
+    function qForDemand(vo2){
+      if(model.beat) return model.flow;
+      const d=vo2-vo2Rest();
+      const gain=model.endurance ? (d<=3830 ? d*22.2/3830 : 22.2+(d-3830)*4.8/1020)
+        : model.reference ? deltaQ(d) : model.qSlope*d/1000;
+      const q=model.qRest+gain,qm=qHeartMax();if(q>qm)notes.push(`Débito cardíaco máximo atingido (FCmáx ~${FC_MAX} bpm × VS máximo ≈ ${formatPt(qm,1)} L/min): acima disso só a extração pode aumentar.`);return clamp(q,Q_MIN,qm)}
     // O VO₂ segue a demanda; a extração ajusta-se ao fluxo e ao CaO₂ até o limite (~85%), a partir do qual o VO₂ fica limitado pela oferta.
     function eMax(){return Math.min(model.eMaxProfile||0.77,1-o2Content(model.hemoglobina,15,po2FromSat(15))/calcCaO2())}
     function solveFromDemand(){const ca=calcCaO2(),em=eMax();const qLow=model.vo2Target/(ca*E_MIN*10);if(model.debitoCardiaco>qLow){model.debitoCardiaco=Math.max(Q_MIN,qLow);notes.push(`Fluxo muito acima da demanda: a extração não cai abaixo de ~5%, então o débito foi limitado a ${formatPt(model.debitoCardiaco,1)} L/min.`)}let E=model.vo2Target/(model.debitoCardiaco*ca*10);model.supplyLimited=E>em;if(model.supplyLimited)notes.push('VO₂máx atingido: com o débito e a extração no limite do perfil (~77% no não treinado; ~85% no atleta de endurance), a oferta de O₂ não atende à demanda.');setVenousFromExtraction(clamp(E,E_MIN,em))}
     // Quando o aluno fixa o lado venoso (SvO₂, PvO₂ ou extração), o VO₂ passa a ser consequência e a demanda é relida.
     function adoptVenousState(){const ca=calcCaO2();const em=eMax();let E=1-calcCvO2()/ca;if(E<E_MIN||E>em){setVenousFromExtraction(clamp(E,E_MIN,em))}else model.extracao=E*100;model.supplyLimited=false;model.vo2Target=model.debitoCardiaco*ca*(model.extracao/100)*10;model.demanda=model.vo2Target/(MET*model.massa)}
     function updateFick(){fick.caO2=calcCaO2();fick.cvO2=calcCvO2();fick.deltaAvO2=fick.caO2-fick.cvO2;fick.vo2AbsolutoMlMin=model.debitoCardiaco*fick.deltaAvO2*10;fick.vo2AbsolutoLMin=fick.vo2AbsolutoMlMin/1000;fick.vo2Relativo=model.massa>0?fick.vo2AbsolutoMlMin/model.massa:0;return fick}
-    function heartEstimate(){const q=model.debitoCardiaco;let sv=q>=model.qRest?model.svRest+(model.svMax-model.svRest)*(1-Math.exp(-(q-model.qRest)/(model.reference ? 7/Math.log((model.svMax-model.svRest)/(model.svMax-100)) : 4))):model.svRest*Math.sqrt(q/model.qRest);const fc=clamp(q*1000/sv,40,FC_MAX);return{fc,sv:q*1000/fc}}
+    function heartEstimate(){const q=model.debitoCardiaco;if(model.beat)return {fc:model.beat,sv:1000*q/model.beat};let sv=q>=model.qRest?model.svRest+(model.svMax-model.svRest)*(1-Math.exp(-(q-model.qRest)/(model.reference ? 7/Math.log((model.svMax-model.svRest)/(model.svMax-100)) : 4))):model.svRest*Math.sqrt(q/model.qRest);const fc=clamp(q*1000/sv,40,FC_MAX);return{fc,sv:q*1000/fc}}
     function applySlider(k,v){
       notes=[];
-      if(k==='debitoCardiaco'){const qm=qHeartMax();if(v>qm){notes.push(`Débito cardíaco máximo para este perfil: FCmáx ~${FC_MAX} bpm × VS máximo ≈ ${formatPt(qm,1)} L/min.`);v=qm}model.debitoCardiaco=v;solveFromDemand();return}
+      if(k==='debitoCardiaco'){const qm=qHeartMax();if(v>qm){notes.push(`Limite de fluxo neste perfil com FC de ${model.beat||FC_MAX} bpm × VS máximo ≈ ${formatPt(qm,1)} L/min.`);v=qm}model.debitoCardiaco=v;solveFromDemand();return}
       if(k==='sao2'){model.pao2=clamp(po2FromSat(v),30,110);solveFromDemand();return}
       if(k==='pao2'){model.pao2=v;solveFromDemand();return}
       if(k==='svo2'){model.svo2=v;model.pvo2=po2FromSat(v);adoptVenousState();return}
       if(k==='pvo2'){model.pvo2=v;model.svo2=satFromPO2(v);adoptVenousState();return}
       if(k==='extracao'){setVenousFromExtraction(Math.min(v/100,eMax()));adoptVenousState();return}
-      if(k==='demanda'){model.demanda=v;model.vo2Target=v*MET*model.massa;model.debitoCardiaco=qForDemand(model.vo2Target);solveFromDemand();return}
+      if(k==='demanda'){model.demanda=v;model.vo2Target=v*MET*model.massa;if(!model.beat)model.debitoCardiaco=qForDemand(model.vo2Target);solveFromDemand();return}
       if(k==='massa'){model.massa=v;model.demanda=model.vo2Target/(MET*v);return}
       model[k]=v;solveFromDemand();
     }
@@ -917,12 +932,13 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       ['exercicioPesado','Esforço máximo (não treinado)'],
       ['atleta','Atleta (maratona, submáximo)'],
       ['atletaMax','Atleta de endurance no máximo'],
+      ['resLeve','Resistido leve'],['resModerado','Resistido moderado'],['resPesado','Resistido pesado'],
       ['anemia','Anemia'],
       ['hipoxemia','Hipoxemia'],
       ['choque','Choque']
     ]; document.getElementById('states').innerHTML=order.map(([k,l])=>`<button class="state-btn" data-state="${k}">${l}</button>`).join(''); document.querySelectorAll('.state-btn').forEach(btn=>btn.addEventListener('click',()=>applyState(btn.dataset.state)))}
     function updateStateButtons(){document.querySelectorAll('.state-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.state===activeState))}
-    function applyState(k){notes=[];const st=JSON.parse(JSON.stringify(stateProfiles[k]));delete st.nome;delete st.leitura;Object.assign(model,{restKg:MET,reference:false},st);model.vo2Target=model.demanda*MET*model.massa;model.debitoCardiaco=Math.round(qForDemand(model.vo2Target)*10)/10;solveFromDemand(); activeState=k; updateStateButtons(); updateUI()}
+    function applyState(k){notes=[];const st=JSON.parse(JSON.stringify(stateProfiles[k]));delete st.nome;delete st.leitura;Object.assign(model,{restKg:MET,reference:false,beat:0,flow:0,endurance:false},st);model.vo2Target=model.demanda*MET*model.massa;model.debitoCardiaco=Math.round(qForDemand(model.vo2Target)*10)/10;solveFromDemand(); activeState=k; updateStateButtons(); updateUI()}
     function updateMetrics(){const map={vo2Abs:[fick.vo2AbsolutoLMin,2],vo2Rel:[fick.vo2Relativo,1],q:[model.debitoCardiaco,1],delta:[fick.deltaAvO2,2],cao2:[fick.caO2,2],cvo2:[fick.cvO2,2],sao2:[model.sao2,0],svo2:[model.svo2,0]}; Object.entries(map).forEach(([k,[v,d]])=>document.getElementById(`metric-${k}`).textContent=formatPt(v,d))}
     function updateSliderLabels(){sliderConfig.forEach(([k,_l,_min,_max,_step,d])=>{const suffix={debitoCardiaco:' L/min',hemoglobina:' g/dL',sao2:' %',pao2:' mmHg',svo2:' %',pvo2:' mmHg',massa:' kg',extracao:' %',demanda:' MET'}[k]||''; document.getElementById(`label-${k}`).textContent=formatPt(model[k],d)+suffix; document.getElementById(`slider-${k}`).value=model[k]}); document.getElementById('speedLabel').textContent=formatPt(document.getElementById('speed').value,1)+'x'}
     function buildDynamicTexts(){const tags=[],E=fick.deltaAvO2/fick.caO2*100,rel=fick.vo2Relativo,q=model.debitoCardiaco;
@@ -939,7 +955,9 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       else if(E<=70)tags.push('A extração periférica está aumentada, reduzindo o conteúdo venoso e ampliando a diferença arteriovenosa.');
       else tags.push('A extração periférica está alta, próxima do limite fisiológico (~77% no não treinado; ~85% no atleta de endurance).');
       let interpret='Pelo princípio de Fick, o VO₂ depende do débito cardíaco e da diferença arteriovenosa de O₂. ';
-      if(rel<3)interpret+='O consumo global de oxigênio está abaixo do repouso (1 MET ≈ 3,5 mL/kg/min). ';
+      if(model.beat)interpret+='A carga muscular não se deduz do VO₂. Aqui a FC fica fixa e a mudança isolada da demanda ajusta a extração até o limite de oferta. ';
+      else if(model.endurance)interpret+='Para comparar as duas condições do atleta, observe o fluxo de sangue e quanto O₂ se extrai por decilitro. ';
+      else if(rel<3)interpret+='O consumo global de oxigênio está abaixo do repouso (1 MET ≈ 3,5 mL/kg/min). ';
       else if(rel<4.5)interpret+='O consumo global de oxigênio é compatível com o repouso (≈1 MET = 3,5 mL/kg/min). ';
       else if(rel<20)interpret+='O consumo global de oxigênio corresponde a esforço leve a moderado. ';
       else if(rel<40)interpret+='O sistema está em alta demanda metabólica, com maior consumo de oxigênio. ';
@@ -1087,7 +1105,9 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
     syncToggleButton('btnToggleParticles','toggleParticles','Fluxo: ligado','Fluxo: desligado');
     syncToggleButton('btnToggleMito','toggleMito','Captação: ligada','Captação: desligada');
 
-    function updateUI(){updateFick(); updateSliderLabels(); updateMetrics(); updateTexts(); updateScene(); drawGraph()}
+    function updateUI(){
+      document.getElementById('person').textContent=(model.endurance?'· Atleta de endurance':model.beat?'· Adulto não treinado · Fase de força':model.reference?'· Adulto não treinado':'')+' · '+model.massa+' kg';
+      updateFick(); updateSliderLabels(); updateMetrics(); updateTexts(); updateScene(); drawGraph()}
     buildMetrics(); buildSliders(); buildStates(); applyState('repouso');
     if(window.ResizeObserver)new ResizeObserver(()=>drawGraph()).observe(document.getElementById('barGraph'));else window.addEventListener('resize',drawGraph);
     document.getElementById('btnStart').addEventListener('click',()=>{playing=true; updateUI()}); document.getElementById('btnPause').addEventListener('click',()=>{playing=false; updateUI()}); document.getElementById('btnReset').addEventListener('click',()=>{applyState(activeState||'repouso'); updateUI()}); document.getElementById('speed').addEventListener('input',updateUI); document.getElementById('toggleLabels').addEventListener('change',updateScene); document.getElementById('toggleParticles').addEventListener('change',updateScene); document.getElementById('toggleMito').addEventListener('change',updateScene);

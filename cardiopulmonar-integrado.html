@@ -1953,6 +1953,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 <div class="metric c-pad"><small>PAD</small><strong id="padVal">80</strong><em>mmHg</em></div>
 <div class="metric c-vco2"><small>VCO₂</small><strong id="vco2Val">200</strong><em>mL/min</em></div>
 <div class="metric c-vo2"><small>VO₂</small><strong id="vo2Val">250</strong><em id="vo2Unit">mL/min</em></div>
+<div class="metric c-avo2"><small>Δa-vO₂</small><strong id="davVal">5,00</strong><em>mL O₂/dL</em></div>
 <div class="metric c-rvs"><small>RVS</small><strong id="rvsVal">17,9</strong><em>mmHg·min/L</em></div>
 <div class="metric c-vco2"><small>RER (VCO₂/VO₂)</small><strong id="rerVal">0,80</strong><em>adimensional</em></div>
 </div>
@@ -2118,7 +2119,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       },
       {
         key: "aerob",
-        title: "Exercício aeróbio (perfil padrão: adulto não treinado)",
+        title: "Exercício aeróbio",
         items: [
           ["Aeróbio leve", {
             fr:20, breathDepth:76, hr:105, bloodVolume:70, venousTone:59, compliance:70, contractility:70, afterload:40, pulmEfficiency:95,
@@ -2137,9 +2138,13 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
             fr:40, breathDepth:96, hr:190, bloodVolume:72, venousTone:80, compliance:70, contractility:100, afterload:40, pulmEfficiency:95,
             metabolicVO2:3100, exerciseDrive:0.986274, thoracicLoad:0, metabolicAcidosis:1
           }],
+          ["Atleta (maratona, submáximo)", {
+            fr:36, breathDepth:97, hr:162, bloodVolume:84, venousTone:83, compliance:100, contractility:92, afterload:23, pulmEfficiency:97,
+            metabolicVO2:4080, exerciseDrive:0.814013254, thoracicLoad:0, metabolicAcidosis:0, trained:1, sustained:true
+          }],
           ["Atleta de endurance no máximo", {
-            fr:45, breathDepth:100, hr:190, bloodVolume:84, venousTone:92, compliance:100, contractility:100, afterload:24, pulmEfficiency:96,
-            metabolicVO2:5000, exerciseDrive:1, thoracicLoad:0, metabolicAcidosis:1, trained:1
+            fr:45, breathDepth:100, hr:190, bloodVolume:86, venousTone:93, compliance:100, contractility:100, afterload:24, pulmEfficiency:96,
+            metabolicVO2:5100, exerciseDrive:0.995289855, thoracicLoad:0, metabolicAcidosis:1, trained:1
           }],
           ["Recuperação", {
             fr:16, breathDepth:60, hr:95, bloodVolume:70, venousTone:56, compliance:70, contractility:66, afterload:40, pulmEfficiency:95,
@@ -2152,16 +2157,16 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         title: "Exercício resistido",
         items: [
           ["Resistido leve", {
-            fr:16, breathDepth:60, hr:96, bloodVolume:70, venousTone:66, compliance:70, contractility:70, afterload:42, pulmEfficiency:95,
-            metabolicVO2:450, exerciseDrive:0.05, thoracicLoad:1, metabolicAcidosis:0
+            fr:16, breathDepth:60, hr:96, bloodVolume:70, venousTone:66, compliance:70, contractility:70, afterload:39, pulmEfficiency:95,
+            metabolicVO2:450, exerciseDrive:0.0421026, resistance:true, thoracicLoad:1, metabolicAcidosis:0
           }],
           ["Resistido moderado", {
-            fr:20, breathDepth:64, hr:118, bloodVolume:70, venousTone:76, compliance:70, contractility:80, afterload:50, pulmEfficiency:95,
-            metabolicVO2:700, exerciseDrive:0.05, thoracicLoad:6, metabolicAcidosis:0
+            fr:20, breathDepth:64, hr:118, bloodVolume:70, venousTone:76, compliance:70, contractility:80, afterload:41, pulmEfficiency:95,
+            metabolicVO2:700, exerciseDrive:0.0413128, resistance:true, thoracicLoad:6, metabolicAcidosis:0
           }],
           ["Resistido pesado", {
-            fr:22, breathDepth:68, hr:140, bloodVolume:70, venousTone:86, compliance:70, contractility:88, afterload:56, pulmEfficiency:95,
-            metabolicVO2:900, exerciseDrive:0.05, thoracicLoad:12, metabolicAcidosis:0
+            fr:22, breathDepth:68, hr:140, bloodVolume:70, venousTone:86, compliance:70, contractility:88, afterload:46, pulmEfficiency:95,
+            metabolicVO2:900, exerciseDrive:0.0426008, resistance:true, thoracicLoad:12, metabolicAcidosis:0
           }]
         ]
       }
@@ -2285,7 +2290,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       const preset=statePresets[name];
       if(!preset) return;
       // Contexto metabólico/mecânico do estado (demanda de O₂, exercício, carga intratorácica, acidose): sempre reiniciado.
-      Object.assign(model.params, {metabolicVO2:250, exerciseDrive:0, thoracicLoad:0, metabolicAcidosis:0, breathHold:0, ventFixed:0, paCO2Set:0, trained:0});
+      Object.assign(model.params, {metabolicVO2:250, exerciseDrive:0, thoracicLoad:0, metabolicAcidosis:0, breathHold:0, ventFixed:0, paCO2Set:0, trained:0, sustained:false, resistance:false});
       Object.entries(preset).forEach(([k,v])=>{
         model.params[k]=v;
         const el=document.getElementById(k);
@@ -2319,6 +2324,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       eqVal: document.getElementById('eqVal'),
       eqDelta: document.getElementById('eqDelta'),
       vo2: document.getElementById('vo2Val'),
+      dav: document.getElementById('davVal'),
       pas: document.getElementById('pasVal'),
       pad: document.getElementById('padVal'),
       papm: document.getElementById('papmVal'),
@@ -2428,7 +2434,8 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       const va=hold>0?4.33:Math.max(0,p.fr*(vt-(0.16+0.06*vt)));
       const vo2Demand=Math.max(80,p.metabolicVO2||250);
       const intensity=clamp((vo2Demand-250)/(profileOf(p).vo2max-250),0,1.1);
-      const rerMetabolic=0.80+0.32*Math.pow(intensity,1.6);
+      // A corrida sustentada tem contribuição de substratos distinta do teste incremental.
+      const rerMetabolic=p.sustained ? 0.80+0.14*clamp((vo2Demand-250)/(4080-250),0,1) : 0.80+0.32*Math.pow(intensity,1.6);
       const vco2Metabolic=vo2Demand*rerMetabolic;
       const paCO2=clamp(0.863*vco2Metabolic/Math.max(va,0.01),18,90)+0.15*hold;
       // Troca gasosa transitória: hiperventilação aguda "lava" CO₂ (VCO₂ exalado > produzido); retenção faz o inverso.
@@ -2609,15 +2616,18 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         ui.eqDelta.textContent = `Δ ${fmtBR(diffRVDC,1)} L/min`;
       }
       ui.vo2.textContent=Math.round(v.vo2);
+      ui.dav.textContent=fmtBR(v.avO2,2);
       if(ui.vo2Unit) ui.vo2Unit.textContent = v.supplyLimited ? 'mL/min · limitado pela oferta' : 'mL/min';
       if(ui.rvs) ui.rvs.textContent = fmtBR(v.rvs,1);
       if(ui.alert){
         const al=[], pr=model.params;
-        if(v.pas>=200 || v.pad>=120) al.push('Hipertensão extrema (≥ 200/120 mmHg): pressões nesse nível só ocorrem de forma breve, como em esforço resistido máximo com Valsalva.');
+        if(pr.resistance) al.push('No resistido, leve, moderado e pesado descrevem a carga muscular. As leituras ilustram a fase de força de uma repetição e não representam médias da série. O VO₂ indica apenas a parcela aeróbia da demanda.');
+        if(pr.trained) al.push('Atleta de endurance de 72 kg. O ritmo de maratona representa 80% do VO₂máx de 5,10 L/min neste exemplo.');
+        if(v.pas>=200 || v.pad>=120) al.push('Pressão elevada neste instante do modelo (PAS ≥ 200 ou PAD ≥ 120 mmHg). A pressão pode oscilar bastante durante a repetição.');
         if(v.pam<60 || v.co<2) al.push('Colapso circulatório: PAM abaixo de 60 mmHg ou DC abaixo de 2 L/min não mantêm a perfusão dos órgãos.');
         if(v.vo2<200) al.push('VO₂ abaixo do metabolismo basal (~250 mL/min em adulto): combinação não sustentável.');
         if(v.supplyLimited) al.push(`A oferta de O₂ não atende à demanda: a extração chegou ao limite do perfil (${model.params.trained?'~85% no atleta de endurance':'~77% no adulto não treinado'}) ou à SvO₂ mínima de ~15%.`);
-        const pl=document.getElementById('profileLabel'); if(pl) pl.textContent = model.params.trained ? 'Perfil: atleta de endurance' : 'Perfil: adulto não treinado';
+        const pl=document.getElementById('profileLabel'); if(pl) pl.textContent = model.params.trained ? 'Atleta de endurance · 72 kg' : 'Adulto não treinado · 70 kg';
         if(pr.fr>0 && ((v.va??99) < 1.5 || v.paCO2>=70) && !pr.breathHold) al.push('Hipoventilação extrema com hipercapnia grave: em regime estável seria incompatível com a vida; PaCO₂ e PaO₂ aparecem no limite do modelo.');
         if(pr.fr===0 && !pr.breathHold) al.push('Sem ventilação: apneia mantida é incompatível com a vida; PaCO₂ e PaO₂ aparecem no limite do modelo.');
         ui.alert.textContent = al.join(' ');
