@@ -348,9 +348,9 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
   const BASE = {C:100, R:2.5, rexp:1.0, pl0:5, tiTtot:0.40, expAct:0, vdalv:0, relief:0, fsFixed:0.015, fsRec:0, pRec:5, recGain:0, pOpt:8,
     fl:0.02, dl:0, hb:15, tlc:6.0, frc:2.4, rv:1.2, met:1, rq:0.80, temp:37, hco3:24, chronic:false, trigger:1.0};
   const CONDITIONS = {
-    normal:{},
+    normal:{vo2Kg:250/70},
     exLeve:{met:3.2, rq:0.85, tiTtot:0.42, expAct:0.10},
-    exModerado:{met:7.0, rq:0.93, tiTtot:0.45, expAct:0.30, temp:37.8},
+    exModerado:{vo2Kg:1500/70, rq:0.80+0.32*Math.pow(1250/2850,1.6), tiTtot:0.45, expAct:0.30, temp:37.8},
     exIntenso:{met:15.5, rq:1.10, tiTtot:0.48, expAct:0.60, temp:38.6, hco3:19},
     asma:{C:90, R:15, rexp:1.5, tiTtot:0.36, vdalv:40, fl:0.25, tlc:6.2, frc:2.9, rv:2.0},
     enfisema:{C:130, R:8, rexp:2.5, pl0:3, tiTtot:0.33, vdalv:130, fsFixed:0.03, fl:0.30, tlc:7.5, frc:4.0, rv:3.3, chronic:true, hb:15.5},
@@ -407,7 +407,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
   const R_TUBE = 5;         // cânula traqueal adulta (cmH2O/L/s)
   const VD_INSTR = 30;      // mL: cânula, conector e peça em Y
   const VCO2_KG = 2.75;     // mL/kg/min (≈ 190 mL/min em 70 kg)
-  const Q_KG = 0.0714;      // débito cardíaco em repouso, L/kg/min (≈ 5 L/min em 70 kg)
+  const Q_KG = 5/70;      // débito cardíaco em repouso, L/kg/min (≈ 5 L/min em 70 kg)
   const PB = 760, PH2O = 47;
   const PACO2_CAP = 120;    // acima disso: hipoventilação grave (valor exibido como > 120)
   const PMUS_MAX = 50;      // esforço inspiratório máximo sustentável (cmH2O)
@@ -739,7 +739,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     const multi = mech && sim.run.starts.length > 1;
     const ve = multi ? sim.exhaled.reduce((a, v) => a + v, 0) * fr : VT * fr;
     const va = multi ? sim.exhaled.reduce((a, v) => a + Math.max(0, v - vdPhys), 0) * fr : Math.max(0, VT - vdPhys) * fr;
-    const vco2 = VCO2_KG * mass * p.met;
+    const vco2 = p.vo2Kg ? p.vo2Kg * mass * p.rq : VCO2_KG * mass * p.met;
     const vo2 = vco2 / p.rq;
     const paco2Raw = va > 0 ? 0.863 * vco2 / (va / 1000) : Infinity;
     const paco2 = Math.min(PACO2_CAP, paco2Raw);
@@ -749,7 +749,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     // Pressão intratorácica média mais alta reduz o retorno venoso e o débito cardíaco (efeito moderado).
     const qFactor = mech ? 1 - clamp(0.025 * Math.max(0, sim.pplMean + 6), 0, 0.35) : 1;
     const q0 = Q_KG * mass;
-    const qDemand = q0 + 5.5 * (vo2 - VCO2_KG * mass / BASE.rq) / 1000; // débito sobe ~5,5 L por L de VO2
+    const qDemand = p.vo2Kg ? q0 + 5.6 * (vo2 - 250 * mass / 70) / 1000 : q0 + 5.5 * (vo2 - VCO2_KG * mass / BASE.rq) / 1000; // débito sobe ~5,5 L por L de VO2
     const q = qDemand * qFactor;
     const ab = acidBase(p, paco2);
     const dGrad = p.dl * Math.pow(q / q0, 1.5);

@@ -888,9 +888,9 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
     // RV = (PSM − max(PAD átrio, 0)) / RRV  (platô por colapso venoso quando PAD < 0).
     // PSM = volume estressado / complacência; a PAD (átrio) é RESULTADO do cruzamento das curvas.
     const stateProfiles = {
-      normal: { nome:'Normal', volume:5.0, tono:50, complacencia:70, resistencia:1.0, postura:'decubito', freqResp:14, profResp:3, bombaMuscular:20, cardiacStrength:100,
+      normal: { nome:'Normal', volume:5.0, tono:50, complacencia:70, resistencia:1.0, postura:'decubito', freqResp:12, profResp:3, bombaMuscular:20, cardiacStrength:100,
         leitura:'Estado basal em decúbito: a curva de retorno venoso cruza a curva de função cardíaca com PAD (átrio) ≈ PVC ≈ 0 mmHg, exatamente no início do platô, e retorno venoso = débito cardíaco ≈ 5,0 L/min (PSM 7 mmHg; RRV 1,4 mmHg·min/L).' },
-      exercicio: { nome:'Exercício', volume:5.15, tono:78, complacencia:60, resistencia:0.7, postura:'decubito', freqResp:26, profResp:10, bombaMuscular:86, cardiacStrength:175,
+      exercicio: { nome:'Exercício moderado', volume:5.0, tono:75, complacencia:64, resistencia:0.61, postura:'decubito', freqResp:22, profResp:8, bombaMuscular:75, cardiacStrength:144,
         leitura:'No exercício, a bomba muscular e a venoconstrição simpática elevam a pressão média de enchimento sistêmico, a vasodilatação muscular reduz a resistência ao retorno venoso e o coração simpaticamente estimulado acompanha: retorno venoso e débito cardíaco sobem juntos, sem grande aumento da PAD (átrio).' },
       hemorragia: { nome:'Hemorragia', volume:4.2, tono:74, complacencia:64, resistencia:1.1, postura:'decubito', freqResp:22, profResp:4, bombaMuscular:20, cardiacStrength:115,
         leitura:'A perda de ~800 mL reduz o volume estressado e a pressão média de enchimento sistêmico; mesmo com venoconstrição e estímulo cardíaco reflexos, o retorno venoso e o débito cardíaco caem, e o cruzamento passa para o platô, com PAD (átrio) negativa.' },
@@ -1140,7 +1140,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
     function buildStates(){
       const area = document.getElementById('states');
       const order = [
-        ['normal', 'Normal'], ['exercicio', 'Exercício'], ['hemorragia', 'Hemorragia'],
+        ['normal', 'Normal'], ['exercicio', 'Exercício moderado'], ['hemorragia', 'Hemorragia'],
         ['venoconstricao', 'Venoconstrição simpática'], ['venodilatacao', 'Venodilatação'], ['insuficiencia', 'Insuficiência cardíaca'],
         ['ortostatismo', 'Ortostatismo'], ['decubito', 'Elevação das pernas'], ['inspiracao', 'Respiração profunda']
       ];

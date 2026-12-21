@@ -1930,7 +1930,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
   </div>
 </div>
 <div class="interpret-inline">
-  <div class="interpret-inline-title">Como interpretar</div>
+  <div class="interpret-inline-title">Como interpretar</div><p>No exercício moderado, o adulto não treinado de 70 kg utiliza cerca de 44% da reserva de VO₂ (VO₂máx de 3,10 L/min). A intensidade é relativa à capacidade individual.</p>
   <p><strong>Respiração:</strong> a inspiração torna a pressão intratorácica mais favorável ao retorno venoso, aumentando o enchimento cardíaco; <strong>loop cardíaco:</strong> maior <span class="c-rv">RV</span> tende a elevar o <span class="c-edv">EDV</span> e, com a contratilidade preservada, o <span class="c-esv">ESV</span> cai relativamente, aumentando o <span class="c-vs">VS</span> e a <span class="c-ef">FE</span>; <strong>débito cardíaco:</strong> o <span class="c-dc">DC</span> resulta da combinação entre frequência cardíaca e volume sistólico, embora <span class="c-fc">FC</span> muito alta possa reduzir o enchimento; <strong><span class="c-vo2">VO₂</span> e saturação:</strong> quando a demanda metabólica sobe, a extração aumenta e a <span class="c-satv">SvO₂</span> cai, enquanto a <span class="c-sata">SaO₂</span> permanece alta se a oxigenação pulmonar estiver preservada; <strong>equações ativas:</strong> <span class="c-vs">VS</span> resume a diferença entre <span class="c-edv">EDV</span> e <span class="c-esv">ESV</span>; <span class="c-ef">FE</span> expressa a proporção ejetada; <span class="c-dc">DC</span> integra <span class="c-fc">FC</span> e <span class="c-vs">VS</span> dividido por 1000; <span class="c-pam">PAM</span> é recalculada por <span class="c-pad">PAD</span> + 1/3(<span class="c-pas">PAS</span>−<span class="c-pad">PAD</span>); <span class="c-rvs">RVS</span> é estimada por (<span class="c-pam">PAM</span> − <span class="c-pv">PV</span>)/<span class="c-dc">DC</span>; e <span class="c-vo2">VO₂</span> conecta fluxo sistêmico com <span class="c-avo2">Δa-vO₂</span>. <strong>Fechamento do sistema:</strong> o sangue venoso retorna ao pulmão, é reoxigenado e volta ao coração esquerdo, completando o circuito cardiopulmonar integrado.</p>
 </div>
 </div><div class="panel graph-summary-panel">
@@ -2043,7 +2043,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         title: "Padrões respiratórios",
         items: [
           ["Eupneia (normal)", {
-            fr:12, breathDepth:55, hr:70, bloodVolume:70, venousTone:50, compliance:70, contractility:60, afterload:40, pulmEfficiency:95,
+            fr:12, breathDepth:55, hr:70, bloodVolume:70, venousTone:51.9, compliance:70, contractility:60, afterload:40, pulmEfficiency:95,
             metabolicVO2:250, exerciseDrive:0, thoracicLoad:0, metabolicAcidosis:0
           }],
           ["Hiperventilação", {
@@ -2124,9 +2124,10 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
             fr:20, breathDepth:71, hr:105, bloodVolume:72, venousTone:62, compliance:70, contractility:72, afterload:40, pulmEfficiency:95,
             metabolicVO2:900, exerciseDrive:0.2, thoracicLoad:0, metabolicAcidosis:0
           }],
+          // Impulso calibrado na curva de retorno para DC de 12 L/min a 120 bpm.
           ["Aeróbio moderado", {
-            fr:26, breathDepth:80, hr:135, bloodVolume:72, venousTone:72, compliance:70, contractility:84, afterload:40, pulmEfficiency:95,
-            metabolicVO2:1700, exerciseDrive:0.55, thoracicLoad:0, metabolicAcidosis:0
+            fr:22, breathDepth:81, hr:120, bloodVolume:70, venousTone:65, compliance:70, contractility:75, afterload:40, pulmEfficiency:95,
+            metabolicVO2:1500, exerciseDrive:0.475225, thoracicLoad:0, metabolicAcidosis:0
           }],
           ["Aeróbio intenso", {
             fr:32, breathDepth:90, hr:165, bloodVolume:72, venousTone:84, compliance:70, contractility:94, afterload:40, pulmEfficiency:95,
@@ -2179,7 +2180,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       ["breathDepth","Profundidade respiratória",20,100,1,"%"],
       ["hr","Frequência cardíaca",40,250,1,"bpm"],
       ["bloodVolume","Volume sanguíneo",30,90,1,"%"],
-      ["venousTone","Tônus venoso",10,100,1,"%"],
+      ["venousTone","Tônus venoso",10,100,0.1,"%"],
       ["compliance","Complacência ventricular",20,100,1,"%"],
       ["contractility","Contratilidade",10,100,1,"%"],
       ["afterload","Pós-carga",10,100,1,"%"],
@@ -2361,7 +2362,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     const HB_REF = 15;
     // Perfis: 0 = adulto não treinado (padrão), 1 = atleta de endurance.
     const PROFILES = [
-      {vo2max:3100, extractionMax:0.77, heartScale:1.00, fillBoost:0},   // ~43 mL/kg/min (72 kg)
+      {vo2max:3100, extractionMax:0.77, heartScale:1.00, fillBoost:0},   // ~44 mL/kg/min (70 kg)
       {vo2max:5100, extractionMax:0.85, heartScale:1.38, fillBoost:500}  // ~71 mL/kg/min (72 kg)
     ];
     const profileOf = p => PROFILES[p.trained ? 1 : 0];

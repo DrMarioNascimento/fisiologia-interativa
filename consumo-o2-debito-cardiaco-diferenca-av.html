@@ -776,7 +776,7 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
 </div>
 
 <div class="interpret-block">
-  <div class="interpret-title">Como interpretar</div>
+  <div class="interpret-title">Como interpretar</div><p>No exercício moderado, o adulto não treinado de 70 kg utiliza cerca de 44% da reserva de VO₂ (VO₂máx de 3,10 L/min). A intensidade é relativa à capacidade individual.</p>
   <div class="interpret-text">
     <b>Equação de Fick:</b> este simulador usa a relação <b>VO2 = Q × Δ a-v O₂ × 10</b>, em que <b>Q</b> representa o débito cardíaco em L/min e <b>Δ a-v O₂</b> representa a diferença arteriovenosa de oxigênio em mL/dL.
     <b>Débito cardíaco:</b> quanto maior o fluxo sanguíneo enviado aos tecidos, maior tende a ser o potencial de oferta de oxigênio.
@@ -1528,14 +1528,14 @@ function applyPreset(name){
   quickButtons.forEach(btn=>btn.classList.toggle('active', btn.dataset.preset===name));
   // Estados definidos por Hb, PaO₂, Q e Δ a-v O₂; VO₂, SaO₂, SvO₂ e CvO₂ são sempre calculados (Fick fechado).
   const P={
-    rest:    {Q:5.0,  DAV:5.0,  MASS:70, HB:15.0, PaO2:100},
+    rest:    {Q:5.0,  DAV:5.0,  MASS:70, HB:15.0, PaO2:93},
     light:   {Q:9.0,  DAV:8.0,  MASS:70, HB:15.0, PaO2:98},
-    moderate:{Q:13.0, DAV:11.5, MASS:70, HB:15.0, PaO2:96},
+    moderate:{Q:12.0, DAV:12.5, MASS:70, HB:15.0, PaO2:95},
     intense: {Q:20.5, DAV:15.0, MASS:70, HB:15.0, PaO2:95},
     athlete: {Q:32.0, DAV:16.5, MASS:72, HB:15.0, PaO2:95},
     hf:      {Q:3.5,  DAV:7.7,  MASS:78, HB:13.0, PaO2:70},
     anemia:  {Q:7.0,  DAV:3.6,  MASS:70, HB:9.0,  PaO2:95},
-    normal:  {Q:5.0,  DAV:5.0,  MASS:70, HB:15.0, PaO2:100}
+    normal:  {Q:5.0,  DAV:5.0,  MASS:70, HB:15.0, PaO2:93}
   }[name];
   if(P){ ({Q,DAV,MASS,HB,PaO2}=P); PROFILE=name==='athlete'?'athlete':'untrained'; solveFor='vo2'; VO2=Q*DAV*10; SvO2=venousFromContent(arterialContent()-DAV).svo2; syncReq(); }
   document.querySelector(`input[name="solveFor"][value="${solveFor}"]`).checked=true;
