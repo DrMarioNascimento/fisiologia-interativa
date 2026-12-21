@@ -149,7 +149,11 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 .scene-wrap svg #labelRetornoCircuito rect{width:300px;x:-150px;height:50px;y:-27px}
 }
 @media(max-width:650px){.cycle-strip{padding:12px 10px 4px}.cycle-legend{grid-template-columns:1fr}.graphs-grid{padding:10px;gap:12px}.chart-card{padding:10px}.step-box{margin:10px 10px 0}.metric.pa strong{font-size:21px}}
-</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p1"></script>
+<script src="ef-resistido.js?v=20261221-p1"></script>
+<script src="ef-perfil.js?v=20261221-p1"></script>
+<script src="ef-perfil-ui.js?v=20261221-p1"></script>
+</head>
 <body>
 <div class="app">
   <div class="topbar">
@@ -171,18 +175,18 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
   <div class="main-grid">
     <div class="left-stack">
       <div class="panel">
-        <div class="panel-header"><h2>Determinantes do desempenho</h2><span>os volumes resultam destes quatro fatores</span></div>
+        <div class="panel-header"><h2>Determinantes do desempenho</h2><span>ajuste os fatores a partir do perfil</span></div>
         <div class="slider-grid">
-          <div class="slider-card"><label for="fc">Frequência cardíaca (FC) <span id="fcLabel">70 bpm</span></label><input id="fc" type="range" min="40" max="200" step="1" value="70"/><small class="hint">A sístole encurta pouco; a diástole (tempo de enchimento) encurta muito.</small></div>
-          <div class="slider-card"><label for="rv">Pré-carga · retorno venoso <span id="rvLabel">100%</span></label><input id="rv" type="range" min="50" max="330" step="5" value="100"/><small class="hint">Define a pressão de enchimento do átrio esquerdo e, pela complacência diastólica, o VDF.</small></div>
-          <div class="slider-card"><label for="ees">Contratilidade · inotropismo (Ees) <span id="eesLabel">2,6 mmHg/mL</span></label><input id="ees" type="range" min="0.8" max="5.5" step="0.1" value="2.6"/><small class="hint">Inclinação da relação pressão-volume sistólica final (ESPVR).</small></div>
-          <div class="slider-card"><label for="rpt">Pós-carga · resistência periférica (RPT) <span id="rptLabel">1,12 mmHg·s/mL</span></label><input id="rpt" type="range" min="0.36" max="2.2" step="0.02" value="1.12"/><small class="hint">Determina a pressão aórtica e a elastância arterial efetiva (Ea).</small></div>
+          <div class="slider-card"><label for="fc">Frequência cardíaca (FC) <span id="fcLabel">70 bpm</span></label><input id="fc" type="range" min="40" max="210" step="1" value="70"/><small class="hint">A sístole encurta pouco; a diástole (tempo de enchimento) encurta muito.</small></div>
+          <div class="slider-card"><label for="rv">Pré-carga · retorno venoso <span id="rvLabel">100%</span></label><input id="rv" type="range" min="30" max="400" step="1" value="100"/><small class="hint">Índice da pressão que favorece o retorno em relação ao repouso (100%). Um aumento de 30% nesse controle não implica 30% a mais de fluxo.</small></div>
+          <div class="slider-card"><label for="ees">Contratilidade · inotropismo (Ees) <span id="eesLabel">2,35 mmHg/mL</span></label><input id="ees" type="range" min="0.7" max="6" step="0.01" value="2.35"/><small class="hint">Inclinação da relação pressão-volume sistólica final (ESPVR).</small></div>
+          <div class="slider-card"><label for="rpt">Pós-carga · resistência periférica (RPT) <span id="rptLabel">1,104 mmHg·s/mL</span></label><input id="rpt" type="range" min="0.06" max="2.5" step="0.001" value="1.104"/><small class="hint">Determina a pressão aórtica e a elastância arterial efetiva (Ea).</small></div>
           <label class="toggle-card" for="remod"><input id="remod" type="checkbox"/><span><strong>Ventrículo dilatado (remodelamento excêntrico)</strong><small>Desloca as relações pressão-volume para volumes maiores.</small></span></label>
         </div>
       </div>
 
       <div class="panel">
-        <div class="panel-header"><h2>Situações rápidas</h2><span>cada uma altera só os determinantes</span></div>
+        <div class="panel-header"><h2>Situações rápidas</h2><span>compare os ciclos com o repouso</span></div>
         <div class="states">
           <button class="state-btn wide" data-state="normal">Condição basal</button>
           <button class="state-btn" data-state="preload">Pré-carga ↑</button>
@@ -199,15 +203,18 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         <div class="panel-header"><h2>Variáveis centrais</h2><span>resultado do ciclo simulado</span></div>
         <div class="metric-grid">
           <div class="metric fc"><small>FC</small><strong id="fcVal">70</strong><em>bpm</em></div>
-          <div class="metric edv"><small>VDF (EDV)</small><strong id="edvVal">127</strong><em>mL</em></div>
-          <div class="metric esv"><small>VSF (ESV)</small><strong id="esvVal">54</strong><em>mL</em></div>
-          <div class="metric vs"><small>VS</small><strong id="vsVal">73</strong><em>mL</em></div>
+          <div class="metric edv"><small>VDF (EDV)</small><strong id="edvVal">124</strong><em>mL</em></div>
+          <div class="metric esv"><small>VSF (ESV)</small><strong id="esvVal">53</strong><em>mL</em></div>
+          <div class="metric vs"><small>VS</small><strong id="vsVal">71</strong><em>mL</em></div>
           <div class="metric ef"><small>Fração de ejeção</small><strong id="efVal">58</strong><em>%</em></div>
-          <div class="metric dc"><small>DC</small><strong id="dcVal">5,1</strong><em>L/min</em></div>
-          <div class="metric pa"><small>PA aórtica</small><strong id="paVal">119/75</strong><em>PAS/PAD · mmHg</em></div>
+          <div class="metric dc"><small>DC</small><strong id="dcVal">5,0</strong><em>L/min</em></div>
+          <div class="metric pa"><small>PA aórtica</small><strong id="paVal">125/80</strong><em id="paMean">PAM 95 mmHg</em></div>
           <div class="metric pdf"><small>PDF do VE</small><strong id="pdfVal">8</strong><em>mmHg</em></div>
           <div class="metric ea"><small>Ea (pós-carga)</small><strong id="eaVal">1,5</strong><em>mmHg/mL</em></div>
         </div>
+        <p style="margin:8px 16px 12px;line-height:1.45;font-size:14px">
+          <span id="loopReference"></span> A PAM do loop é a média temporal da pressão aórtica. A estimativa do painel de hemodinâmica usa PAD + (PAS − PAD)/3.
+        </p>
         <div class="range-warning" id="rangeWarning" role="status" hidden></div>
         <div class="flow-strip">
           <div class="flow">
@@ -224,7 +231,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
           <div class="formula-card" data-step="vs"><h3>Volume sistólico</h3><code><span class="c-vs">VS</span> = <span class="c-edv">VDF</span> − <span class="c-esv">VSF</span></code><small class="live" id="fVs"></small></div>
           <div class="formula-card" data-step="ef"><h3>Fração de ejeção</h3><code><span class="c-ef">FE</span> = <span class="c-vs">VS</span> / <span class="c-edv">VDF</span> × 100</code><small class="live" id="fEf"></small></div>
           <div class="formula-card" data-step="dc"><h3>Débito cardíaco</h3><code><span class="c-dc">DC</span> = <span class="c-fc">FC</span> × <span class="c-vs">VS</span> / 1000</code><small class="live" id="fDc"></small></div>
-          <div class="formula-card" data-step="cpl"><h3>Acoplamento ventrículo-arterial</h3><code>P<sub>fs</sub> = Ees × (<span class="c-esv">VSF</span> − V<sub>0</sub>) ≈ Ea × <span class="c-vs">VS</span></code><small class="live" id="fCpl"></small></div>
+          <div class="formula-card" data-step="cpl"><h3>Acoplamento ventrículo-arterial</h3><code>P<sub>fs</sub> ≈ <span id="thoracicTerm"></span>Ees × (<span class="c-esv">VSF</span> − V<sub>0</sub>) ≈ Ea × <span class="c-vs">VS</span></code><small class="live" id="fCpl"></small></div>
         </div>
       </div>
     </div>
@@ -692,7 +699,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   // ===== Motor: ventrículo esquerdo com elastância variável no tempo (Suga-Sagawa) =====
-  // P_VE(t) = e(t)·Ees·(V − V0) + [1 − e(t)]·A·(e^{k(V − Vd)} − 1)
+  // P_VE(t) = Ptorácica + e(t)·ESPVR(V) + [1 − e(t)]·A·(e^{k(V − Vd)/size} − 1)
   // e(t): ativação normalizada (duplo-Hill); aorta: Windkessel de 3 elementos (Zc, C, RPT);
   // enchimento: pressão do átrio esquerdo (PAE) acoplada ao retorno venoso: PAE = Pdrive·RV − Rrv·DC.
   const ENG = {
@@ -711,14 +718,14 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     const span = ENG.Pmax - ENG.Pk;
     return ENG.Pk + span*Math.tanh((lin - ENG.Pk)/span);
   }
-  function edpvr(v, vd){ return ENG.A*(Math.exp(ENG.k*(v - vd)) - 1); }
+  function edpvr(v, vd, size=1){ return ENG.A*(Math.exp(ENG.k*(v - vd)/size) - 1); }
 
   function simulateBeat(p, lap, warm){
-    const T = 60/p.fc;
+    const T = 60/p.fc, size = p.size || 1, thorax = p.thorax || 0;
     const S = Math.min(0.85, 0.30 + 0.47*T);                  // sístole encurta pouco com a FC
-    const lus = Math.pow(2.6/p.ees, 0.3);                     // relaxamento acompanha o estado inotrópico
+    const lus = Math.pow(2.6/(p.ees*size), 0.3);                     // relaxamento acompanha o estado inotrópico
     const a1 = 0.303*S, a2 = 0.508*S*lus, n1 = 1.32, n2 = 21.9;
-    const dt = ENG.dt, n = Math.max(20, Math.round(T/dt));
+    const n = Math.max(20, Math.round(T/ENG.dt)), dt = T/n;
     const act = new Float64Array(n);
     let emax = 0;
     for(let i=0;i<n;i++){
@@ -730,31 +737,34 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     const bow = 1 + 0.3*Math.max(0, Math.min(1, (p.fc-70)/110));  // efeito escada (Bowditch)
     const Ees = p.ees*bow;
     const V0 = p.remod ? ENG.V0rem : ENG.V0, Vd = p.remod ? ENG.Vdrem : ENG.Vd;
-    const R = p.rpt, C = ENG.C, Zc = ENG.Zc, Rav = ENG.Rav, Rmv = ENG.Rmv;
+    // A RPT já inclui a impedância característica. A pressão de saída é a PVC.
+    const Zc = Math.min(p.z ?? ENG.Zc,p.rpt*.65), R = p.rpt-Zc, C = p.c ?? ENG.C;
+    const Rav = ENG.Rav/size, Rmv = ENG.Rmv/size;
     const tKick = T - 0.16;
     const laAt = t => { const ta = t - tKick; return lap + (ta > 0 && ta < ENG.tA ? ENG.kick*Math.sin(Math.PI*ta/ENG.tA) : 0); };
     let V = warm?.V ?? 120, Pc = warm?.Pc ?? 90;
     let prev = null, rec = null;
     const every = Math.max(1, Math.round(0.002/dt));
     for(let beat=0; beat<120; beat++){
-      rec = {t:[],V:[],Plv:[],Pao:[],Pla:[],Qmv:[],Qav:[]};
+      rec = {t:[],V:[],Plv:[],Pao:[],Pla:[],Qmv:[],Qav:[],sumP:0};
       let vmax = -1e9, vmin = 1e9, pmin = 1e9;
       for(let i=0;i<n;i++){
         const t = i*dt, e = act[i];
-        const Plv = e*espvr(Ees, V, V0) + (1-e)*edpvr(V, Vd);
-        const Pla = laAt(t);
+        const Plv = thorax + e*espvr(Ees, V, V0) + (1-e)*edpvr(V, Vd, size);
+        const Pla = thorax + laAt(t);
         const Qmv = Pla > Plv ? (Pla-Plv)/Rmv : 0;
         const Qav = Plv > Pc ? (Plv-Pc)/(Rav+Zc) : 0;
         const Pao = Pc + Zc*Qav;
+        rec.sumP += Pao;
         if(i % every === 0){
           rec.t.push(t); rec.V.push(V); rec.Plv.push(Plv); rec.Pao.push(Pao); rec.Pla.push(Pla); rec.Qmv.push(Qmv); rec.Qav.push(Qav);
         }
         if(V > vmax) vmax = V; if(V < vmin) vmin = V; if(Pao < pmin) pmin = Pao;
         V += (Qmv - Qav)*dt;
-        Pc += (Qav - Pc/R)/C*dt;
+        Pc += (Qav - (Pc-(p.pvc ?? 3))/R)/C*dt;
         if(V < V0 + 1) V = V0 + 1;
       }
-      if(prev && Math.abs(prev[0]-vmax) < 0.03 && Math.abs(prev[1]-vmin) < 0.03 && Math.abs(prev[2]-pmin) < 0.05) break;
+      if(prev && Math.abs(prev[0]-vmax) < 0.003 && Math.abs(prev[1]-vmin) < 0.003 && Math.abs(prev[2]-pmin) < 0.005) break;
       prev = [vmax, vmin, pmin];
     }
     const N = rec.t.length;
@@ -774,25 +784,25 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     const sv = Math.max(0, edv - esv);
     const pes = ejected ? cyc.Plv[Math.min(ix.ac, N-1)] : 0;
     return {
-      T, N, cyc, ix, ejected, Ees, V0, Vd,
+      T, N, cyc, ix, ejected, Ees, V0, Vd, size, thorax, pam:rec.sumP/n,
       edv, esv, sv, ef: edv > 0 ? sv/edv*100 : 0, co: sv*p.fc/1000,
       pas: Math.max(...cyc.Pao), pad: Math.min(...cyc.Pao), pdf: cyc.Plv[0], plvMax: Math.max(...cyc.Plv),
       pes, ea: sv > 0 ? pes/sv : NaN,
       tIVC: ejected ? cyc.t[ix.ao] : NaN, tEj: ejected ? cyc.t[ix.ac]-cyc.t[ix.ao] : 0,
       tIVR: ejected && ix.mo < N ? cyc.t[ix.mo]-cyc.t[ix.ac] : NaN,
       tSys: ejected ? cyc.t[ix.ac] : NaN,
-      warm: {V: rec.V[rec.V.length-1], Pc: rec.Pao[rec.Pao.length-1]}
+      warm: {V,Pc}
     };
   }
 
   function solveState(p, warm){
     // encontra a PAE em que o débito do ventrículo iguala o retorno venoso
-    const drive = ENG.Pdrive*p.rv;
+    const drive = (p.drive ?? ENG.Pdrive)*p.rv;
     let w = warm?.w;
     const f = lap => { const r = simulateBeat(p, lap, w); w = r.warm; r.lap = lap; return {r, g: lap - Math.max(0.5, drive - ENG.Rrv*r.co)}; };
     let x0 = warm?.lap ?? 5, f0 = f(x0);
     let x1 = Math.max(0.5, Math.min(45, drive - ENG.Rrv*f0.r.co)), f1 = f(x1);
-    for(let i=0; i<10 && Math.abs(f1.g) > 0.03; i++){
+    for(let i=0; i<10 && Math.abs(f1.g) > 0.003; i++){
       const den = f1.g - f0.g;
       let x2 = Math.abs(den) > 1e-6 ? x1 - f1.g*(x1-x0)/den : x1 - f1.g*0.5;
       x2 = Math.max(0.5, Math.min(45, x2));
@@ -802,23 +812,57 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     return f1.r;
   }
 
+  // Calibração inversa apenas ao carregar um cenário do perfil. Primeiro
+  // fixa-se RPT pelo gradiente médio e pelo fluxo (1 mmHg·min/L = 0,06 mmHg·s/mL).
+  // A cada batimento de teste, a pressão atrial esquerda transmural corrige
+  // o fluxo. A complacência e a impedância corrigem a queda diastólica e o pico.
+  // Estes coeficientes efetivos não são medidas individuais. O ciclo final e
+  // todos os ajustes manuais são calculados por solveState, sem forçar saídas.
+  function fitCirculation(s){
+    const bound = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+    const frac = bound((s.hr-s.hrRest)/(s.hrMax-s.hrRest),0,1);
+    // Escala da relação diastólica e da elastância pelo VS máximo relativo ao perfil de referência.
+    const size = s.svMax/109.5;
+    const p = {
+      fc:s.hr, thorax:s.thoracicLoad || 0, ees:(2.35+1.7*Math.sqrt(frac))/size, size,
+      rpt:.06*(s.pam-s.rap)/s.q, pvc:s.rap, remod:false,
+      c:1.75*s.sv/(s.pas-s.pad), z:.06*(s.pas-s.pad)/s.sv
+    };
+    let lap=6+6*frac, warm, r;
+    for(let i=0;i<24;i++){
+      r=simulateBeat(p,lap,warm);warm=r.warm;
+      if(!r.ejected || !(r.pas>r.pam && r.pam>r.pad)){
+        lap=bound(lap*1.5,.5,40);
+        continue;
+      }
+      const qratio=s.q/r.co, peak=(r.pas-r.pam)*qratio, fall=(r.pam-r.pad)*qratio;
+      if(Math.abs(r.co-s.q)<.002 && Math.abs(r.pas-s.pas)<.045 && Math.abs(r.pad-s.pad)<.045)break;
+      p.c = bound(p.c*bound((fall/(s.pam-s.pad))**1.15,.65,1.35),.35,6);
+      p.z = bound(p.z*bound(((s.pas-s.pam)/peak)**1.05,.7,1.25),.005,.35);
+      lap = bound(lap*Math.exp(bound(3.2*(s.q-r.co)/s.q,-.85,.85)),.5,40);
+    }
+    const drive=lap+s.q*ENG.Rrv;
+    return {...p,rv:100,drive,lap,warm};
+  }
+
   // ===== Estado, controles e situações =====
-  const BASAL = {fc:70, rv:100, ees:2.6, rpt:1.12, remod:false};
+  const BASAL = {fc:70, rv:100, ees:2.35, rpt:1.104, remod:false, pvc:3, c:3.19, z:.082, drive:17.58};
   const presets = {
     normal:   {label:'Condição basal', set:{},
-      text:'Adulto em repouso: FC 70 bpm, pré-carga, contratilidade e pós-carga normais. Observe VDF ≈ 124 mL, VSF ≈ 53 mL, VS ≈ 71 mL, FE ≈ 57% e DC ≈ 5 L/min.'},
+      text:'Adulto em repouso. Compare os volumes diastólico e sistólico finais com o volume ejetado em cada batimento.'},
     preload:  {label:'Pré-carga ↑', set:{rv:130},
-      text:'<strong>Muda:</strong> só o retorno venoso (100% → 130%). A pressão de enchimento sobe, o VE enche mais pela sua curva diastólica e o VDF aumenta; pelo mecanismo de Frank-Starling o VS aumenta, com FE praticamente igual.'},
-    contract: {label:'Contratilidade ↑', set:{ees:3.8},
-      text:'<strong>Muda:</strong> só o inotropismo (Ees 2,6 → 3,8 mmHg/mL). A ESPVR fica mais inclinada: o VE ejeta até um VSF menor, então VS e FE aumentam. O VDF cai um pouco porque o retorno venoso passa a ser esvaziado com mais eficiência.'},
-    afterload:{label:'Pós-carga ↑', set:{rpt:1.6},
-      text:'<strong>Muda:</strong> só a resistência periférica (RPT 1,12 → 1,60). A pressão aórtica sobe, a aórtica abre mais tarde e fecha em pressão maior: o VSF sobe, o VS e a FE caem. O VDF aumenta levemente porque sobra mais sangue no ventrículo.'},
+      text:'O controle de retorno venoso sobe de 100% para 130%. Com o maior enchimento do VE, o VDF aumenta. Pelo mecanismo de Frank–Starling, o VS também aumenta.'},
+    contract: {label:'Contratilidade ↑', set:{},
+      text:'Apenas o inotropismo aumenta. A relação pressão-volume sistólica final fica mais inclinada. O VE ejeta até um VSF menor, elevando o VS e a FE.'},
+    afterload:{label:'Pós-carga ↑', set:{},
+      text:'Apenas a resistência periférica aumenta. A pressão aórtica sobe e o VE precisa gerar mais pressão para ejetar. O VSF aumenta, reduzindo o VS e a FE.'},
     failure:  {label:'Insuficiência cardíaca (FE reduzida)', set:{fc:85, rv:145, ees:1.0, rpt:1.25, remod:true},
-      text:'<strong>Muda:</strong> contratilidade muito reduzida (Ees 1,0), ventrículo dilatado (remodelamento), retenção de volume (retorno venoso 145%), FC e RPT elevadas por ativação neuro-humoral. Resultado: VDF ≈ 200 mL, VSF ≈ 140 mL, FE ≈ 30% e PDF elevada (congestão), com VS mantido à custa da dilatação.'},
+      text:'Cenário didático independente do perfil. A redução de contratilidade, a dilatação ventricular e a retenção de volume elevam o VDF e o VSF. Observe como a FE diminui.'},
     tachy:    {label:'Taquicardia', set:{fc:150},
-      text:'<strong>Muda:</strong> só a FC (70 → 150 bpm). A diástole encurta muito mais que a sístole, o tempo de enchimento cai e o VDF diminui; o VSF não sobe (efeito escada leve). O VS cai quase na proporção do aumento da FC, então o DC muda pouco.'},
-    exercise: {label:'Exercício intenso', set:{fc:165, rv:330, ees:3.9, rpt:0.36},
-      text:'<strong>Muda:</strong> FC 165 bpm, contratilidade ↑ (simpático), retorno venoso ↑ (bomba muscular e venoconstrição) e RPT ↓ (vasodilatação muscular). O VDF aumenta apesar da diástole curta, o VSF cai, a FE chega perto de 75% e o DC chega a cerca de 17,5 L/min.'}
+      text:'A FC sobe para 150 bpm. A diástole encurta mais que a sístole e o tempo de enchimento diminui. Observe o efeito da redução do VS sobre o DC.'},
+    exercise: {label:'Exercício intenso', set:{fc:165, rv:327, ees:3.86, rpt:.361, pvc:5, c:1.74, z:.045},
+      text:'O estímulo simpático eleva a FC e a contratilidade. A bomba muscular e a venoconstrição favorecem o retorno venoso, enquanto a vasodilatação muscular reduz a RPT.'},
+    profile:  {label:'Perfil compartilhado',set:{},text:''}
   };
 
   const controls = {fc:$('#fc'), rv:$('#rv'), ees:$('#ees'), rpt:$('#rpt'), remod:$('#remod')};
@@ -857,17 +901,13 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
   const fmt = (x, d=0) => Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—';
   function setStage(text){ if(stageStatus) stageStatus.textContent = text || 'Pronto'; }
 
-  function readParams(){
-    const num = (el, def) => { const v = Number(el?.value); return Number.isFinite(v) ? v : def; };
-    return {
-      fc: num(controls.fc, BASAL.fc),
-      rv: num(controls.rv, BASAL.rv)/100,
-      ees: num(controls.ees, BASAL.ees),
-      rpt: num(controls.rpt, BASAL.rpt),
-      remod: !!controls.remod?.checked
-    };
-  }
+  // O passo visual dos seletores não deve arredondar os dados do perfil.
+  let params = {...BASAL}, target = null, basalFit = BASAL;
+  function readParams(){ return {...params,rv:params.rv/100}; }
   function writeParams(p){
+    params={...p};
+    controls.rv.max = Math.max(400,Math.ceil(p.rv));
+    controls.rpt.max = Math.max(2.5,Math.ceil(p.rpt));
     if(controls.fc) controls.fc.value = p.fc;
     if(controls.rv) controls.rv.value = p.rv;
     if(controls.ees) controls.ees.value = p.ees;
@@ -878,8 +918,8 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     const p = readParams();
     els.fcLabel.textContent = `${fmt(p.fc)} bpm`;
     els.rvLabel.textContent = `${fmt(p.rv*100)}%`;
-    els.eesLabel.textContent = `${fmt(p.ees,1)} mmHg/mL`;
-    els.rptLabel.textContent = `${fmt(p.rpt,2)} mmHg·s/mL`;
+    els.eesLabel.textContent = `${fmt(p.ees,2)} mmHg/mL`;
+    els.rptLabel.textContent = `${fmt(p.rpt,3)} mmHg·s/mL`;
   }
 
   function phaseAt(i){
@@ -929,6 +969,13 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     els.efVal.textContent = fmt(r.ef);
     els.dcVal.textContent = fmt(r.co,1);
     els.paVal.textContent = `${fmt(r.pas)}/${fmt(r.pad)}`;
+    $('#paMean').textContent = `PAM ${fmt(r.pam,1)} mmHg`;
+    $('#thoracicTerm').textContent = r.thorax ? `${fmt(r.thorax,1)} + ` : '';
+    $('#loopReference').textContent = target
+      ? `${EFPerfil.labels[target.key]} · PA ${fmt(target.pas)}/${fmt(target.pad)} mmHg, PAM estimada ${fmt(target.pam,1)} mmHg, DC ${fmt(target.q,1)} L/min. `+
+        (target.resistance ? `Fase de força aproximada, com pressão torácica adicional de ${fmt(r.thorax,1)} mmHg. ` : '')+
+        'O modelo ajusta o enchimento e a curva aórtica à PA de referência. Não simula a amplificação do pulso na periferia.'
+      : 'O resultado reflete os controles locais.';
     els.pdfVal.textContent = fmt(r.pdf);
     els.eaVal.textContent = fmt(r.ea,1);
     els.fVs.textContent = `${fmt(r.sv)} mL ≈ ${fmt(r.edv)} − ${fmt(r.esv)} mL`;
@@ -965,15 +1012,18 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     const w = [];
     if(!r.ejected || r.sv < 20) w.push('volume sistólico muito baixo: o ventrículo quase não consegue abrir a valva aórtica');
     if(r.ef > 85) w.push('fração de ejeção acima do limite fisiológico (~85%)');
-    if(r.pas > 220 || r.pad > 130) w.push('pressão arterial acima da faixa usual neste modelo');
+    if(!target?.resistance && (r.pas > 220 || r.pad > 130)) w.push('pressão arterial acima da faixa usual neste modelo');
     if(r.pas < 75) w.push('pressão arterial sistólica muito baixa (perfusão comprometida)');
-    if(r.pdf > 25) w.push('pressão diastólica final muito alta (congestão pulmonar)');
+    if(r.pdf-r.thorax > 25) w.push('pressão transmural diastólica final muito alta');
     if(r.edv < 60) w.push('enchimento ventricular insuficiente (VDF muito baixo)');
-    if(r.co < 2.5) w.push('débito cardíaco muito baixo (choque)');
-    if(r.co > 25) w.push('débito cardíaco acima da faixa prevista para o adulto não treinado deste modelo');
+    if(r.co < 2.5) w.push('débito cardíaco muito baixo');
+    if(r.co > 25 && !p.trained && !target) w.push('débito cardíaco elevado para o perfil de referência não treinado');
+    if(target && (Math.abs(r.co-target.q)>.05 || Math.abs(r.pas-target.pas)>1 || Math.abs(r.pad-target.pad)>1)){
+      w.push('os parâmetros do perfil excedem a faixa de ajuste do modelo. Compare a referência com os valores calculados no loop');
+    }
     if(els.warn){
       els.warn.hidden = !w.length;
-      els.warn.innerHTML = w.length ? `<strong>Fora da faixa fisiológica:</strong> ${w.join('; ')}. Combine os controles de forma mais moderada.` : '';
+      els.warn.innerHTML = w.length ? `<strong>Atenção:</strong> ${w.join('; ')}.` : '';
     }
   }
 
@@ -1023,8 +1073,8 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     const plot = svgEl('g', {'clip-path':'url(#pvClip)'}, svg);
     // ESPVR e EDPVR
     const es = [], ed = [];
-    for(let v=r.V0; v<=vMax; v+=1){ const pr = espvr(r.Ees, v, r.V0); if(pr > pMax){ es.push([sx(r.V0 + (v-1-r.V0) + (pMax - espvr(r.Ees, v-1, r.V0))/Math.max(1e-6, pr - espvr(r.Ees, v-1, r.V0))), sy(pMax)]); break; } es.push([sx(v), sy(pr)]); }
-    for(let v=Math.max(0, r.Vd-5); v<=vMax; v+=2){ const pr = edpvr(v, r.Vd); if(pr > pMax*1.2) break; ed.push([sx(v), sy(Math.max(0, pr))]); }
+    for(let v=r.V0; v<=vMax; v+=1){ const pr = r.thorax + espvr(r.Ees, v, r.V0); if(pr > pMax){ es.push([sx(r.V0 + (v-1-r.V0) + (pMax - r.thorax - espvr(r.Ees, v-1, r.V0))/Math.max(1e-6, pr - espvr(r.Ees, v-1, r.V0))), sy(pMax)]); break; } es.push([sx(v), sy(pr)]); }
+    for(let v=Math.max(0, r.Vd-5); v<=vMax; v+=2){ const pr = r.thorax + edpvr(v, r.Vd, r.size); if(pr > pMax*1.2) break; ed.push([sx(v), sy(Math.max(0, pr))]); }
     svgEl('path', {d:pathFrom(es), fill:'none', stroke:'#ff8990', 'stroke-width':2, opacity:.75}, plot);
     svgEl('path', {d:pathFrom(ed), fill:'none', stroke:'#70bcff', 'stroke-width':2, opacity:.75}, plot);
     // loop basal de referência
@@ -1293,12 +1343,29 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
   }
 
   function markPreset(key){ $$('[data-state]').forEach(b=>b.classList.toggle('selected', b.dataset.state === key)); }
-  function applyPreset(key){
+  function setBaseline(){
+    const rest = window.EFPerfil?.state('rest');
+    basalFit = rest ? {...fitCirculation(rest),trained:rest.trained} : BASAL;
+    model.ref = solveState({...basalFit,rv:1},{lap:basalFit.lap,w:basalFit.warm});
+  }
+
+  function applyPreset(key,snapshot){
     const pr = presets[key]; if(!pr) return;
-    const p = {...BASAL, ...pr.set};
+    const scenario = {normal:'rest',exercise:'vigorous'}[key];
+    target = snapshot || (scenario && window.EFPerfil?.state(scenario)) || null;
+    let p = {...(key==='failure' ? BASAL : basalFit),...pr.set};
+    if(target && key!=='normal'){
+      const fit = fitCirculation(target);
+      p = {...fit,rv:100*fit.drive/basalFit.drive,drive:basalFit.drive,trained:target.trained};
+    }
+    if(key==='contract') p.ees=basalFit.ees*3.8/2.35;
+    if(key==='afterload') p.rpt=basalFit.rpt*1.6/1.104;
+    model.warm={lap:p.lap,w:p.warm};
     writeParams(p);
     markPreset(key);
-    if(els.presetExplain) els.presetExplain.innerHTML = pr.text;
+    if(els.presetExplain) els.presetExplain.textContent = key==='profile' && target
+      ? EFPerfil.labels[target.key] + '. Compare o ciclo com o traçado de repouso. Os controles permitem explorar alterações a partir desse estado.'
+      : pr.text;
     clearStepHighlight(); model.stepIndex = -1; if(els.stepExplain) els.stepExplain.hidden = true;
     updateControlLabels();
     recompute();
@@ -1312,8 +1379,10 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     try{ svgRoot?.setCurrentTime?.(0); }catch(e){}
   }
 
-  Object.values(controls).forEach(input=>{
+  Object.entries(controls).forEach(([name,input])=>{
     input?.addEventListener('input', ()=>{
+      params[name] = name==='remod' ? input.checked : Number(input.value);
+      target = null;
       markPreset(null);
       if(els.presetExplain) els.presetExplain.innerHTML = '';
       clearStepHighlight(); model.stepIndex = -1; if(els.stepExplain) els.stepExplain.hidden = true;
@@ -1341,11 +1410,15 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
   if(narrowMQ.addEventListener) narrowMQ.addEventListener('change', onMQ); else if(narrowMQ.addListener) narrowMQ.addListener(onMQ);
 
   // Estado inicial: condição basal, parado, rótulos visíveis.
-  model.ref = solveState({...BASAL, rv:BASAL.rv/100});
+  setBaseline();
   setupBloodParticles();
   if(labelsBtn) labelsBtn.textContent = 'Ocultar rótulos';
   setAnimationSpeed(speedInput?.value || 1);
   resetAll();
+  window.EFPerfil?.bind(s=>{
+    setBaseline();
+    applyPreset(({rest:'normal',vigorous:'exercise'})[s.key] || 'profile',s);
+  });
   setRunning(false);
   model.raf = requestAnimationFrame(tick);
 })();

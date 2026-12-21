@@ -507,7 +507,11 @@ label.control[data-key="profResp"]{--ctl-color:#b1d4f4}label.control[data-key="p
 label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;margin:4px 0;padding:8px 10px;border-radius:10px;border:1px solid #57768b;background:#061621;color:#dcebf5;font:inherit;font-size:15px}
 .equation strong,.equation strong span:not([class]){color:#e6f1f8!important}.mode-badge{background:#102635!important;border-color:#3a5669!important;color:#c7deec!important}
 .control-note{grid-column:1/-1;font-size:12.5px;line-height:1.45;color:#a9c1d2}
-</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.graph-legend{align-items:center;line-height:1.4;gap:7px}.graph-legend .item{white-space:normal;min-width:0;max-width:100%}.graph-legend .dot{background-image:radial-gradient(circle at 30% 25%,#fff9,transparent 40%,#0006)!important;box-shadow:inset 0 1px 1px #fff6,0 2px 3px #0006}</style></head>
+</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.graph-legend{align-items:center;line-height:1.4;gap:7px}.graph-legend .item{white-space:normal;min-width:0;max-width:100%}.graph-legend .dot{background-image:radial-gradient(circle at 30% 25%,#fff9,transparent 40%,#0006)!important;box-shadow:inset 0 1px 1px #fff6,0 2px 3px #0006}</style><script src="ef-gases.js?v=20261221-p1"></script>
+<script src="ef-resistido.js?v=20261221-p1"></script>
+<script src="ef-perfil.js?v=20261221-p1"></script>
+<script src="ef-perfil-ui.js?v=20261221-p1"></script>
+</head>
 <body>
   <h1>Retorno Venoso</h1>
   <p class="subtitle">Simulador interativo com retorno venoso, válvulas venosas, bomba muscular, bomba respiratória, curva de retorno venoso e ponto de equilíbrio hemodinâmico.</p>
@@ -552,6 +556,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
   <div class="states" id="statesBar">
     <strong>Estados rápidos:</strong>
     <div id="states" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <p id="venousSource" style="line-height:1.4;margin:10px 0 0;font-size:14px"></p>
   </div>
 
   <div class="metrics-wide">
@@ -916,7 +921,9 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
     const X50 = 4.499;    // PAD transmural (+4) de meia-resposta: curva cardíaca normal passa por (0; 5,0)
     const PPL_GAIN = 0.07; // deslocamento da pressão pleural média (mmHg) por cmH₂O de profundidade acima do basal
 
-    const model = JSON.parse(JSON.stringify(stateProfiles.normal));
+    stateProfiles.guyton = {...stateProfiles.normal, nome:'Guyton clássico'};
+    const model = {...stateProfiles.normal};
+    let reference = null;
     model.cursorPad = 4;
     let playing = true;
     let last = performance.now();
@@ -969,13 +976,13 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
 
     // [chave, rótulo, mín, máx, passo, casas, sufixo]
     const sliderConfig = [
-      ['volume', 'Volume sanguíneo', 3.5, 6.5, 0.05, 2, ' L'],
+      ['volume', 'Volume sanguíneo', 2, 8.5, 0.01, 2, ' L'],
       ['tono', 'Tônus venoso (simpático)', 0, 100, 1, 0, ' %'],
       ['complacencia', 'Complacência venosa', 50, 100, 1, 0, ' %'],
-      ['resistencia', 'Resistência ao retorno venoso (fator multiplicador)', 0.6, 1.6, 0.01, 2, '×'],
+      ['resistencia', 'Resistência ao retorno venoso (fator multiplicador)', 0.15, 2.5, 0.01, 2, '×'],
       ['postura', 'Postura', null, null, null, 0, ''],
-      ['cursorPad', 'Cursor: PAD (átrio) hipotética', -4, 16, 0.1, 1, ' mmHg'],
-      ['freqResp', 'Frequência respiratória', 6, 34, 1, 0, ' irpm'],
+      ['cursorPad', 'Cursor: PAD (átrio) hipotética', -4, 45, 0.1, 1, ' mmHg'],
+      ['freqResp', 'Frequência respiratória', 6, 80, 1, 0, ' irpm'],
       ['profResp', 'Profundidade da inspiração (queda da pressão pleural)', 2, 20, 1, 0, ' cmH₂O'],
       ['bombaMuscular', 'Ativação da bomba muscular', 0, 100, 1, 0, ' %'],
       ['cardiacStrength', 'Função cardíaca (contratilidade; 100 = normal)', 30, 180, 1, 0, ' %']
@@ -992,13 +999,13 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
     function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
 
     function unstressedVolume(){
-      let vu = VU0 - 0.7 * (model.tono - 50) / 50 - 0.3 * (model.bombaMuscular - 20) / 80;
+      let vu = (reference?.vu ?? VU0) - 0.7 * (model.tono - 50) / 50 - 0.3 * (model.bombaMuscular - 20) / 80;
       if(model.postura === 'ortostatismo') vu += 0.35 * (1 - 0.7 * model.bombaMuscular / 100);
       if(model.postura === 'elevacao') vu -= 0.25;
       return vu;
     }
     function computePmsf(){
-      const C = C0 * (model.complacencia / 70);
+      const C = (reference?.compliance ?? C0) * (model.complacencia / 70);
       const vs = Math.max(0.2, model.volume - unstressedVolume());
       return vs / C;
     }
@@ -1015,11 +1022,11 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
     // Curva de função cardíaca (Frank-Starling), sem termos aditivos.
     function calcCardiacOutput(pad){
       const f = model.cardiacStrength / 100;
-      const maxCO = 13 * Math.pow(f, 0.95);
-      const x50 = X50 / Math.sqrt(f);
+      const maxCO = (reference?.capacity ?? 13) * Math.pow(f, 0.95);
+      const x50 = (reference?.half ?? X50) / Math.sqrt(f);
       // Respiração mais profunda torna a pressão pleural média mais negativa: a pressão transmural
       // do átrio direito aumenta para a mesma PAD, e a curva cardíaca se desloca para a esquerda.
-      const x = pad + 4 + pleuralShift();
+      const x = pad + 4 + pleuralShift() - (reference?.thorax ?? 0);
       if(x <= 0) return 0;
       const a = Math.pow(x / x50, 4);
       return maxCO * a / (1 + a);
@@ -1142,7 +1149,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       const order = [
         ['normal', 'Normal'], ['exercicio', 'Exercício moderado'], ['hemorragia', 'Hemorragia'],
         ['venoconstricao', 'Venoconstrição simpática'], ['venodilatacao', 'Venodilatação'], ['insuficiencia', 'Insuficiência cardíaca'],
-        ['ortostatismo', 'Ortostatismo'], ['decubito', 'Elevação das pernas'], ['inspiracao', 'Respiração profunda']
+        ['ortostatismo', 'Ortostatismo'], ['decubito', 'Elevação das pernas'], ['inspiracao', 'Respiração profunda'], ['guyton','Guyton clássico']
       ];
       area.innerHTML = order.map(([key,label]) => `<button class="state-btn" data-state="${key}">${label}</button>`).join('');
       area.querySelectorAll('.state-btn').forEach(btn => btn.addEventListener('click', () => applyState(btn.dataset.state)));
@@ -1150,9 +1157,45 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
     function updateStateButtons(){
       document.querySelectorAll('.state-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.state === activeState));
     }
-    function applyState(key){
+    // Ajuste inverso das curvas no ponto de referência. Não fixa as saídas:
+    // a cada mudança, solveEquilibrium resolve de novo RV(PAD) = DC(PAD).
+    // Aumento da pressão atrial com exercício: PMC9556812, tabela 1.
+    // A inclinação, a reserva e o volume não estressado são hipóteses didáticas.
+    function calibrateVenous(s){
+      const effort = clamp((s.hr-s.hrRest)/(s.hrMax-s.hrRest),0,1);
+      const activity = Math.min(1,effort/.42);
+      Object.assign(model,{
+        volume:s.effectiveBlood, freqResp:s.fr, profResp:Math.round(3+5*activity+4*effort),
+        tono:Math.round(50+25*activity), complacencia:Math.round(70-6*activity),
+        bombaMuscular:Math.round(20+55*activity),
+        cardiacStrength:Math.round(100+80*effort)
+      });
+      // O gradiente cresce menos que o fluxo durante recrutamento vascular.
+      const gradient = 7*Math.pow(s.q/5,.38);
+      const resistance = gradient/s.q;
+      model.resistencia = clamp(resistance/(RRV0*(1+.08*(model.tono-50)/50)),.15,2.5);
+      const pmsf = s.rap + s.q*calcRvr();
+      const compliance = C0*(s.effectiveBlood/5)*Math.min(1,16/pmsf);
+      const vu = s.effectiveBlood - pmsf*compliance*(model.complacencia/70)
+        + .7*(model.tono-50)/50 + .3*(model.bombaMuscular-20)/80;
+      const thorax = clamp(s.thoracicLoad || 0,0,s.rap);
+      const f = model.cardiacStrength/100;
+      const capacity = Math.max(13,1.5*s.q/Math.pow(f,.95));
+      const half = (s.rap+4+pleuralShift()-thorax)*Math.sqrt(f)*Math.pow(capacity*Math.pow(f,.95)/s.q-1,.25);
+      return {vu,compliance,capacity,half,thorax,hr:s.hr};
+    }
+
+    function applyState(key,snapshot){
       const cursor = model.cursorPad;
-      Object.assign(model, JSON.parse(JSON.stringify(stateProfiles[key])));
+      const scenario = {normal:'rest',exercicio:'moderate'}[key];
+      const s = snapshot || (scenario && window.EFPerfil?.state(scenario));
+      Object.assign(model, stateProfiles[key] || stateProfiles.normal);
+      reference = s ? calibrateVenous(s) : null;
+      document.getElementById('venousSource').textContent = s
+        ? 'Referência de partida · '+EFPerfil.labels[s.key]+'. As curvas foram ajustadas ao débito e à pressão atrial direita do perfil. '+
+          (s.resistance ? 'Fase de força em equilíbrio aproximado. A compressão torácica altera a pressão atrial. O modelo não reproduz as mudanças rápidas de cada repetição.' :
+            'Aqui, PAD designa a pressão atrial direita, uma aproximação da PVC.')
+        : 'Modelo clássico de Guyton, independente do perfil. Referência em repouso com pressão atrial direita de 0 mmHg e PSM de 7 mmHg.';
       model.cursorPad = cursor;
       activeState = key;
       graphScaleState.xMax = 12; graphScaleState.yMax = 10; graphScaleState.shrinkHold = 0;
@@ -1194,19 +1237,19 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       const muscleFav = physio.muscleSqueeze > 0.18;
 
       const tags = [];
-      if(pmsf >= 9){
+      if(pmsf >= (reference ? 12 : 9)){
         tags.push('A pressão de enchimento sistêmico está elevada, deslocando a curva de retorno venoso para cima e para a direita.');
-      } else if(pmsf <= 6){
+      } else if(pmsf <= (reference ? 8 : 6)){
         tags.push('A pressão de enchimento sistêmico está reduzida, deslocando a curva de retorno venoso para baixo e para a esquerda.');
       } else {
-        tags.push('A pressão de enchimento sistêmico está próxima do basal (~7 mmHg).');
+        tags.push('A pressão de enchimento sistêmico está próxima do basal do modelo.');
       }
       if(physio.plateau){
         tags.push('A pressão atrial direita de equilíbrio é negativa: as grandes veias intratorácicas colapsam e o retorno venoso fica no platô, limitado pela PSM e pela resistência ao retorno venoso.');
-      } else if(pad >= 6){
-        tags.push('A pressão atrial direita de equilíbrio está alta, indicando congestão venosa: o coração não ejeta todo o sangue que chega.');
+      } else if(pad >= 6 && !reference){
+        tags.push('A pressão atrial direita está acima da referência clássica. Compare as duas curvas para identificar a causa.');
       } else {
-        tags.push('A pressão atrial direita de equilíbrio está em faixa normal (0–5 mmHg).');
+        tags.push('O fluxo depende da diferença entre a pressão de enchimento sistêmico e a pressão atrial direita.');
       }
       if(rvr >= 1.65){
         tags.push('A resistência ao retorno venoso está aumentada, reduzindo a inclinação da curva.');
@@ -1221,15 +1264,15 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       }
 
       let reading = tags.slice(0,3).join(' ');
-      if(activeState && stateProfiles[activeState]){
+      if(!reference && activeState && stateProfiles[activeState]){
         reading = stateProfiles[activeState].leitura + ' ' + reading;
       }
 
       let interpret = `O sistema funciona em um único ponto: o cruzamento entre a curva de retorno venoso e a curva de função cardíaca. Nele, retorno venoso = débito cardíaco = ${formatPt(q,1)} L/min, com pressão atrial direita (PAD átrio ≈ PVC) de ${formatPt(pad,1)} mmHg. A pressão atrial direita não é ajustada diretamente: ela resulta desse equilíbrio. `;
       if(physio.plateau){
         interpret += 'Como o cruzamento está no platô da curva de retorno venoso, melhorar a função cardíaca quase não aumenta o débito cardíaco; para aumentar o fluxo, é preciso elevar a pressão média de enchimento sistêmico (volume, tônus venoso, bomba muscular) ou reduzir a resistência ao retorno venoso. ';
-      } else if(pad >= 6){
-        interpret += 'Com a pressão atrial direita alta, o limite está na função cardíaca: mais volume eleva a PAD (átrio) e a congestão, com pouco ganho de débito cardíaco. ';
+      } else if(pad >= 6 && !reference){
+        interpret += 'Em caso de insuficiência cardíaca, mais volume pode aumentar a pressão atrial e a congestão com pouco ganho de débito. ';
       } else {
         interpret += 'Mudanças da pressão média de enchimento sistêmico ou da resistência ao retorno venoso deslocam a curva de retorno venoso; mudanças de contratilidade deslocam a curva de função cardíaca; o novo cruzamento define o novo débito cardíaco. ';
       }
@@ -1240,9 +1283,9 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
 
     function getSemanticTone(){
       let score = 0;
-      if(physio.pmsf >= 9) score += 1.0;
+      if(physio.pmsf >= (reference ? 12 : 9)) score += 1.0;
       else if(physio.pmsf <= 6) score -= 1.4;
-      if(physio.pad >= 6) score -= 1.7;
+      if(physio.pad >= 6 && !reference) score -= 1.7;
       if(physio.rv >= 5.5) score += 1.2;
       else if(physio.rv <= 4.2) score -= 1.3;
       if(physio.rv <= 3.2) score -= 0.8;
@@ -1279,7 +1322,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
 <span class="v-pmsf">PSM: ${formatPt(pmsf,1)} mmHg</span><br>
 <span class="v-pra">PAD (átrio) no equilíbrio: ${formatPt(eq.x,1)} mmHg</span>${eq.x < -0.05 ? ' <span style="font-size:14px">(platô: usa-se 0 no numerador)</span>' : ''}<br>
 <span class="v-resistencia">RRV: ${formatPt(currentResistance(),2)} mmHg·min/L</span><br>
-<span class="v-rv">(${formatPt(pmsf,2)} − ${formatPt(padNum,2)}) / ${formatPt(currentResistance(),2)} = ${formatPt(eq.y,2)} L/min</span> = <span class="v-cardiac">débito cardíaco ${formatPt(eq.y,2)} L/min</span>`;
+<span class="v-rv">(${formatPt(pmsf,2)} − ${formatPt(padNum,2)}) / ${formatPt(currentResistance(),3)} ≈ ${formatPt(eq.y,2)} L/min</span> = <span class="v-cardiac">débito cardíaco ${formatPt(eq.y,2)} L/min</span>`;
       const box=document.getElementById('equationBox');
       const boxHTML=venRich(eqHTML);
       if(box.dataset.lastHTML!==boxHTML){box.dataset.lastHTML=boxHTML;box.innerHTML=boxHTML;}
@@ -1354,7 +1397,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       ['lungLeftGroup'].forEach(id => { const el=document.getElementById(id); if(el) el.setAttribute('transform', leftTransform); });
       ['lungRightGroup'].forEach(id => { const el=document.getElementById(id); if(el) el.setAttribute('transform', rightTransform); });
 
-      const heartRateHz = 0.7 + model.cardiacStrength / 85;
+      const heartRateHz = (reference ? reference.hr/60 : 0.7 + model.cardiacStrength / 85);
       const heartPulseBase = Math.sin(elapsed * heartRateHz * 2 * Math.PI);
       const heartPulse = 1 + (0.025 + model.cardiacStrength/2400 + currentRV()/260) * Math.pow(Math.max(0, heartPulseBase), 1.6);
       document.getElementById('heartGroup').setAttribute('transform', `translate(760 252) scale(${(0.78*heartPulse).toFixed(3)}) translate(-760 -296)`);
@@ -1496,7 +1539,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       particles.innerHTML = html;
 
       // Heart ejection synced to RV
-      const ejectPulse = Math.pow(Math.max(0, Math.sin(elapsed * (0.7 + model.cardiacStrength / 85) * 2 * Math.PI)), 1.8);
+      const ejectPulse = Math.pow(Math.max(0, Math.sin(elapsed * ((reference ? reference.hr/60 : 0.7 + model.cardiacStrength / 85)) * 2 * Math.PI)), 1.8);
       const ejOpacity = 0.10 + ejectPulse * Math.min(0.28, 0.08 + rvNow/40);
       heartEjection.innerHTML = `
         <path d="M706,258 C668,258 648,258 620,258" fill="none" stroke="rgba(210,38,58,${ejOpacity.toFixed(2)})" stroke-width="${(8 + ejectPulse*8).toFixed(1)}" stroke-linecap="round"/>
@@ -1534,11 +1577,11 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       ctx.fillStyle = bgGrad;
       ctx.fillRect(gx, gy, gw, gh);
 
-      const xStep = xMax > 20 ? 4 : 2;
+      const xStep = xMax > 40 ? 8 : xMax > 20 ? 4 : 2;
       ctx.strokeStyle = '#294556';
       ctx.lineWidth = 1;
       for(let x=xMin; x<=xMax; x+=xStep){ ctx.beginPath(); ctx.moveTo(sx(x), gy); ctx.lineTo(sx(x), gy+gh); ctx.stroke(); }
-      const yGridStep = yMax > 16 ? 2 : 1;
+      const yGridStep = yMax > 70 ? 10 : yMax > 30 ? 5 : yMax > 16 ? 2 : 1;
       for(let y=yMin; y<=yMax; y+=yGridStep){ ctx.beginPath(); ctx.moveTo(gx, sy(y)); ctx.lineTo(gx+gw, sy(y)); ctx.stroke(); }
       // PAD = 0: início do platô por colapso venoso
       ctx.save(); ctx.strokeStyle = '#5d7b90'; ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(sx(0), gy); ctx.lineTo(sx(0), gy+gh); ctx.stroke(); ctx.restore();
@@ -1552,7 +1595,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       ctx.textAlign = 'center';
       for(let x=xMin; x<=xMax; x+=xStep) ctx.fillText(String(x).replace('-', '−'), sx(x), gy+gh+22);
       ctx.textAlign = 'right';
-      const yLabelStep = yMax > 16 ? 4 : 2;
+      const yLabelStep = yGridStep*2;
       for(let y=yMin; y<=yMax; y+=yLabelStep) ctx.fillText(String(y), gx-10, sy(y)+4);
       ctx.textAlign = 'center';
       ctx.fillText('Pressão atrial direita — PAD (átrio) ≈ PVC (mmHg)', gx + gw/2, h-14);
@@ -1675,6 +1718,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
     buildSliders();
     buildStates();
     applyState('normal');
+    window.EFPerfil?.bind(s=>applyState(({rest:'normal',moderate:'exercicio'})[s.key] || 'profile',s));
 
     document.getElementById('btnStart').addEventListener('click', () => { playing = true; updateControlButtons(); });
     document.getElementById('btnPause').addEventListener('click', () => { playing = false; updateControlButtons(); });

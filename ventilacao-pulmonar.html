@@ -97,7 +97,11 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
 .app .metric.fc,.app .metric.edv,.app .metric.esv,.app .metric.vs,.app .metric.ef,.app .metric.dc{border-left-color:var(--metric-strong)}
 .app .metric.fc{--metric-strong:var(--c-fc)}.app .metric.edv{--metric-strong:var(--c-edv)}.app .metric.esv{--metric-strong:var(--c-esv)}.app .metric.vs{--metric-strong:var(--c-vs)}.app .metric.ef{--metric-strong:var(--c-ef)}.app .metric.dc{--metric-strong:var(--c-dc)}
 .app .metric.fc small,.app .metric.edv small,.app .metric.esv small,.app .metric.vs small,.app .metric.ef small,.app .metric.dc small{color:var(--metric-strong)}
-</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.press-graph-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 12px;color:#b9cddb;font-size:12px;line-height:1.4}.press-graph-legend span{display:inline-flex;gap:5px;align-items:center}.press-graph-legend span[hidden]{display:none!important}.press-graph-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 24%,#fff 0%,var(--vc) 34%,var(--vc) 62%,#142534 100%);box-shadow:0 2px 3px #0006}.press-graph-legend i.press-dashed,.press-graph-legend i.press-atm{height:0;width:19px;border-radius:0;background:none;border-top:2px dashed #a2b8cc;box-shadow:none}.press-graph-legend i.press-atm{border-color:#7f96ad}@media(max-width:760px){.press-graph-legend{padding:8px;gap:6px 11px}.panel-foot{flex-wrap:wrap}}</style></head>
+</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.press-graph-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 12px;color:#b9cddb;font-size:12px;line-height:1.4}.press-graph-legend span{display:inline-flex;gap:5px;align-items:center}.press-graph-legend span[hidden]{display:none!important}.press-graph-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 24%,#fff 0%,var(--vc) 34%,var(--vc) 62%,#142534 100%);box-shadow:0 2px 3px #0006}.press-graph-legend i.press-dashed,.press-graph-legend i.press-atm{height:0;width:19px;border-radius:0;background:none;border-top:2px dashed #a2b8cc;box-shadow:none}.press-graph-legend i.press-atm{border-color:#7f96ad}@media(max-width:760px){.press-graph-legend{padding:8px;gap:6px 11px}.panel-foot{flex-wrap:wrap}}</style><script src="ef-gases.js?v=20261221-p1"></script>
+<script src="ef-resistido.js?v=20261221-p1"></script>
+<script src="ef-perfil.js?v=20261221-p1"></script>
+<script src="ef-perfil-ui.js?v=20261221-p1"></script>
+</head>
 <body>
 <header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> FISIOLOGIA INTERATIVA</div><span class="edition">LABORATÓRIO RESPIRATÓRIO</span></header>
 <section class="hero"><div><div class="eyebrow">Explore / Observe / Compreenda</div><h1>Ventilação <span>Pulmonar</span></h1><p class="subtitle">Uma visão integrada da respiração. Explore a mecânica pulmonar e acompanhe, em tempo real, o comportamento das pressões.</p></div><div class="hero-note"><strong>Da pressão ao movimento.</strong>Um ciclo. Múltiplas conexões.<br>Simulação didática interativa.</div></section>
@@ -161,15 +165,15 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     <div class="settings-title">04 / Ajustes do cenário</div>
     <div class="settings-grid">
       <label><span class="setting-name">Frequência respiratória (FR)</span>
-        <input id="freqRange" type="range" min="4" max="40" step="1" value="12">
+        <input id="freqRange" type="range" min="4" max="60" step="0.1" value="12">
         <span class="setting-value" id="freqLabel">12 irpm</span>
       </label>
       <label><span class="setting-name" id="vtName">Vt alvo do controle respiratório</span>
-        <input id="vtRange" type="range" min="200" max="3000" step="25" value="500">
+        <input id="vtRange" type="range" min="200" max="4000" step="1" value="500">
         <span class="setting-value" id="vtLabel">500 mL</span>
       </label>
       <label><span class="setting-name">Massa corporal</span>
-        <input id="massRange" type="range" min="40" max="120" step="1" value="70">
+        <input id="massRange" type="range" min="45" max="110" step="1" value="70">
         <span class="setting-value" id="massLabel">70 kg</span>
       </label>
       <label><span class="setting-name">Espaço morto alveolar adicional</span>
@@ -220,10 +224,11 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
 
 
   <div class="legend">
-    <p id="vdAdditionalHelp"><b>Espaço morto alveolar adicional:</b> acrescenta alvéolos ventilados e pouco ou nada perfundidos ao espaço morto do cenário. O <b>VDf</b> soma o espaço morto anatômico (VDa, ~2,2 mL/kg) ao alveolar (VDalv); em eupneia, com 70 kg, fica perto de 154 mL.</p>
+    <p id="perfilVentInfo"></p>
+    <p id="vdAdditionalHelp"><b>Espaço morto alveolar adicional:</b> acrescenta alvéolos ventilados e pouco ou nada perfundidos ao espaço morto do cenário. O <b>VDf</b> soma o espaço morto anatômico (VDa) ao alveolar (VDalv). No pulmão saudável, o VDa é estimado em 2,2 mL/kg de peso predito pela estatura e pelo sexo, com pequeno acréscimo nas inspirações profundas. Na eupneia de referência são 154 mL.</p>
     <b>Como interpretar:</b> o simulador separa o <b>modo ventilatório</b> do <b>cenário clínico</b>. O esforço dos músculos inspiratórios (espontânea) ou a pressão do ventilador (mecânica) age sobre a <span class="var-vt">complacência</span> e a <span class="var-ve">resistência</span> e produz um único <span class="var-vt">Vt</span>; as pressões resultam dessa mecânica: <span class="var-palv">Palv</span> é a pressão que move o fluxo pelas vias aéreas, e a pressão transpulmonar (PL = <span class="var-palv">Palv</span> − <span class="var-ppl">Ppl</span>) cresce com o volume do pulmão. Em repouso, a <span class="var-ppl">Ppl</span> vai de cerca de −5 a −8 cmH₂O. <span class="var-fr">FR</span> e <span class="var-vt">Vt</span> determinam a <span class="var-ve">ventilação minuto</span>, e o espaço morto define a parte que renova o ar alveolar:
     <span class="interpret-equation">VE = FR × Vt &nbsp;·&nbsp; VDf = VDa + VDalv &nbsp;·&nbsp; VA = (Vt − VDf) × FR &nbsp;·&nbsp; VD/VT = (PaCO₂ − PĒCO₂) / PaCO₂ &nbsp;·&nbsp; PaCO₂ = 0,863 × VCO₂ / VA</span>
-    A <span class="var-va">ventilação alveolar</span> fixa a PaCO₂; pela equação do gás alveolar, a PaCO₂ e a <span class="var-sao2">FiO₂</span> definem a PO₂ alveolar. A <span class="var-sao2">SaO₂</span> resulta da mistura de sangue de unidades normais, de unidades com baixa relação V/Q (corrigidas pelo O₂) e de shunt verdadeiro (pouco corrigido pelo O₂). Alvéolos fechados e perfundidos produzem shunt, e não espaço morto: a <span class="var-peep">PEEP</span> pode reabri-los, mas em excesso sobredistende o pulmão, aumenta o espaço morto e reduz o <span class="var-rv">retorno venoso</span>. Na ventilação mecânica, a <span class="var-pinsp">pressão inspiratória</span> é ajustada como ΔP acima da PEEP; na pressão controlada, o <span class="var-vt">Vt</span> depende de ΔP, complacência, resistência e tempo inspiratório (constante de tempo τ = R × C). Quando o tempo expiratório é curto para a constante de tempo, sobra volume no fim da expiração (auto-PEEP). Volumes de referência do adulto: CRF ~2,4 L, CPT ~6 L, VR ~1,2 L e CV ~4,8 L.
+    A <span class="var-va">ventilação alveolar</span> fixa a PaCO₂; pela equação do gás alveolar, a PaCO₂ e a <span class="var-sao2">FiO₂</span> definem a PO₂ alveolar. Em pulmões saudáveis, a PaO₂ depende da altitude e do gradiente alvéolo-arterial (A–a) estimado para a idade e o esforço. A curva da hemoglobina converte PaO₂ em SaO₂, considerando pH, CO₂ e temperatura. Nos cenários clínicos, a <span class="var-sao2">SaO₂</span> resulta da mistura de sangue de unidades normais, de unidades com baixa relação V/Q (corrigidas pelo O₂) e de shunt verdadeiro (pouco corrigido pelo O₂). Alvéolos fechados e perfundidos produzem shunt, e não espaço morto: a <span class="var-peep">PEEP</span> pode reabri-los, mas em excesso sobredistende o pulmão, aumenta o espaço morto e reduz o <span class="var-rv">retorno venoso</span>. Na ventilação mecânica, a <span class="var-pinsp">pressão inspiratória</span> é ajustada como ΔP acima da PEEP; na pressão controlada, o <span class="var-vt">Vt</span> depende de ΔP, complacência, resistência e tempo inspiratório (constante de tempo τ = R × C). Quando o tempo expiratório é curto para a constante de tempo, sobra volume no fim da expiração (auto-PEEP). Volumes de referência do adulto: CRF ~2,4 L, CPT ~6 L, VR ~1,2 L e CV ~4,8 L.
     <span class="pill">ventilação</span>
     <span class="pill">mecânica respiratória</span>
     <span class="pill">pressões</span>
@@ -327,6 +332,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
   function getStage(f){ return stages.find(s => f >= s.start && f <= s.end) || stages[0]; }
   const nf = (v, d = 1) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d});
 
+  const frText = value => Number(value).toLocaleString('pt-BR',{maximumFractionDigits:1});
   const STATE_LABELS = {
     eupneia:'Eupneia', asma:'Asma', capacidade_vital:'Capacidade Vital', enfisema:'Enfisema',
     aerobio_intenso:'Exercício Aeróbio Intenso', aerobio_leve:'Exercício Aeróbio Leve', aerobio_moderado:'Exercício Aeróbio Moderado',
@@ -388,10 +394,29 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     desmame:{cond:'desmame', freq:16, tiSec:1.0, peep:5, dp:6, vtML:450, pipLimit:35, fio2:30},
     peep:{cond:'normal', C:70, freq:14, tiSec:1.0, peep:15, dp:8, vtML:500, pipLimit:40, fio2:30}
   };
+  // Os botões locais mudam a condição, sem gravar outro perfil. Guardar
+  // os cenários até a próxima edição evita refazer os cálculos a cada quadro.
+  const commonKeys = {eupneia:'rest', aerobio_leve:'light', aerobio_moderado:'moderate', aerobio_intenso:'vigorous'};
+  const baselineKeys = ['capacidade_vital','hiperventilacao','hipoventilacao','profunda'];
+  const profileCache = new Map();
+  let localProfile = EFPerfil.raw();
+  function profileFor(mode,key) {
+    if(mode !== 'spont') return null;
+    const k = commonKeys[key] || (baselineKeys.includes(key) ? 'rest' : null);
+    if(!k) return null;
+    if(!profileCache.has(k)) profileCache.set(k, EFPerfil.state(k, localProfile));
+    return profileCache.get(k);
+  }
   function getPreset(mode, key){
     const table = mode === 'mech' ? MECH_PRESETS : SPONT_PRESETS;
     const sp = table[key] || (mode === 'mech' ? MECH_PRESETS.normal_ventilado : SPONT_PRESETS.eupneia);
     const out = Object.assign({}, BASE, CONDITIONS[sp.cond], sp);
+    const shared = profileFor(mode, key);
+    if(shared){
+      const {hb, temp, hco3, rq, vt, fr} = shared;
+      Object.assign(out, {shared,hb,temp,hco3,rq});
+      if(commonKeys[key] || sp.maneuver) Object.assign(out,{freq:fr,vtML:vt*1000});
+    }
     out.peep = mode === 'mech' ? (out.peep || 0) : 0;
     out.dp = out.dp || 8; out.tiSec = out.tiSec || 1.0; out.pipLimit = out.pipLimit || 35;
     out.maneuver = out.maneuver || null;
@@ -675,15 +700,12 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
   }
 
   // Oxigenação: compartimentos ideal, baixo V/Q e shunt verdadeiro; curva de Severinghaus (P50 26,8 mmHg).
-  function hbSat(po2, p50){
-    const x = Math.max(0.1, po2) * 26.8 / p50;
-    return 1 / (23400 / (x * x * x + 150 * x) + 1);
-  }
-  function o2Content(po2, hb, p50){ return 1.34 * hb * hbSat(po2, p50) + 0.003 * Math.max(0, po2); }
-  function po2FromContent(c, hb, p50){
-    let lo = 0.5, hi = 700;
-    for(let k = 0; k < 60; k++){ const mid = (lo + hi) / 2; if(o2Content(mid, hb, p50) < c) lo = mid; else hi = mid; }
-    return (lo + hi) / 2;
+  const hbSat = (po2,p50) => EFGases.sat(po2,p50)/100;
+  const o2Content = (po2,hb,p50) => EFGases.content(hb,EFGases.sat(po2,p50),po2);
+  const po2FromContent = EFGases.po2FromContent;
+  function healthyOxygenation(shared, vt, fr, vd, fio2) {
+    const g = EFGases.gases({...shared, vt:vt/1000, fr, vdOverride:vd/1000, fio2});
+    return {pAO2:g.pAO2, pao2:g.paO2, sao2:g.saO2, ca:g.caO2, svo2:g.svO2, aa:g.aa};
   }
   function oxygenation(o){
     const {fio2, fs, fl, hb, p50, vo2, q, rq, dGrad} = o;
@@ -714,23 +736,13 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     const pao2 = po2FromContent(ca, hb, p50);
     return {pAO2, pao2, sao2: 100 * hbSat(pao2, p50), ca, svo2: 100 * hbSat(po2FromContent(cv, hb, p50), p50)};
   }
-  function acidBase(p, paco2){
-    // Resposta aguda: +1 mEq/L de HCO3− a cada 10 mmHg; na DPOC crônica há compensação renal (+3,5).
-    const pc = Math.min(150, Math.max(8, paco2));
-    const hco3 = p.hco3 + (p.chronic ? 0.35 : 0.10) * (pc - 40);
-    const ph = 6.1 + Math.log10(hco3 / (0.0307 * pc));
-    // Efeito Bohr (≈ 30 mmHg de P50 por unidade de pH) e efeito da temperatura.
-    const p50 = 26.8 * Math.pow(10, 0.48 * (7.40 - ph)) * Math.pow(10, 0.024 * (p.temp - 37));
-    return {hco3, ph, p50};
-  }
-
   function computeMetrics(s, sim){
     const p = s.preset, d = sim.d, mass = s.massKg;
     const mech = s.mode === 'mech';
     const VT = sim.VT;
     const fr = s.freq;
     const vtKg = VT / mass;
-    const vdaSpont = 2.2 * mass;
+    const vdaSpont = p.shared ? 1000 * EFGases.deadSpace({...p.shared,vt:VT/1000}) : 2.2 * mass;
     // Intubado: a cânula desvia a via aérea superior (~35% do VDa) e acrescenta o espaço instrumental.
     const vdAnat = mech ? 0.65 * vdaSpont : vdaSpont;
     const vdInstr = mech ? VD_INSTR : 0;
@@ -740,14 +752,15 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     // Sobredistensão: pressão expiratória acima do ótimo em pulmão recrutado e volume acima do joelho da curva P–V.
     const overP = Math.max(0, eep - p.pOpt) * rec;
     const vdAlvDisease = p.vdalv * (mass / 70) * (1 - p.relief * rec);
-    const vdAlvOver = mass * Math.min(2.0, 0.12 * overP + 1.5 * sim.overFrac);
+    // O VD de uma inspiração profunda já está incluído no modelo comum.
+    const vdAlvOver = p.shared ? 0 : mass * Math.min(2.0, 0.12 * overP + 1.5 * sim.overFrac);
     const vdAlv = Math.max(0, vdAlvDisease + vdAlvOver + (Number(s.vdAddML) || 0));
     const vdPhys = vdAnat + vdInstr + vdAlv;
     const vdvt = vdPhys / Math.max(1e-6, VT);
     const multi = mech && sim.run.starts.length > 1;
     const ve = multi ? sim.exhaled.reduce((a, v) => a + v, 0) * fr : VT * fr;
     const va = multi ? sim.exhaled.reduce((a, v) => a + Math.max(0, v - vdPhys), 0) * fr : Math.max(0, VT - vdPhys) * fr;
-    const vco2 = p.vo2Kg ? p.vo2Kg * mass * p.rq : VCO2_KG * mass * p.met;
+    const vco2 = p.shared ? p.shared.vo2 * p.rq : p.vo2Kg ? p.vo2Kg * mass * p.rq : VCO2_KG * mass * p.met;
     const vo2 = vco2 / p.rq;
     const paco2Raw = va > 0 ? 0.863 * vco2 / (va / 1000) : Infinity;
     const paco2 = Math.min(PACO2_CAP, paco2Raw);
@@ -757,13 +770,14 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     // Pressão intratorácica média mais alta reduz o retorno venoso e o débito cardíaco (efeito moderado).
     const qFactor = mech ? 1 - clamp(0.025 * Math.max(0, sim.pplMean + 6), 0, 0.35) : 1;
     const q0 = Q_KG * mass;
-    const qDemand = p.vo2Kg ? q0 + deltaQ(vo2 - 250 * mass / 70) : q0 + 5.5 * (vo2 - VCO2_KG * mass / BASE.rq) / 1000; // débito sobe ~5,5 L por L de VO2
+    const qDemand = p.shared ? p.shared.q : p.vo2Kg ? q0 + deltaQ(vo2 - 250 * mass / 70) : q0 + 5.5 * (vo2 - VCO2_KG * mass / BASE.rq) / 1000; // débito sobe ~5,5 L por L de VO2
     const q = qDemand * qFactor;
-    const ab = acidBase(p, paco2);
+    const ab = EFGases.acidBase(p, paco2);
     const dGrad = p.dl * Math.pow(q / q0, 1.5);
     const oxIn = {paco2, fs, fl, hb:p.hb, p50:ab.p50, vo2, q, rq:p.rq, dGrad};
-    const oxy = oxygenation(Object.assign({fio2: s.fio2 / 100}, oxIn));
-    const oxy100 = oxygenation(Object.assign({fio2: 1.0}, oxIn));
+    const atFiO2 = fio2 => p.shared ? healthyOxygenation(p.shared, VT, fr, vdPhys, fio2) : oxygenation({...oxIn, fio2});
+    const oxy = atFiO2(s.fio2 / 100);
+    const oxy100 = atFiO2(1);
     let effort = null;
     if(!mech && p.dl > 0){
       // Esforço moderado (VO2 ×3): menos tempo de trânsito capilar e sangue venoso mais dessaturado.
@@ -789,7 +803,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
   }
   function presetSnapshot(mode, key, strategy){
     const p = getPreset(mode, key);
-    return snapshotFrom(Object.assign({}, p, {massKg:70, vdAddML:0, strategy:strategy || 'pcv', asynchrony:'none'}), mode, key);
+    return snapshotFrom(Object.assign({}, p, {massKg:model.massKg, vdAddML:0, strategy:strategy || 'pcv', asynchrony:'none'}), mode, key);
   }
   const simCache = new Map();
   function evaluate(s){
@@ -882,8 +896,12 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
 
   // ===================== Botões e rótulos =====================
   function renderStateButtons(){
-    const list = STATE_SETS[model.mode === 'mech' ? 'mech' : 'spont'];
-    stateRow.innerHTML = list.map(key => `<button class="state-btn${key===model.state?' active':''}" data-state="${key}" aria-pressed="${key===model.state}">${STATE_LABELS[key] || key}</button>`).join('');
+    const external = model.mode === 'spont' && localProfile.mode === 'external';
+    const list = STATE_SETS[model.mode].filter(key =>
+      !external || !['aerobio_leve','aerobio_intenso'].includes(key));
+    const label = key => external && key==='aerobio_moderado'
+      ? `Bicicleta a ${localProfile.watts} W` : STATE_LABELS[key] || key;
+    stateRow.innerHTML = list.map(key => `<button class="state-btn${key===model.state?' active':''}" data-state="${key}" aria-pressed="${key===model.state}">${label(key)}</button>`).join('');
   }
 
   function updateControlLabels(){
@@ -893,7 +911,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     const cv = isManeuver();
     freqRange.disabled = cv;
     vtRange.disabled = pcv || cv;
-    freqLabel.textContent = cv ? 'manobra única' : `${model.freq} irpm`;
+    freqLabel.textContent = cv ? 'manobra única' : `${frText(model.freq)} irpm`;
     if(pcv) vtRange.value = clamp(Math.round(m.VT / 25) * 25, 200, 3000);
     vtName.textContent = cv ? 'Vt (não se aplica à manobra)' : pcv ? 'Vt · resultado de ΔP, C, R e Ti' : mech ? 'Vt programado' : 'Vt alvo do controle respiratório';
     const vtTxt = `${nf(m.VT,0)} mL · ${nf(m.vtKg,1)} mL/kg`;
@@ -902,6 +920,10 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     else if(model.strategy === 'vcv' && Math.abs(m.VT - model.vtML) > 0.02 * model.vtML) vtLabel.textContent = `programado ${nf(model.vtML,0)} mL → entregue ${vtTxt}`;
     else vtLabel.textContent = vtTxt;
     massLabel.textContent = `${model.massKg} kg`;
+    const shared = c.s.preset.shared;
+    $('perfilVentInfo').textContent = shared
+      ? `Perfil de referência da simulação • ${model.massKg} kg · ${shared.height} cm · ${shared.altitude} m de altitude · Hb ${nf(shared.hb,1)} g/dL · VO₂ ${nf(shared.vo2,0)} mL/min. Mudanças nos controles desta página são locais.` + (shared.resistance ? ' No exercício resistido, o traçado representa a ventilação média da série. Não reproduz cada pausa respiratória.' : '')
+      : 'Cenário clínico independente. Mantém a massa selecionada e usa os parâmetros respiratórios e metabólicos do caso ao nível do mar.';
     vdPhysLabel.textContent = `${model.vdAddML} mL`;
     fio2Label.textContent = `${model.fio2}%`;
     mechPeepLabel.textContent = `${nf(model.peep,0)} cmH₂O`;
@@ -941,9 +963,10 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     model.state = state;
     const p = getPreset(model.mode, state);
     ['C','R','freq','vtML','fio2','peep','dp','pipLimit','tiSec'].forEach(k => { model[k] = p[k]; });
-    // No modo espontâneo o controle químico ajusta o Vt à massa (≈ 7 mL/kg); no ventilador o Vt é programado em mL.
+    // O perfil já inclui a demanda metabólica e o padrão ventilatório.
+    // Preservar os casos clínicos e o ajuste independente do ventilador.
     model.vtBase = p.vtML; // Vt de referência para 70 kg
-    if(model.mode === 'spont') model.vtML = clamp(Math.round(p.vtML * model.massKg / 70 / 25) * 25, 200, 3000);
+    if(model.mode === 'spont' && !commonKeys[state] && !p.maneuver) model.vtML = clamp(Math.round(p.vtML * model.massKg / 70 / 25) * 25, 200, 3000);
     model.vdAddML = 0;
     ventMode.value = model.mode;
     document.body.classList.toggle('mech-mode', model.mode === 'mech');
@@ -984,7 +1007,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     if(small !== undefined){ const sm = el.querySelector('small'); if(sm) sm.textContent = small; }
   }
   function paco2Text(v){ return v > PACO2_CAP ? '>120' : Math.round(v) < 15 ? '<15' : nf(v, 0); }
-  function sao2Text(v){ return v < 50 ? '<50%' : Math.round(v) + '%'; }
+  function sao2Text(v){ return v < 50 ? '<50%' : nf(v,1) + '%'; }
   function phText(v){ return v > 7.80 ? '> 7,80' : v < 6.80 ? '< 6,80' : nf(v, 2); }
   function pao2Text(v){ return v < 30 ? '< 30' : nf(v, 0); }
 
@@ -1016,10 +1039,11 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     else if(pc < 35) out.push(['warn', `PaCO₂ ${paco2Text(m.paco2Raw)} mmHg: hipocapnia; VA acima da produção de CO₂ (pH ${phText(m.ab.ph)}).`]);
     if(m.ab.ph > 7.80 || m.ab.ph < 6.80) out.push(['crit', `pH ${phText(m.ab.ph)}: distúrbio ácido-básico incompatível com a vida; o valor exato está fora da faixa exibida.`]);
     if(m.oxy.pAO2 <= 25) out.push(['crit', 'PO₂ alveolar praticamente esgotada: a hipoventilação extrema deixa pouco O₂ no alvéolo (equação do gás alveolar). Hipoxemia extrema, incompatível com a vida se mantida.']);
-    if(Math.round(m.sao2) < 90){
+    if(m.sao2 < 90){
       const gain = m.sao2At100 - m.sao2;
       let txt = `${m.oxy.pao2 < 30 ? 'Hipoxemia extrema' : 'Hipoxemia'} (SaO₂ ${sao2Text(m.sao2)}, PaO₂ ${pao2Text(m.oxy.pao2)} mmHg; shunt ${nf(m.fs*100,0)}%, baixo V/Q ${nf(m.fl*100,0)}%). `;
-      if(gain < 5 && model.fio2 < 100) txt += `Com FiO₂ 100% a SaO₂ iria só a ${sao2Text(m.sao2At100)}: hipoxemia refratária ao O₂, típica do shunt verdadeiro. A PEEP atua reabrindo alvéolos.`;
+      if(p.shared) txt = `Hipoxemia (SaO₂ ${sao2Text(m.sao2)}, PaO₂ ${pao2Text(m.oxy.pao2)} mmHg). Examine a altitude, a FiO₂, a ventilação alveolar e a demanda metabólica.`;
+      else if(gain < 5 && model.fio2 < 100) txt += `Com FiO₂ 100% a SaO₂ iria só a ${sao2Text(m.sao2At100)}: hipoxemia refratária ao O₂, típica do shunt verdadeiro. A PEEP atua reabrindo alvéolos.`;
       else if(m.fs >= 0.2) txt += `Com FiO₂ 100% a SaO₂ chegaria a ${sao2Text(m.sao2At100)}, com PaO₂ de só ~${nf(m.oxy100.pao2,0)} mmHg: o O₂ corrige o baixo V/Q, mas pouco o shunt; recrutar alvéolos trata a causa.`;
       else txt += `Com FiO₂ 100% a SaO₂ chegaria a ${sao2Text(m.sao2At100)}: hipoxemia responsiva ao O₂ (hipoventilação ou baixo V/Q).`;
       out.push(['crit', txt]);
@@ -1058,7 +1082,7 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
     }
     setCard('compCard', nf(d.Crs,0), `mL/cmH₂O · pulmão ${nf(d.CL,0)} · caixa torácica ${nf(d.Ccw,0)} · τ ${nf(m.tau,2)} s` + (sim.overFrac > 0.01 ? ` · dinâmica ${nf(sim.cDyn,0)} (sobredistensão)` : ''));
     setCard('resCard', nf(d.Rin,1), mech ? `cmH₂O/L/s · vias aéreas ${nf(model.R,1)} (60% abaixo da cânula) + cânula ${R_TUBE}` + (d.Rex > d.Rin * 1.05 ? ` · expiratória ${nf(d.Rex,1)}` : '') : 'cmH₂O/L/s · vias aéreas' + (d.Rex > d.Rin * 1.05 ? ` · expiratória ${nf(d.Rex,1)}` : ''));
-    setCard('sao2Card', sao2Text(m.sao2), `PaO₂ ${m.oxy.pao2 < 30 ? '' : '≈ '}${pao2Text(m.oxy.pao2)} mmHg · FiO₂ ${model.fio2}% · shunt ${nf(m.fs*100,0)}%` + (m.effort ? ` · ao esforço ≈ ${sao2Text(m.effort.sao2)}` : '') + (cv ? ' · basal' : ''));
+    setCard('sao2Card', sao2Text(m.sao2), `PaO₂ ${m.oxy.pao2 < 30 ? '' : '≈ '}${pao2Text(m.oxy.pao2)} mmHg · FiO₂ ${model.fio2}% · ` + (m.oxy.aa != null ? `A–a ${nf(m.oxy.aa,1)} mmHg` : `shunt ${nf(m.fs*100,0)}%`) + (m.effort ? ` · ao esforço ≈ ${sao2Text(m.effort.sao2)}` : '') + (cv ? ' · basal' : ''));
     setCard('paco2Card', paco2Text(m.paco2Raw), (m.paco2Raw > PACO2_CAP ? 'mmHg · hipoventilação grave' : `mmHg · 0,863 × VCO₂ / VA · pH ${phText(m.ab.ph)}`) + (cv ? ' · basal' : ''));
     const rvNow = m.q * clamp(1 - 0.03 * (getPleuralPressure(frame) - sim.pplMean), 0.6, 1.4);
     setCard('rvCard', nf(rvNow,1), `L/min · média ${nf(m.q,1)}` + (mech ? ' · reduzido pela pressão positiva' : ' · a inspiração espontânea o aumenta'));
@@ -1067,15 +1091,15 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
       setCard('veCard', '—', 'manobra única: não se aplica');
       setCard('vaCard', '—', 'manobra única: não se aplica');
     } else {
-      setCard('veCard', nf(m.ve / 1000,1), `L/min · FR ${m.fr} × Vt ${nf(m.VT,0)} mL` + (multi ? ' · soma das expirações' : ''));
+      setCard('veCard', nf(m.ve / 1000,1), `L/min · FR ${frText(m.fr)} × Vt ${nf(m.VT,0)} mL` + (multi ? ' · soma das expirações' : ''));
       setCard('vaCard', nf(m.va / 1000,1), `L/min · (Vt − VDf) × FR`);
     }
     $('vdCard').querySelector('.card-title').textContent = mech ? 'VD anatômico + instrumental' : 'VDa · espaço morto anatômico';
-    setCard('vdCard', nf(m.vdAnat + m.vdInstr,0), mech ? `mL · VDa abaixo da cânula ${nf(m.vdAnat,0)} + instrumental ${nf(m.vdInstr,0)}` : `mL · vias condutoras · ${nf(m.vdAnat / model.massKg,1)} mL/kg`);
+    setCard('vdCard', nf(m.vdAnat + m.vdInstr,0), mech ? `mL · VDa abaixo da cânula ${nf(m.vdAnat,0)} + instrumental ${nf(m.vdInstr,0)}` : `mL · vias condutoras · ${nf(m.vdAnat / (c.s.preset.shared ? EFGases.pbw(c.s.preset.shared) : model.massKg),1)} mL/kg${c.s.preset.shared ? " predito" : ""}`);
     setCard('vdPhysCard', nf(m.vdPhys,0), `mL · VDa${mech ? ' + instrumental' : ''} + VDalv (${nf(m.vdAlv,0)})`);
     setCard('vdvtCard', cv ? '—' : nf(m.vdvt,2), cv ? 'manobra única: não se aplica' : m.paco2Raw <= PACO2_CAP ? `Bohr–Enghoff: (PaCO₂ − PĒCO₂)/PaCO₂ · PĒCO₂ ≈ ${nf(m.petco2,0)} mmHg` : 'Bohr–Enghoff: (PaCO₂ − PĒCO₂)/PaCO₂');
     $('vdvtCard').classList.toggle('card-alert', !cv && m.vdvt >= 1);
-    $('sao2Card').classList.toggle('card-alert', Math.round(m.sao2) < 90);
+    $('sao2Card').classList.toggle('card-alert', m.sao2 < 90);
     $('paco2Card').classList.toggle('card-alert', m.paco2Raw > 45 && !cv);
     cards.forEach(card => card.style.setProperty('--phase', st.color));
     const asyncLabel = (mech && model.asynchrony !== 'none') ? (' · ' + asynchronySelect.options[asynchronySelect.selectedIndex].text) : '';
@@ -1537,12 +1561,24 @@ function drawVentilator(airwayX,airwayY,flow){
     btn.addEventListener('click', function(){ setVentilationMode(btn.dataset.mode); });
   });
   ventMode.addEventListener('change', function(){ setVentilationMode(ventMode.value); });
-  freqRange.addEventListener('input', onParam(el => { model.freq = parseInt(el.value, 10); }));
+  freqRange.addEventListener('input', onParam(el => { model.freq = parseFloat(el.value); }));
   vtRange.addEventListener('input', onParam(el => { model.vtML = parseInt(el.value, 10); model.vtBase = model.mode === 'spont' ? model.vtML * 70 / model.massKg : model.vtML; }));
   massRange.addEventListener('input', onParam(el => {
     model.massKg = parseInt(el.value, 10);
-    // Na respiração espontânea o controle químico ajusta o Vt à demanda metabólica (∝ massa); no ventilador o Vt programado fica em mL.
-    if(model.mode === 'spont'){ model.vtML = clamp(Math.round(model.vtBase * model.massKg / 70 / 25) * 25, 200, 3000); vtRange.value = model.vtML; }
+    localProfile = {...EFPerfil.raw(),custom:true,mass:model.massKg};
+    profileCache.clear();
+    simCache.clear();
+    if(model.mode === 'spont'){
+      const p = getPreset(model.mode,model.state);
+      if(commonKeys[model.state] || p.maneuver){
+        model.freq = p.freq;
+        model.vtML = p.vtML;
+        freqRange.value = model.freq;
+      } else {
+        model.vtML = clamp(Math.round(model.vtBase * model.massKg / 70 / 25) * 25, 200, 3000);
+      }
+      vtRange.value = model.vtML;
+    }
   }));
   vdPhysRange.addEventListener('input', onParam(el => { model.vdAddML = parseInt(el.value, 10); }));
   complianceRange.addEventListener('input', onParam(el => { model.C = parseFloat(el.value); }));
@@ -1575,6 +1611,26 @@ function drawVentilator(airwayX,airwayY,flow){
   renderStateButtons();
   syncVentSegment();
   applyState('eupneia');
+  EFPerfil.bind(snapshot => {
+    localProfile = EFPerfil.raw();
+    model.massKg = snapshot.mass;
+    model.mode = 'spont';
+    profileCache.clear();
+    simCache.clear();
+    STATE_SETS.spont = STATE_SETS.spont.filter(k => k !== 'perfil');
+    delete commonKeys.perfil;
+    let state = Object.keys(commonKeys).find(k => commonKeys[k] === snapshot.key);
+    if(localProfile.mode === 'external' && ['light','moderate','vigorous'].includes(snapshot.key))
+      state = 'aerobio_moderado';
+    if(!state){
+      state = 'perfil';
+      commonKeys.perfil = snapshot.key;
+      STATE_LABELS.perfil = EFPerfil.labels[snapshot.key];
+      SPONT_PRESETS.perfil = snapshot.resistance ? SPONT_PRESETS.aerobio_moderado : SPONT_PRESETS.aerobio_intenso;
+      STATE_SETS.spont.push(state);
+    }
+    applyState(state);
+  });
 })();
 </script>
 

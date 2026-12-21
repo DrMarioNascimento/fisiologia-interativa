@@ -205,7 +205,11 @@ input[type=checkbox]{appearance:none;flex:0 0 38px;width:38px;height:23px;border
 .v-DC,#cardDC .card-title,#cardDC .card-value,label:has(#dcRange),label:has(#pickDC){color:#ff8990!important}#cardDC{--variable:#ff8990}label:has(#dcRange){--thumb:#ff8990}
 .v-RPT,#cardRPT .card-title,#cardRPT .card-value,label:has(#rptRange),label:has(#pickRPT){color:#d8b8a0!important}#cardRPT{--variable:#d8b8a0}label:has(#rptRange){--thumb:#d8b8a0}
 .v-PAM,#cardPAM .card-title,#cardPAM .card-value,label:has(#pamRange),label:has(#pickPAM){color:#f8c16b!important}#cardPAM{--variable:#f8c16b}label:has(#pamRange){--thumb:#f8c16b}
-.v-PP,#cardPP .card-title,#cardPP .card-value,label:has(#ppRange),label:has(#pickPP){color:#6cd8f3!important}#cardPP{--variable:#6cd8f3}label:has(#ppRange){--thumb:#6cd8f3}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">#graphCanvas{width:100%;height:clamp(410px,40vw,470px)!important;aspect-ratio:auto!important}.hill-dialog:has(#graphCanvas) .figure-scroll{width:100%!important}.hill-dialog #graphCanvas{height:clamp(410px,65dvh,590px)!important}.hemo-chart-note{margin:7px 0 0;font-size:12px;line-height:1.5;color:#b7cddd}</style></head>
+.v-PP,#cardPP .card-title,#cardPP .card-value,label:has(#ppRange),label:has(#pickPP){color:#6cd8f3!important}#cardPP{--variable:#6cd8f3}label:has(#ppRange){--thumb:#6cd8f3}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">#graphCanvas{width:100%;height:clamp(410px,40vw,470px)!important;aspect-ratio:auto!important}.hill-dialog:has(#graphCanvas) .figure-scroll{width:100%!important}.hill-dialog #graphCanvas{height:clamp(410px,65dvh,590px)!important}.hemo-chart-note{margin:7px 0 0;font-size:12px;line-height:1.5;color:#b7cddd}</style><script src="ef-gases.js?v=20261221-p1"></script>
+<script src="ef-resistido.js?v=20261221-p1"></script>
+<script src="ef-perfil.js?v=20261221-p1"></script>
+<script src="ef-perfil-ui.js?v=20261221-p1"></script>
+</head>
 <body>
 <h1>Pressão arterial, débito cardíaco e resistência periférica total</h1>
 <p class="subtitle">Simulador interativo da relação entre PAS, PAD, DC, RPT, PAM e pressão de pulso.</p>
@@ -241,27 +245,27 @@ input[type=checkbox]{appearance:none;flex:0 0 38px;width:38px;height:23px;border
 
 <div class="controls">
   <label class="control"><span class="control-name">PAS</span>
-    <input id="pasRange" type="range" min="80" max="220" step="1" value="125">
+    <input id="pasRange" type="range" min="55" max="350" step="1" value="125">
     <span id="pasLabel" class="control-value">125 mmHg</span>
   </label>
 
   <label class="control"><span class="control-name">PAD</span>
-    <input id="padRange" type="range" min="40" max="140" step="1" value="80">
+    <input id="padRange" type="range" min="20" max="250" step="1" value="80">
     <span id="padLabel" class="control-value">80 mmHg</span>
   </label>
 
   <label class="control"><span class="control-name">DC</span>
-    <input id="dcRange" type="range" min="2.0" max="25.0" step="0.1" value="5.0">
+    <input id="dcRange" type="range" min="0.5" max="45" step="0.1" value="5.0">
     <span id="dcLabel" class="control-value">5,0 L/min</span>
   </label>
 
   <label class="control"><span class="control-name">RPT</span>
-    <input id="rptRange" type="range" min="4" max="40" step="0.1" value="18.4">
+    <input id="rptRange" type="range" min="1" max="100" step="0.1" value="18.4">
     <span id="rptLabel" class="control-value">18,4 mmHg·min/L</span>
   </label>
 
   <label class="control" title="Pressão venosa central ≈ pressão no átrio direito"><span class="control-name">PVC</span>
-    <input id="pvcRange" type="range" min="0" max="20" step="1" value="3">
+    <input id="pvcRange" type="range" min="0" max="45" step="0.1" value="3">
     <span id="pvcLabel" class="control-value">3 mmHg</span>
   </label>
 </div>
@@ -280,6 +284,8 @@ input[type=checkbox]{appearance:none;flex:0 0 38px;width:38px;height:23px;border
 
 
 
+<p style="line-height:1.45;margin:8px 0 16px;font-size:14px"><strong id="hemoSource"></strong>
+  A PAM é estimada por PAD + (PAS − PAD)/3. A média temporal da onda aórtica pode diferir, sobretudo com a FC alta. A PVC aproxima a pressão atrial direita.</p>
 <div class="status-grid">
   <div class="card" id="cardPAS">
     <div class="card-title">PAS <span id="badgePAS" class="auto-badge" style="display:none">auto</span></div>
@@ -408,7 +414,7 @@ const derDesc=document.getElementById('derDesc');
 let PAS=125, PAD=80, DC=5, RPT=18.4, PVC=3, PPref=45;
 let running=false, raf=null, lastTs=0, t=0;
 let vesselScale=1.0;
-let heartScale=1.0;
+let heartScale=1.0, pulseRate=70;
 let transitionActive=false;
 let transitionStart=0;
 let transitionDuration=950;
@@ -418,7 +424,7 @@ let stepIndex=0;
 const stepPresets=['rest','exercise','ht','vasoc','vasod','shock'];
 
 function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
-function round1(v){return Math.round(v*10)/10;}
+
 function fmt(v,d=0){return Number(v).toFixed(d).replace('.',',').replace(/^-/,'−');}
 function PAMfromPressures(pas,pad){return pad + (pas-pad)/3;}
 function PP(pas,pad){return pas-pad;}
@@ -467,29 +473,26 @@ function deriveAll(){
 
   if(miss==='RPT'){
     const pam = PAMfromPressures(PAS,PAD);
-    RPT = clamp((pam - PVC) / DC, 4, 40);
+    RPT = clamp((pam - PVC) / DC, 1, 100);
   }else if(miss==='DC'){
     const pam = PAMfromPressures(PAS,PAD);
-    DC = clamp((pam - PVC) / RPT, 2.0, 25.0);
+    DC = clamp((pam - PVC) / RPT, 0.5, 45);
   }else if(miss==='PAS' || miss==='PAD'){
     // Pressão calculada: PAS e PAD se deslocam juntas, mantendo a pressão de pulso (PPref).
     const pam = DC * RPT + PVC;
-    PAD = clamp(pam - PPref/3, 40, 140);
-    PAS = clamp(PAD + PPref, 80, 220);
+    PAD = clamp(pam - PPref/3, 20, 250);
+    PAS = clamp(PAD + PPref, 55, 350);
   }
 
   if(miss==='DC' || miss==='RPT') PPref = PAS - PAD;
 
   // secondary coherence pass
   if(PAD >= PAS - 10){
-    if(pickPAD.checked && !pickPAS.checked) PAS = clamp(PAD + 10, 80, 220);
-    else PAD = clamp(PAS - 10, 40, 140);
+    if(pickPAD.checked && !pickPAS.checked) PAS = clamp(PAD + 10, 55, 350);
+    else PAD = clamp(PAS - 10, 20, 250);
   }
 
-  PAS = round1(PAS);
-  PAD = round1(PAD);
-  DC = round1(DC);
-  RPT = round1(RPT);
+  // Arredondar apenas no painel. Um erro de 0,05 na RPT pode deslocar a PAM em mais de 1 mmHg em atletas.
 
   syncSliderState();
 }
@@ -509,8 +512,22 @@ const PRESETS={
   ht:       {PAS:160, PAD:100, DC:5.1,  RPT:23.1, PVC:2, calc:'RPT', vesselScale:0.9,  heartScale:1.05},
   shock:    {PAS:84,  PAD:60,  DC:2.8,  RPT:24.3, PVC:0, calc:'RPT', vesselScale:0.85, heartScale:0.95}
 };
-function presetTarget(name){
-  return Object.assign({}, PRESETS[name] || PRESETS.rest);
+const hemoSource = document.getElementById('hemoSource');
+function presetTarget(name, snapshot){
+  const target = {...(PRESETS[name] || PRESETS.rest)};
+  const key = {rest:'rest',exercise:'moderate'}[name];
+  const s = snapshot || (key && window.EFPerfil?.state(key));
+  pulseRate=s?.hr ?? (name==='exercise' ? 120 : 70);
+  if(s){
+    const rpt = (PAMfromPressures(s.pas,s.pad)-s.rap)/s.q;
+    Object.assign(target,{PAS:s.pas, PAD:s.pad, DC:s.q, RPT:rpt, PVC:s.rap,
+      vesselScale:clamp(Math.pow(18.4/rpt,.25),.75,1.45),
+      heartScale:clamp(Math.pow(s.q/5,.22),.8,1.45)});
+    hemoSource.textContent = EFPerfil.labels[s.key] + (s.resistance ? ' · fase de força.' : '.');
+  } else {
+    hemoSource.textContent = 'Cenário didático independente do perfil.';
+  }
+  return target;
 }
 
 function easeInOutCubic(x){
@@ -548,11 +565,11 @@ function updateTransition(now){
   }
 }
 
-function applyPreset(name, smooth=true){
+function applyPreset(name, smooth=true, snapshot){
   setNotice('');
   const map={rest:'presetRest',exercise:'presetExercise',vasoc:'presetVasoC',vasod:'presetVasoD',ht:'presetHT',shock:'presetShock',normal:'btnNormalize'};
   setActivePreset(map[name]);
-  const target=presetTarget(name);
+  const target=presetTarget(name,snapshot);
   PPref = target.PAS - target.PAD;
   pickPAS.checked=target.calc!=='PAS'; pickPAD.checked=target.calc!=='PAD'; pickDC.checked=target.calc!=='DC'; pickRPT.checked=target.calc!=='RPT';
   syncSliderState();
@@ -560,6 +577,7 @@ function applyPreset(name, smooth=true){
     startValueTransition(target);
   }else{
     transitionActive=false;
+    document.querySelectorAll('.card').forEach(c=>c.classList.remove('updating'));
     PAS=target.PAS; PAD=target.PAD; DC=target.DC; RPT=target.RPT; PVC=target.PVC; vesselScale=target.vesselScale; heartScale=target.heartScale;
     render();
   }
@@ -571,7 +589,7 @@ function renderLabels(){
   padLabel.textContent=`${fmt(PAD)} mmHg`;
   dcLabel.textContent=`${fmt(DC,1)} L/min`;
   rptLabel.textContent=`${fmt(RPT,1)} mmHg·min/L`;
-  pvcLabel.textContent=`${fmt(PVC)} mmHg`;
+  pvcLabel.textContent=`${fmt(PVC,1)} mmHg`;
   speedLabel.textContent=`${fmt(parseFloat(speedRange.value),1)}×`;
 }
 
@@ -594,7 +612,7 @@ function updateStatus(){
   rptText.querySelector('small').textContent = pickRPT.checked ? 'Livre' : 'Auto';
 
   derValue.textContent = `PAM ${fmt(pamPress)}`;
-  derDesc.innerHTML = `<span class="v-PP">PP ${fmt(pp)} mmHg</span> · <span class="v-DC">DC</span> × <span class="v-RPT">RPT</span> + PVC = <span class="v-PAM">${fmt(pamHem)} mmHg</span> · <span class="v-RPT">RPT</span> ≈ ${fmt(Math.round(RPT*8)*10)} dyn·s·cm⁻⁵${coherent ? '' : ` · Δ = ${fmt(delta,1)} mmHg`}`;
+  derDesc.innerHTML = `<span class="v-PP">PP ${fmt(pp)} mmHg</span> · <span class="v-DC">DC</span> × <span class="v-RPT">RPT</span> + PVC = <span class="v-PAM">${fmt(pamHem)} mmHg</span> · <span class="v-RPT">RPT</span> ≈ ${fmt(RPT*80)} dyn·s·cm⁻⁵${coherent ? '' : ` · Δ = ${fmt(delta,1)} mmHg`}`;
 
   if(selectedCount()!==3){
     modeBadge.textContent = 'Modo: incompleto | selecione 3 variáveis';
@@ -677,7 +695,7 @@ function drawBloodSphere(ctx,x,y,r,color,label=''){
 }
 
 function drawHeart(x,y,w,h,beatAmp){
- const c=sctx,pulse=1+.035*Math.sin(t*.01*beatAmp);
+ const c=sctx,pulse=1+(.018+.008*beatAmp)*Math.sin(t*2*Math.PI*pulseRate/60000);
  c.save();c.translate(x+w*.5,y+h*.5);c.scale(pulse,pulse);c.translate(-w*.5,-h*.5);
  const tube=(path,color,width)=>{c.lineCap='round';c.lineJoin='round';c.beginPath();path();c.strokeStyle='#301924';c.lineWidth=width+3;c.stroke();c.strokeStyle=color;c.lineWidth=width;c.stroke();c.strokeStyle='#ffffff70';c.lineWidth=width*.22;c.stroke();};
  tube(()=>{c.moveTo(w*.54,h*.29);c.bezierCurveTo(w*.42,-h*.04,w*.84,-h*.07,w*.83,h*.25)},'#ba5562',w*.15);
@@ -867,7 +885,7 @@ function drawScene(){
 
   // sobra (última coluna)
   sctx.fillStyle='#cadce8';
-  sctx.fillText(`PVC: ${fmt(PVC)} mmHg`, col4, row1);
+  sctx.fillText(`PVC: ${fmt(PVC,1)} mmHg`, col4, row1);
 
   // linha 2 (mesma ordem do painel inferior)
   sctx.fillStyle='#f892c1';
@@ -979,8 +997,13 @@ presetHT.addEventListener('click', ()=>applyPreset('ht'));
 presetShock.addEventListener('click', ()=>applyPreset('shock'));
 
 
+[pasRange,padRange,dcRange,rptRange,pvcRange].forEach(el=>el.addEventListener('input',()=>{
+  setActivePreset(null);
+  hemoSource.textContent = 'Ajuste manual.';
+}));
 syncSliderState();
 applyPreset('rest', false);
+window.EFPerfil?.bind(s=>applyPreset(({rest:'rest',moderate:'exercise'})[s.key] || 'profile',false,s));
 })();
 </script>
 <script>(()=>{document.querySelectorAll('[data-expand]').forEach(button=>{const canvas=document.getElementById(button.dataset.expand),home=canvas.parentNode;const dialog=document.createElement('dialog');dialog.className='hill-dialog';dialog.setAttribute('aria-label',button.previousElementSibling.textContent);const close=document.createElement('button');close.textContent='Fechar';close.type='button';close.className='hill-dialog-close';const wrap=document.createElement('div');wrap.className='figure-scroll';wrap.style.width='min(100%,calc((100dvh - 100px)*'+(canvas.width/canvas.height)+'))';dialog.append(close,wrap);document.body.appendChild(dialog);let overflow='';button.addEventListener('click',()=>{overflow=document.body.style.overflow;wrap.appendChild(canvas);dialog.showModal();document.body.style.overflow='hidden';close.focus();});close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{home.appendChild(canvas);document.body.style.overflow=overflow;button.focus();});});})();
