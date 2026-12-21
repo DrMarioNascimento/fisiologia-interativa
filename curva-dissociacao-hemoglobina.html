@@ -290,10 +290,13 @@ label:has(#cohbRange){color:#c6ccd4!important;--thumb:#c6ccd4}
 .controls #btnStart{background:linear-gradient(180deg,#69a995 0%,#397c69 18%,#24604f 55%,#103f34 100%)!important}
 .controls #btnPause{background:linear-gradient(180deg,#809bac 0%,#506f85 18%,#345369 55%,#1b3446 100%)!important}
 .controls #btnStart:active,.controls #btnPause:active{transform:translateY(5px)!important;box-shadow:inset 0 3px 5px #0008,inset 0 -1px 1px #ffffff30,0 2px 0 #04141e,0 4px 7px #0006!important}
-label:has(#phRange){color:var(--ph)!important;--thumb:var(--ph)}label:has(#pco2Range){color:var(--pco2)!important;--thumb:var(--pco2)}label:has(#tempRange){color:var(--temp)!important;--thumb:var(--temp)}label:has(#bpgRange){color:var(--bpg)!important;--thumb:var(--bpg)}.stat:has(#p50Value),#p50Value{color:var(--p50)}.stat:has(#p50Value) .stat-label{color:inherit}.stat:has(#sat100Value),#sat100Value{color:var(--arterial)}.stat:has(#sat100Value) .stat-label{color:inherit}.stat:has(#sat40Value),#sat40Value{color:var(--venous)}.stat:has(#sat40Value) .stat-label{color:inherit}.stat:has(#sat20Value),#sat20Value{color:var(--exercise)}.stat:has(#sat20Value) .stat-label{color:inherit}.stat:has(#releaseValue),#releaseValue{color:var(--release)}.stat:has(#releaseValue) .stat-label{color:inherit}.stat:has(#vo2NormalValue),#vo2NormalValue{color:var(--vo2)}.stat:has(#vo2NormalValue) .stat-label{color:inherit}.stat:has(#vo2ExerciseValue),#vo2ExerciseValue{color:var(--vo2)}.stat:has(#vo2ExerciseValue) .stat-label{color:inherit}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p2"></script>
-<script src="ef-resistido.js?v=20261221-p2"></script>
-<script src="ef-perfil.js?v=20261221-p2"></script>
-<script src="ef-perfil-ui.js?v=20261221-p2"></script>
+label:has(#phRange){color:var(--ph)!important;--thumb:var(--ph)}label:has(#pco2Range){color:var(--pco2)!important;--thumb:var(--pco2)}label:has(#tempRange){color:var(--temp)!important;--thumb:var(--temp)}label:has(#bpgRange){color:var(--bpg)!important;--thumb:var(--bpg)}.stat:has(#p50Value),#p50Value{color:var(--p50)}.stat:has(#p50Value) .stat-label{color:inherit}.stat:has(#sat100Value),#sat100Value{color:var(--arterial)}.stat:has(#sat100Value) .stat-label{color:inherit}.stat:has(#sat40Value),#sat40Value{color:var(--venous)}.stat:has(#sat40Value) .stat-label{color:inherit}.stat:has(#sat20Value),#sat20Value{color:var(--exercise)}.stat:has(#sat20Value) .stat-label{color:inherit}.stat:has(#releaseValue),#releaseValue{color:var(--release)}.stat:has(#releaseValue) .stat-label{color:inherit}.stat:has(#vo2NormalValue),#vo2NormalValue{color:var(--vo2)}.stat:has(#vo2NormalValue) .stat-label{color:inherit}.stat:has(#vo2ExerciseValue),#vo2ExerciseValue{color:var(--vo2)}.stat:has(#vo2ExerciseValue) .stat-label{color:inherit}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p3"></script>
+<script src="ef-resistido.js?v=20261221-p3"></script>
+<script src="ef-perfil.js?v=20261221-p3"></script>
+<script src="ef-perfil-ui.js?v=20261221-p3"></script>
+<style>
+body .controls button,body .state-btn,body .tool-button,body .vent-seg-btn,body button.preset,body input[type=range],body .settings-grid select,body .controls label{min-height:44px!important;box-sizing:border-box}
+</style>
 </head>
 <body>
   <h1>Curva de Dissociação da Hemoglobina (O₂)</h1>
@@ -302,7 +305,7 @@ label:has(#phRange){color:var(--ph)!important;--thumb:var(--ph)}label:has(#pco2R
     <button id="btnStart" class="primary">Iniciar</button>
     <button id="btnPause">Pausar</button>
     <button id="btnStep">Próxima etapa</button>
-    <button id="btnReset">Resetar</button>
+    <button id="btnReset">Reiniciar animação</button>
     <label>Velocidade <input id="speedRange" type="range" min="0.5" max="2.5" step="0.1" value="1.0"><span id="speedLabel">1,0×</span></label><span id="modeBadge" class="badge">Modo: pausado | Estado: Normal</span>
     <label><input id="labelsToggle" type="checkbox" checked> Mostrar rótulos</label>
     <label><input id="normalToggle" type="checkbox" checked> Curva normal ao fundo</label>
@@ -357,18 +360,18 @@ label:has(#phRange){color:var(--ph)!important;--thumb:var(--ph)}label:has(#pco2R
         <div class="legend-item"><span class="legend-dot" style="background:#c4a2f6"></span>Curva ativa</div>
         <div class="legend-item"><span class="legend-dot" style="background:#e2b6fa"></span>Pulmão (~100 mmHg)</div>
         <div class="legend-item"><span class="legend-dot" style="background:#a69cf1"></span>Tecido em repouso (~40 mmHg)</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#d49df1"></span>Tecido em exercício (~20 mmHg)</div>
+        <div class="legend-item" id="exercisePointLegend"><span class="legend-dot" style="background:#d49df1"></span>Tecido em exercício (~20 mmHg)</div>
         <div class="legend-item"><span class="legend-dot" style="background:#f8c16b"></span>P50 · 50% da Hb disponível</div>
       </div>
       <div class="stats">
         <div class="stat"><div class="stat-label">P50 estimada</div><div class="stat-value" id="p50Value">26,8 mmHg</div></div>
-        <div class="stat"><div class="stat-label">Deslocamento predominante</div><div class="stat-value" id="shiftValue" style="font-size:34px">Normal</div></div>
+        <div class="stat"><div class="stat-label">Desvio da P50 vs. 26,8 mmHg</div><div class="stat-value" id="shiftValue" style="font-size:34px">Normal</div></div>
         <div class="stat"><div class="stat-label">Sat. em 100 mmHg</div><div class="stat-value" id="sat100Value">97%</div></div>
         <div class="stat"><div class="stat-label">Sat. em 40 mmHg</div><div class="stat-value" id="sat40Value">75%</div></div>
         <div class="stat" id="sat20Stat"><div class="stat-label">Sat. em 20 mmHg</div><div class="stat-value" id="sat20Value">35%</div></div>
         <div class="stat"><div class="stat-label">Queda da saturação de 100 a 40 mmHg</div><div class="stat-value" id="releaseValue">23 p.p.</div></div>
         <div class="stat"><div class="stat-label">CaO₂ em 100 mmHg (Hb <span id="hbConc">15</span> g/dL)</div><div class="stat-value" id="cao2Value">20,0 mL/dL</div></div>
-        <div class="stat"><div class="stat-label">SpO₂ em 100 mmHg · oxímetro convencional</div><div class="stat-value" id="spo2Value">98%</div></div>
+        <div class="stat"><div class="stat-label">SpO₂ ilustrativa a 100 mmHg</div><div class="stat-value" id="spo2Value">98%</div></div>
       </div>
       <div class="curve-note" id="curveNote" hidden>
       </div>
@@ -414,7 +417,7 @@ label:has(#phRange){color:var(--ph)!important;--thumb:var(--ph)}label:has(#pco2R
         </div>
         <div class="vo2-note" id="vo2Note">O fator 10 converte litros em decilitros. Os dois cenários usam a hemoglobina do perfil e a diferença entre os conteúdos arterial e venoso misto. Os ajustes locais da curva permitem estudar a afinidade e mantêm estes cenários para comparação.</div>
       </div></div><div class="interpret-left" id="interpretation">
-        <b>Como interpretar:</b> <span class="explanation-topic">Pulmão (captação):</span> em altas pressões de <span style="color:var(--o2)">O₂</span> (~100 mmHg), a hemoglobina apresenta alta afinidade, promovendo saturação quase completa. <span class="explanation-topic">Hemoglobina (transporte):</span> o <span style="color:var(--o2)">O₂</span> liga-se ao ferro (Fe²⁺) nos grupos heme, permitindo transporte eficiente até os tecidos. <span class="explanation-topic">Tecidos (liberação):</span> em pressões menores (~40 mmHg ou menos), ocorre liberação progressiva de <span style="color:var(--o2)">O₂</span> conforme a demanda metabólica. <span class="explanation-topic"><span style="color:var(--co2)">CO₂</span> (retorno):</span> o <span style="color:var(--co2)">CO₂</span> produzido pelos tecidos é transportado dissolvido, ligado à hemoglobina (carbamino-Hb) ou principalmente como bicarbonato (<span style="color:var(--hco3)">HCO₃⁻</span>) no plasma. <b>Curva de dissociação (regulação):</b> deslocamentos para a direita (↑<span style="color:var(--co2)">CO₂</span>, ↓<span style="color:var(--ph)">pH</span>, ↑<span style="color:var(--temp)">temperatura</span>, ↑<span style="color:var(--bpg)">2,3-BPG</span>) facilitam a liberação de <span style="color:var(--o2)">O₂</span>; deslocamentos para a esquerda aumentam a afinidade e dificultam a liberação. <b>Em repouso:</b> a extração tecidual mantém o sangue venoso por volta de 40 mmHg; a diferença arterio-venosa de <span style="color:var(--o2)">O₂</span> é menor. <b>Efeito Haldane:</b> nos tecidos, a desoxigenação aumenta a captação de <span style="color:var(--co2)">CO₂</span> (carbamino-Hb e tamponamento de H⁺); nos pulmões, a oxigenação libera o <span style="color:var(--co2)">CO₂</span>. O <span style="color:var(--co2)">CO₂</span> não se liga ao ferro do heme. <b>Monóxido de carbono:</b> o CO ocupa o heme com afinidade ~240 vezes maior que a do O₂; a saturação máxima fica limitada a 1 − COHb, e o O₂ restante é liberado com mais dificuldade (desvio à esquerda). O conteúdo arterial cai (CaO₂ = 1,34 × Hb × SaO₂ + 0,003 × PaO₂), mas a PaO₂ pode ser normal e o oxímetro convencional lê a COHb como oxi-hemoglobina, superestimando a saturação. <b>Estados clínicos:</b> exercício e acidose favorecem a entrega de <span style="color:var(--o2)">O₂</span> aos tecidos; intoxicação por CO reduz o transporte de <span style="color:var(--o2)">O₂</span>; no enfisema e na fibrose o problema principal está na troca gasosa pulmonar (menor PaO₂), e não na afinidade da hemoglobina; a curva desloca-se só pelo pH, pela PCO₂ e pelo 2,3-BPG associados.
+        <b>Como interpretar:</b> <span class="explanation-topic">Pulmão (captação):</span> em altas pressões de <span style="color:var(--o2)">O₂</span> (~100 mmHg), a hemoglobina apresenta alta afinidade, promovendo saturação quase completa. <span class="explanation-topic">Hemoglobina (transporte):</span> o <span style="color:var(--o2)">O₂</span> liga-se ao ferro (Fe²⁺) nos grupos heme, permitindo transporte eficiente até os tecidos. <span class="explanation-topic">Tecidos (liberação):</span> em pressões menores (~40 mmHg ou menos), ocorre liberação progressiva de <span style="color:var(--o2)">O₂</span> conforme a demanda metabólica. <span class="explanation-topic"><span style="color:var(--co2)">CO₂</span> (retorno):</span> o <span style="color:var(--co2)">CO₂</span> produzido pelos tecidos é transportado dissolvido, ligado à hemoglobina (carbamino-Hb) ou principalmente como bicarbonato (<span style="color:var(--hco3)">HCO₃⁻</span>) no plasma. <b>Curva de dissociação (regulação):</b> deslocamentos para a direita (↑<span style="color:var(--co2)">CO₂</span>, ↓<span style="color:var(--ph)">pH</span>, ↑<span style="color:var(--temp)">temperatura</span>, ↑<span style="color:var(--bpg)">2,3-BPG</span>) facilitam a liberação de <span style="color:var(--o2)">O₂</span>; deslocamentos para a esquerda aumentam a afinidade e dificultam a liberação. <b>Em repouso:</b> a extração tecidual mantém o sangue venoso por volta de 40 mmHg; a diferença arterio-venosa de <span style="color:var(--o2)">O₂</span> é menor. <b>Efeito Haldane:</b> nos tecidos, a desoxigenação aumenta a captação de <span style="color:var(--co2)">CO₂</span> (carbamino-Hb e tamponamento de H⁺); nos pulmões, a oxigenação libera o <span style="color:var(--co2)">CO₂</span>. O <span style="color:var(--co2)">CO₂</span> não se liga ao ferro do heme. <b>Monóxido de carbono:</b> o CO ocupa o heme com afinidade ~240 vezes maior que a do O₂; a fração máxima de oxi-hemoglobina fica limitada a 1 − COHb, e o O₂ restante é liberado com mais dificuldade (desvio à esquerda). O conteúdo arterial cai (CaO₂ = 1,34 × Hb × fração de oxi-hemoglobina (0–1) + 0,003 × PaO₂), mas a PaO₂ pode ser normal e o oxímetro convencional pode superestimar a fração de oxi-hemoglobina. <b>Estados clínicos:</b> exercício e acidose favorecem a entrega de <span style="color:var(--o2)">O₂</span> aos tecidos; intoxicação por CO reduz o transporte de <span style="color:var(--o2)">O₂</span>; no enfisema e na fibrose o problema principal está na troca gasosa pulmonar (menor PaO₂), e não na afinidade da hemoglobina; a curva desloca-se só pelo pH, pela PCO₂ e pelo 2,3-BPG associados.
       </div>
 <script>
 (() => {
@@ -655,8 +658,13 @@ const sevSat=EFGases.sat;
 // Fração da Hb total ligada ao O₂. O teto cai com o aumento da COHb.
 function sat(po2,p50){return (1-state.cohb)*sevSat(po2,p50)}
 function cao2(po2,p50){return EFGases.content(HB,sat(po2,p50),po2)}
-function shiftLabel(){const p50=computeP50();if(state.cohb>0.02)return 'Esquerda (CO)';if(state.fetal)return 'Esquerda (HbF)';if(p50>28.8)return 'Direita';if(p50<24.8)return 'Esquerda';return 'Normal'}
-function animEndPo2(){return state.preset==='exercise'?20:40}
+function shiftLabel(){
+  const p50=Math.round(computeP50()*10);
+  if(p50===268) return 'Normal';
+  if(p50>268) return 'Direita';
+  return state.cohb>0 ? 'Esquerda (CO)' : state.fetal ? 'Esquerda (HbF)' : 'Esquerda';
+}
+function animEndPo2(){return state.basePreset==='exercise'?20:40}
 function getProgress(){const t=clamp(frame/TOTAL,0,1); const active=t<0.78 ? (t/0.78) : 1; return ease(active)}
 function syncUI(){phLabel.textContent=fmt(state.ph,2);pco2Label.textContent=`${Math.round(state.pco2)} mmHg`;tempLabel.textContent=`${fmt(state.temp,1)} °C`;bpgLabel.textContent=`${fmt(state.bpg,2)}×`;cohbLabel.textContent=`${Math.round(state.cohb*100)}%`;speedLabel.textContent=`${fmt(parseFloat(speedRange.value),1)}×`;modeBadge.textContent=`${running?'Modo: contínuo':'Modo: pausado'} | Estado: ${presets[state.preset]?.name||'Personalizado'} | Deslocamento: ${shiftLabel()}`}
 function drawGraph(){
@@ -666,17 +674,17 @@ function drawGraph(){
   const p50=computeP50(),normalP50=26.8,s100=sat(100,p50),s40=sat(40,p50),s20=sat(20,p50),activeShift=shiftLabel();
   ctx.strokeStyle='#385365';ctx.lineWidth=1.1;for(let gy=0;gy<=100;gy+=narrow?20:10){const yy=y(gy);ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();ctx.fillStyle='#dce9f3';ctx.font=narrow?'27px Arial':'14px Arial';ctx.textAlign='right';ctx.fillText(`${gy}`,left-12,yy+(narrow?9:6))}
   for(let gx=0;gx<=100;gx+=narrow?20:10){const xx=x(gx);ctx.beginPath();ctx.moveTo(xx,top);ctx.lineTo(xx,bottom);ctx.stroke();ctx.fillStyle='#dce9f3';ctx.font=narrow?'27px Arial':'14px Arial';ctx.textAlign='center';ctx.fillText(`${gx}`,xx,bottom+(narrow?37:28))}
-  ctx.strokeStyle='#385365';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();ctx.fillStyle='#dce9f3';ctx.font=narrow?'bold 26px Arial':'bold 18px Arial';ctx.textAlign='center';ctx.fillStyle='#52e0b5';ctx.fillText('PO₂ (mmHg)',(left+right)/2,H-8);ctx.save();ctx.translate(30,(top+bottom)/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#c4a2f6';ctx.fillText('Saturação da Hb (%)',0,0);ctx.restore();
+  ctx.strokeStyle='#385365';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();ctx.fillStyle='#dce9f3';ctx.font=narrow?'bold 26px Arial':'bold 18px Arial';ctx.textAlign='center';ctx.fillStyle='#52e0b5';ctx.fillText('PO₂ (mmHg)',(left+right)/2,H-8);ctx.save();ctx.translate(30,(top+bottom)/2);ctx.rotate(-Math.PI/2);ctx.fillStyle='#c4a2f6';ctx.fillText(state.cohb>0?'Oxi-Hb total (%)':'Saturação da Hb (%)',0,0);ctx.restore();
   if(normalToggle.checked){const normalPts=[];for(let i=0;i<=100;i++){normalPts.push([x(i),y(sevSat(i,normalP50))]);}ctx.beginPath();normalPts.forEach((p,i)=>{if(i===0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);});ctx.strokeStyle='#bcc7d6';ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
   if(state.cohb>0){const yc=y(100*(1-state.cohb));ctx.save();ctx.setLineDash([10,7]);ctx.strokeStyle='#c6ccd4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,yc);ctx.lineTo(right,yc);ctx.stroke();ctx.setLineDash([]);/* Teto identificado na faixa superior, fora do traçado. */ctx.restore();}
   const activePts=[];for(let i=0;i<=100;i++){activePts.push([x(i),y(sat(i,p50))]);}
   drawCurveTube(ctx,activePts,'#c4a2f6');
-  const isExercise = state.preset==='exercise';
+  const isExercise = state.basePreset==='exercise';
   [{po2:100,color:'#e2b6fa',label:'Sangue arterial',labelDx:-4,labelDy:54,textAlign:'right'},
    {po2:40,color:'#a69cf1',label:'Sangue venoso',labelDx:54,labelDy:-4,textAlign:'left'},
    {po2:20,color:'#d49df1',hide:!isExercise}].forEach(m=>{if(m.hide)return;const xx=x(m.po2),yy=y(sat(m.po2,p50));ctx.setLineDash([7,7]);ctx.strokeStyle=m.color+'bb';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(xx,yy);ctx.stroke();ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx,bottom);ctx.stroke();ctx.setLineDash([]);drawGraphBall3D(ctx,xx,yy,8,m.color);/* Pontos identificados pela legenda externa e pelos valores dos eixos. */});
   // P50: PO₂ em que metade da Hb disponível está saturada.
-  const y50=y(50*(1-state.cohb)),xx50=x(Math.min(100,p50)),yy50=y50;ctx.setLineDash([7,7]);ctx.strokeStyle='#f8c16b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(left,yy50);ctx.lineTo(xx50,yy50);ctx.stroke();ctx.beginPath();ctx.moveTo(xx50,bottom);ctx.lineTo(xx50,yy50);ctx.stroke();ctx.setLineDash([]);drawGraphBall3D(ctx,xx50,yy50,6.5,'#f8c16b');ctx.save();ctx.font=narrow?'bold 27px Arial':'bold 18px Arial';ctx.textAlign='left';ctx.fillStyle='#f8c16b';ctx.fillText(`P50 = ${fmt(p50,1)} mmHg`,left,32);if(state.cohb>0){ctx.font=narrow?'24px Arial':'15px Arial';ctx.fillStyle='#c6ccd4';ctx.fillText(`Teto de saturação: ${Math.round(100*(1-state.cohb))}% (COHb)`,left,narrow?66:54);}ctx.restore();
+  const y50=y(50*(1-state.cohb)),xx50=x(Math.min(100,p50)),yy50=y50;ctx.setLineDash([7,7]);ctx.strokeStyle='#f8c16b';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(left,yy50);ctx.lineTo(xx50,yy50);ctx.stroke();ctx.beginPath();ctx.moveTo(xx50,bottom);ctx.lineTo(xx50,yy50);ctx.stroke();ctx.setLineDash([]);drawGraphBall3D(ctx,xx50,yy50,6.5,'#f8c16b');ctx.save();ctx.font=narrow?'bold 27px Arial':'bold 18px Arial';ctx.textAlign='left';ctx.fillStyle='#f8c16b';ctx.fillText(`P50 = ${fmt(p50,1)} mmHg`,left,32);if(state.cohb>0){ctx.font=narrow?'24px Arial':'15px Arial';ctx.fillStyle='#c6ccd4';ctx.fillText(`Oxi-Hb máx.: ${Math.round(100*(1-state.cohb))}% (COHb)`,left,narrow?66:54);}ctx.restore();
   const animPo2Line = lerp(100,animEndPo2(),getProgress()), animSatLine = sat(animPo2Line,p50);
   const ax=x(animPo2Line),ay=y(animSatLine);const halo=ctx.createRadialGradient(ax,ay,3,ax,ay,22);halo.addColorStop(0,'#c4a2f6aa');halo.addColorStop(.45,'#c4a2f644');halo.addColorStop(1,'rgba(255,255,255,0)');ctx.beginPath();ctx.arc(ax,ay,22,0,Math.PI*2);ctx.fillStyle=halo;ctx.fill();drawSphereShadow(ctx,ax,ay,10,.20);const ball=ctx.createRadialGradient(ax-3,ay-3,1,ax,ay,10);ball.addColorStop(0,'#ffffff');ball.addColorStop(.3,'#9cc3ff');ball.addColorStop(.7,'#c4a2f6');ball.addColorStop(1,'#163a8c');ctx.beginPath();ctx.arc(ax,ay,8,0,Math.PI*2);ctx.fillStyle=ball;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.beginPath();ctx.arc(ax-2.5,ay-2.5,2.2,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill();
   p50Value.textContent=fmt(p50,1)+" mmHg";shiftValue.textContent=activeShift;shiftValue.style.fontSize='18px';sat100Value.textContent=`${Math.round(s100)}%`;sat40Value.textContent=`${Math.round(s40)}%`;sat20Value.textContent=`${Math.round(s20)}%`;releaseValue.textContent=`${Math.round(s100-s40)} p.p.`;
@@ -686,8 +694,16 @@ function drawGraph(){
   const notes=[];
   if(state.preset==='profile') notes.push(presets.profile.note);
   if(state.preset==='exercise') notes.push('Este exemplo representa o meio do músculo em atividade, com CO₂ elevado e pH mais baixo. O sangue arterial do perfil tem parâmetros próprios.');
+  if(state.preset==='custom' && state.fetal) notes.push('O ajuste mantém a Hb fetal. Selecione Normal para retornar à Hb adulta.');
+  if(state.preset==='custom' && isExercise) notes.push('A curva personalizada mantém o ponto de 20 mmHg para o músculo em exercício.');
+  document.getElementById('exercisePointLegend').style.display = isExercise ? '' : 'none';
+  releaseValue.previousElementSibling.textContent=state.cohb>0?'Queda da fração de oxi-Hb de 100 a 40 mmHg':'Queda da saturação de 100 a 40 mmHg';
   if(state.preset==='normal') notes.push('Curva de referência em pH 7,40, 37 °C e PCO₂ de 40 mmHg. Os pontos fixos de PO₂ ajudam a comparar a afinidade em condições diferentes.');
-  if(state.cohb>0)notes.push(`COHb ${Math.round(state.cohb*100)}%: com PaO₂ de 100 mmHg a SaO₂ real é ${Math.round(s100)}% e o CaO₂ cai para ${fmt(cao2(100,p50),1)} mL/dL (sem CO, na curva normal ≈ ${fmt(EFGases.content(HB,sevSat(100,26.8),100),1)}). O oxímetro convencional mostra ~${Math.min(100,Math.round(s100+state.cohb*100))}%, pois lê a COHb como oxi-hemoglobina; a confirmação exige co-oximetria.`);
+  for(const [node,po] of [[sat100Value,100],[sat40Value,40],[sat20Value,20]])
+    node.previousElementSibling.textContent=`${state.cohb>0?'Oxi-Hb total':'Sat.'} em ${po} mmHg`;
+  if(state.cohb>0) notes.push(`Com COHb de ${Math.round(state.cohb*100)}% e PO₂ de 100 mmHg, o O₂ ocupa ${fmt(sevSat(100,p50),1)}% dos sítios disponíveis (saturação funcional) e ${fmt(s100,1)}% do total (fração de oxi-hemoglobina). O conteúdo é ${fmt(cao2(100,p50),1)} mL/dL. O oxímetro convencional pode mostrar uma SpO₂ enganosa. A confirmação requer co-oximetria.`);
+  if(state.preset!=='normal' && state.preset!=='profile')
+    notes.push('A P50 indica a PO₂ em que metade dos sítios disponíveis está oxigenada. Compare o efeito combinado dos controles com a referência adulta de 26,8 mmHg. Uma P50 maior indica menor afinidade e desvio à direita.');
   if(p50OutOfRange())notes.push(`A combinação escolhida levaria a P50 a ${fmt(computeP50Raw(),1)} mmHg, fora da faixa representada (10–60 mmHg); o valor exibido foi limitado.`);
   const note=document.getElementById('curveNote');note.textContent=notes.join(' ');note.hidden=!notes.length;
   document.getElementById('sat20Stat').style.display = isExercise ? '' : 'none';
@@ -697,7 +713,7 @@ function updateFick(snapshot){
   const rest=EFPerfil.state('rest');
   const ex=snapshot.key==='rest' ? EFPerfil.state('moderate') : snapshot;
   const title=ex.mode==='external' && ['light','moderate','vigorous'].includes(ex.key)
-    ? `Bicicleta a ${ex.watts} W` : EFPerfil.labels[ex.key];
+    ? `Bicicleta a ${ex.watts} W` : EFPerfil.conditionLabel?.(ex,ex.key) || EFPerfil.labels[ex.key];
   document.getElementById('exTitle').textContent=title;
   for(const [id,vo2Id,s] of [['rest','vo2NormalValue',rest],['ex','vo2ExerciseValue',ex]]){
     document.getElementById(id+'Q').textContent=`Q ≈ ${fmt(s.q,2)} L/min`;
@@ -880,7 +896,7 @@ function drawScene(){
   }
 }
 function render(){syncUI();drawScene();drawGraph()}
-function setPreset(key){const p=presets[key];state.ph=p.ph;state.pco2=p.pco2;state.temp=p.temp;state.bpg=p.bpg;state.fetal=p.fetal;state.cohb=p.cohb;state.preset=key;phRange.value=state.ph;pco2Range.value=state.pco2;tempRange.value=state.temp;bpgRange.value=state.bpg;cohbRange.value=Math.round(state.cohb*100);document.querySelectorAll('.preset').forEach(btn=>btn.classList.toggle('active',btn.dataset.preset===key));render()}
+function setPreset(key){const p=presets[key];state.ph=p.ph;state.pco2=p.pco2;state.temp=p.temp;state.bpg=p.bpg;state.fetal=p.fetal;state.cohb=p.cohb;state.preset=key;state.basePreset=key;phRange.value=state.ph;pco2Range.value=state.pco2;tempRange.value=state.temp;bpgRange.value=state.bpg;cohbRange.value=Math.round(state.cohb*100);document.querySelectorAll('.preset').forEach(btn=>btn.classList.toggle('active',btn.dataset.preset===key));render()}
 function getSpeed(){return parseFloat(speedRange.value)}
 function play(){if(running)return;running=true;lastTs=0;raf=requestAnimationFrame(loop);render()}
 function pauseNow(){running=false;if(raf)cancelAnimationFrame(raf);render()}

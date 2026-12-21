@@ -83,8 +83,41 @@
  @media print{:host{display:none}}
  `;
  const extra = `
+ .launchGroup{display:flex;align-items:stretch;gap:7px;min-width:0}
+ .launchGroup .entry{flex:1 1 0;min-width:0;width:auto}
+ #showBalance{background:linear-gradient(130deg,#1b6666,#134250);border-color:#62aca9;color:#edfffb;min-width:90px}
+ #summary.alertLimit{color:#ffe0a2}
+ .actions button,.section button,.nav button,.cap button,#showWarnings,.control input,.control select{min-height:44px;min-width:44px}
+ .exit{width:44px;flex:none}
+ .results{padding-bottom:22px}
+ .brief p{padding:9px 12px;border-radius:9px;background:#102332;margin-top:9px}
+ .brief p strong,#resultGrid td:last-child{color:var(--mint);font-weight:740}
+ .brief p span,#resultGrid th span{display:block;color:#b9d1dc;font-size:12px;font-weight:450}
+ .brief p span{margin-top:4px}
+ .prompt{padding:12px 14px;border:1px solid #436579;background:#133544;border-radius:12px;margin:12px 0;line-height:1.45}
+ .prompt strong{display:block;color:#9ff6de;margin-bottom:5px}
+ #resultGrid{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;table-layout:fixed}
+ #resultGrid td,#resultGrid th{padding:6px 9px;text-align:right;border-bottom:1px solid #28495b;overflow-wrap:anywhere}
+ #resultGrid thead th{background:#204458;color:#fff}
+ #resultGrid th:first-child{text-align:left;width:46%;font-weight:610}
+ #resultGrid tbody tr:nth-child(even){background:#102c3c}
+ @media(max-width:620px){
+   #showBalance{min-width:77px;padding:6px;font-size:12.5px}
+   .entry .action{display:none}
+   .entry .info{align-items:flex-start}
+   #resultGrid td,#resultGrid th{padding:6px 4px;font-size:13px}
+   .cap>svg{display:none}
+   .cap h2{font-size:16px}
+   .nav button{padding-inline:2px}
+   #summary{font-size:12px}
+ }
+ @media(max-height:510px){
+   .nav button,.cap .exit,.actions button{min-height:44px}
+   .nav,.cap,.actions{padding-block:1px}
+   .body{padding-block:6px}
+ }
  .section{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:9px}
- .section button{min-height:35px;font-size:12.5px;padding:7px 10px}
+ .section button{min-height:44px;font-size:12.5px;padding:7px 10px}
  .field.auto .label::after{content:'auto';margin-left:5px;color:var(--mint);font-size:11px;font-weight:650}
  input::placeholder{color:#a6c2d1;opacity:1}
  .advice{margin-top:10px;font-size:13px;line-height:1.45;color:#ffe1ac}
@@ -104,9 +137,9 @@
    const host=document.createElement('ef-perfil-ui');
    const root=host.attachShadow({mode:'open'});
    root.innerHTML='<style>'+styles+extra+'</style>'+
-     '<a id="open" role="button" href="#perfil-fisiologico" aria-haspopup="dialog" aria-expanded="false" class="entry">'+person+
+     '<div class="launchGroup"><a id="open" role="button" href="#perfil-fisiologico" aria-haspopup="dialog" aria-expanded="false" class="entry">'+person+
      '<span class="info"><strong>Perfil fisiológico</strong><span id="summary" aria-live="polite"></span></span>'+
-     '<span class="action">'+tune+'<span>Configurar</span>'+arrow+'</span></a>';
+     '<span class="action">'+tune+'<span>Configurar</span>'+arrow+'</span></a><button type="button" hidden id="showBalance" aria-haspopup="dialog">Comparar</button></div>';
    const header=document.querySelector('h1');
    const anchor=header?.closest('.topbar,.hero') || (header?.nextElementSibling?.matches('p.subtitle')?header.nextElementSibling:header);
    if(anchor)anchor.after(host);else document.body.prepend(host);
@@ -122,7 +155,7 @@
      hrRest:['FC de repouso','bpm'],hrMax:['FC máxima','bpm'],vo2kg:['VO₂máx relativo','mL/kg/min'],
      svMax:['VS máximo','mL'],temp:['Temperatura','°C'],altitude:['Altitude','m'],hydration:['Perda hídrica','% da massa'],
      scenario:['Condição simulada',api.labels],
-     mode:['O que manter constante',{relative:'Fração da reserva de VO₂',absolute:'Consumo de O₂ (mL/min)',external:'Potência no cicloergômetro (W)'}],
+     mode:['O que manter constante',{relative:'Fração da reserva de VO₂',absolute:'Alvo de O₂ (mL/min)',external:'Potência no cicloergômetro (W)'}],
      watts:['Potência externa','W'],load:['Carga','% de 1RM'],reps:['Repetições','rep.'],seconds:['Tempo por repetição','s'],
      muscle:['Musculatura ativa','%'],interval:['Pausa entre séries','s'],
      contraction:['Contração',{dynamic:'Dinâmica',static:'Estática'}],
@@ -143,15 +176,105 @@
        '<input id="'+k+'" type="text" inputmode="'+(api.limits[k][2]<1?'decimal':'numeric')+'" maxlength="7" spellcheck="false" aria-describedby="rangeHelp" autocomplete="off"><span id="unit-'+k+'" class="unit">'+opt+'</span>';
      return '<label class="field'+(isWide?' wide':'')+'" id="f-'+k+'"><span id="l-'+k+'" class="label">'+name+'</span><span class="control">'+input+'</span></label>';
    }
+   const balance=$('showBalance');
+   const title=p=>api.conditionLabel(p,p.scenario);
+   const limited=m=>m.demand>m.vo2+.01;
+   const reserve=(s,v)=>100*(v-s.vo2rest)/(s.vo2max-s.vo2rest);
+   const percent=(s,v)=>fmt(reserve(s,v),1)+'%';
+   const who=p=>[fieldInfo.sex[1][p.sex],p.age+' anos',p.mass+' kg',fieldInfo.training[1][p.training],
+     p.training==='base'?'':fieldInfo.sport[1][p.sport],title(p)].filter(Boolean).join(' · ');
+   function modeLine(m){
+     if(m.resistance){
+       const r=m.protocol;
+       return (r.contraction==='static'?'Estática · '+r.load+'% CVM':'Dinâmica · '+r.load+'% de 1RM')+
+         ' · '+r.reps+' × '+r.seconds+' s'+(r.valsalva?' · Valsalva breve':' · Respiração livre');
+     }
+     if(m.key==='rest')return 'Repouso';
+     return 'Reserva de VO₂ usada · '+percent(m,m.vo2)+(limited(m)?' (alvo de '+percent(m,m.demand)+')':'');
+   }
+   const supports=[
+     ['hemodinamica','A pressão média depende do fluxo e da resistência. Compare a PAM com a pressão atrial direita e divida essa diferença pelo débito.','Se o fluxo dobrar e a resistência cair à metade, o que acontece com o gradiente de pressão?'],
+     ['retorno-venoso','Em equilíbrio, o retorno venoso médio iguala o débito cardíaco. É o gradiente entre a pressão sistêmica média de enchimento e o átrio direito que impulsiona o retorno.','Se a pressão atrial direita subir sem mudança na pressão de enchimento nem na resistência, o que ocorre com o retorno?'],
+     ['loop-cardiaco','O volume ejetado a cada batimento é a diferença entre os volumes diastólico e sistólico finais. O débito depende também da frequência.','Se o enchimento cair, quanto a frequência precisa subir para manter o débito?'],
+     ['ventilacao','A ventilação alveolar desconta o espaço morto. A PaCO₂ depende da relação entre produção de CO₂ e ventilação alveolar.','Mantendo a produção de CO₂ e o espaço morto por ciclo, por que respirar rápido e superficialmente pode mudar a PaCO₂ com a mesma ventilação por minuto?'],
+     ['curva-dissociacao','A SaO₂ descreve a ocupação dos sítios disponíveis. Já o conteúdo arterial também depende da concentração de hemoglobina e do O₂ dissolvido.','Com SaO₂ semelhante, reduzir a hemoglobina preserva a oferta de O₂? Compare o conteúdo arterial.'],
+     ['cardiopulmonar','A oferta depende do débito e do conteúdo de oxigênio no sangue arterial. O consumo resulta do fluxo e da diferença de conteúdo entre sangue arterial e venoso misto.','Ao passar do moderado para o intenso, o consumo aumentaria na mesma proporção se o débito ficasse fixo?'],
+     ['fick-integrado','No princípio de Fick, multiplique o débito (L/min) pela diferença de conteúdo (mL/dL) e por 10 dL/L para obter o VO₂ em mL/min.','Com o mesmo consumo, se o débito diminuir, qual diferença arteriovenosa será necessária? A oferta permite esse ajuste?'],
+     ['consumo-o2','O fluxo e a extração sustentam o consumo. Dividir o consumo absoluto pela massa corporal permite comparar o custo por quilograma.','Se duas pessoas atingirem 1.500 mL/min, qual terá o maior consumo por quilograma? E qual usará mais da própria reserva?']
+   ];
+   const [,reason,question]=supports.find(([slug])=>location.pathname.includes(slug))||supports[5];
+   const metrics=[
+     ['Demanda de O₂','demand','mL/min',0],['VO₂ atingido','vo2','mL/min',0],['VO₂máx do perfil','vo2max','mL/min',0],
+     ['VO₂ relativo','relativeO2','mL/kg/min',1],['FC','hr','bpm',0],['Volume sistólico','sv','mL/bat.',1],['Débito cardíaco','q','L/min',2],
+     ['Pressão arterial','bp','mmHg',0],['PAM estimada','pam','mmHg',1],['P. atrial direita','rap','mmHg',1],['Resistência periférica','rpt','mmHg·min/L',2],
+     ['Hemoglobina','hb','g/dL',1],['SaO₂','saO2','%',1],['SvO₂','svO2','%',1],['Conteúdo arterial','caO2','mL/dL',2],['Diferença a–v de O₂','dav','mL/dL',2],
+     ['Oferta de O₂','delivery','mL/min',0],['Extração de O₂','ex','%',1],['Ventilação por minuto','ve','L/min',1],['Ventilação alveolar','va','L/min',1],['PaCO₂','paCO2','mmHg',1]
+   ];
+   function values(p){
+     const m=api.state(null,p);
+     return {...m,relativeO2:m.vo2/m.mass,bp:fmt(m.pas)+'/'+fmt(m.pad),delivery:10*m.q*m.caO2,ex:100*m.dav/m.caO2,rpt:(m.pam-m.rap)/m.q};
+   }
+   let last=api.raw(),previous=null;
    function update(profile){
      const p=profile||api.raw();
-     const test=p.mode==='external'&&aerobic.includes(p.scenario)?'Cicloergômetro · '+p.watts+' W':api.labels[p.scenario];
-     const who=p.sex==='ref'?'':fieldInfo.sex[1][p.sex]+' · ';
-     $('summary').textContent=p.custom?who+p.age+' anos · '+p.mass+' kg · '+test:'Caderno · 70 kg · Atleta de 72 kg';
+     const changed=JSON.stringify(last)!==JSON.stringify(p);
+     if(!p.custom)previous=null;
+     else if(changed)previous=last.custom?last:null;
+     last={...p};
+     balance.hidden=!p.custom;
+     const m=api.state(null,p);
+     $('summary').textContent=p.custom?who(p)+(limited(m)?' · VO₂ limitado a '+fmt(m.vo2)+' mL/min':''):'Caderno · 70 kg · Atleta de 72 kg';
+     balance.textContent=previous?'Comparar':'Ver balanço';
+     $('summary').classList.toggle('alertLimit',p.custom&&limited(m));
    }
+   function openBalance(){
+     const m=values(last),prev=previous&&values(previous);
+     const page=document.createElement('dialog');
+     page.id='resultSheet';
+     page.setAttribute('aria-labelledby','resultTitle');
+     page.innerHTML='<div class="cap">'+person+'<h2 id="resultTitle">Balanço dos perfis</h2><button id="backToSim" class="exit" aria-label="Voltar ao simulador" autofocus>'+close+'</button></div>'+
+       '<div class="body results"><p class="note">Condições aplicadas pelo painel nesta aba. Ajustes feitos nos controles locais ficam fora deste balanço.</p>'+
+       '<div class="brief" id="profiles"></div><p id="flags" class="advice"></p>'+
+       '<div class="prompt"><strong>Antes de comparar</strong><p id="question"></p></div>'+
+       '<table id="resultGrid"><thead><tr><th scope="col">Medida</th><th id="was" scope="col">Anterior</th><th scope="col">Atual</th></tr></thead><tbody></tbody></table>'+
+       '<div class="prompt"><strong>Como explicar a resposta?</strong><p id="explanation"></p></div>'+
+       '<p class="note">Experimente alterar apenas uma variável e aplicar o perfil de novo. A comparação guarda a última troca nesta página até recarregar ou restaurar o perfil do caderno.</p></div>';
+     root.appendChild(page);
+     function add(whoLabel,p,s){
+       const a=document.createElement('p'),b=document.createElement('strong');
+       b.textContent=whoLabel+' · ';a.append(b,p.custom?who(p):'Caderno · Repouso · 70 kg');
+       const small=document.createElement('span');
+       small.textContent=modeLine(s)+' · '+s.height+' cm · '+s.altitude+' m de altitude · perda hídrica de '+fmt(s.hydration,1)+'%';
+       a.append(small);$('profiles').append(a);
+     }
+     if(prev)add('Anterior',previous,prev);
+     add('Atual',last,m);
+     const advice=[...(prev?.warnings?.length?['Anterior · '+prev.warnings.join(' ')]:[]),...(m.warnings.length?['Atual · '+m.warnings.join(' ')]:[])];
+     $('flags').textContent=advice.join(' ');$('flags').hidden=!advice.length;
+     $('question').textContent=question;
+     $('was').hidden=!prev;
+     const tb=$('resultGrid').tBodies[0];
+     for(const [name,k,u,d] of metrics){
+       const row=tb.insertRow(),cell=document.createElement('th'),unit=document.createElement('span');
+       cell.scope='row';cell.textContent=name;unit.textContent=u;cell.append(unit);row.append(cell);
+       for(const s of [prev,m])if(s)row.insertCell().textContent=typeof s[k]==='string'?s[k]:fmt(s[k],d);
+     }
+     let note=reason;
+     if(m.resistance)note+=' A pressão é um pico de curta duração. O VO₂ representa a componente aeróbia da série e a ventilação corresponde aos ciclos fora da pausa.';
+     else if(m.mode==='absolute'&&aerobic.includes(m.key))note+=' Um mesmo alvo em mL/min pode exigir frações diferentes da reserva de VO₂.';
+     if(limited(m))note+=' A demanda foi maior que o consumo atingido. Confira o aviso antes de interpretar os valores.';
+     if(prev&&prev.hb!==m.hb)note+=' O modelo permite isolar a alteração da Hb e não prevê as compensações circulatórias individuais.';
+     $('explanation').textContent=note;
+     $('backToSim').onclick=()=>page.close();
+     page.addEventListener('close',()=>{page.remove();balance.focus({preventScroll:true})},{once:true});
+     page.addEventListener('keydown',event=>event.stopPropagation());
+     page.showModal();
+   }
+   balance.onclick=openBalance;
    update();
    let dialog=null;
    api.subscribe(p=>{
+     if($('resultSheet')?.open)$('resultSheet').close();
      update(p);
      if(dialog?.open){
        $('syncNote').hidden=false;
@@ -224,7 +347,7 @@
        const cycle=$('mode').value==='external' && aerobic.includes(key);
        for(const opt of $('scenario').options){
          opt.hidden=cycle&&(opt.value==='light'||opt.value==='vigorous');
-         if(opt.value==='moderate')opt.textContent=cycle?'Cicloergômetro':api.labels.moderate;
+         if(aerobic.includes(opt.value))opt.textContent=cycle?'Cicloergômetro':api.conditionLabel({mode:$('mode').value},opt.value);
        }
        if(cycle)$('scenario').value='moderate';
        $('f-mode').hidden=!aerobic.includes(key);
@@ -247,7 +370,7 @@
          note+=' Para usar o exemplo de 72 kg, selecione o atleta em Básico e volte a escolher a condição.';
        }else if(aerobic.includes(key)){
          note=cycle?'A potência no cicloergômetro é a mesma ao comparar perfis. A massa e o treino aeróbio influenciam o custo estimado de O₂.':
-          $('mode').value==='absolute'?'A demanda de O₂ em mL/min é a mesma ao comparar perfis. O consumo relativo varia com a massa corporal.':
+          $('mode').value==='absolute'?'A demanda é fixa. A intensidade depende da reserva de VO₂. Compare o alvo e o consumo atingido.':
           'A fração da reserva de VO₂ é a mesma ao comparar perfis. A reserva é a diferença entre o consumo máximo e o de repouso.';
        }else note='Escolha uma intensidade aeróbia para comparar condições de esforço ou um exercício resistido para explorar uma série.';
        $('effortNote').textContent=note;
@@ -299,11 +422,14 @@
          $('f-'+k).classList.toggle('auto',auto);
          $(k).placeholder=fmt(k==='temp'?m.temp:person[k],['fat','hb','blood','vo2kg','temp'].includes(k)?1:0);
        }
-       const detail=p.mode==='external'&&aerobic.includes(p.scenario)?'Cicloergômetro · '+p.watts+' W':api.labels[p.scenario];
+       const detail=title(p);
        const head=document.createElement('span');
        head.className='title';
-       head.textContent='Estimativa · '+detail;
+       head.textContent='Prévia · '+detail+(m.key==='rest'?'':' · '+modeLine(m));
        const items=[['FC',m.hr,0,'bpm'],['DC',m.q,1,'L/min'],['VO₂',m.vo2/1000,2,'L/min'],['PA',fmt(m.pas)+'/'+fmt(m.pad),0,'mmHg'],['SaO₂',m.saO2,1,'%']];
+       if(limited(m)||p.mode!=='relative'){
+         items.push(['Demanda',m.demand,0,'mL/min'],['Atingido',m.vo2,0,'mL/min']);
+       }
        const lines=items.map(([name,value,digits,unit])=>{
          const line=document.createElement('span'),strong=document.createElement('strong');
          strong.textContent=typeof value==='string'?value:fmt(value,digits);

@@ -87,6 +87,17 @@
  }
  const anchors=[0,900/2850,1250/2850,2200/2850,1];
  const restToMax=[250,1150,1500,2450,3100];
+ // O mesmo custo absoluto não representa a mesma intensidade entre perfis.
+ function conditionLabel(p,key=p.scenario){
+   const index=keys.indexOf(key);
+   if(index>=1&&index<=3){
+     if(p.mode==='absolute')return 'Alvo · '+restToMax[index].toLocaleString('pt-BR')+' mL/min';
+     if(p.mode==='external')return 'Bicicleta · '+p.watts+' W';
+   }
+   if(key==='athlete'&&p.custom)return 'Máximo do perfil';
+   if(key==='marathon'&&p.custom)return '80% do VO₂máx';
+   return labels[key]||labels.rest;
+ }
  // FC, VS, FR, Vt, PAS, PAD, pressão atrial, temperatura, R e bicarbonato.
  const base=[[70,105,120,165,190],[5000/70,10000/105,100,17500/165,20500/190],
    [12,20,22,32,40],[0.5,1.35,1.60,2.2,2.66],[125,149,159,177,179],[80,78,79,77,73],
@@ -186,16 +197,31 @@
    // salvaguarda didática. A extração efetiva vem do balanço de Fick.
    const ceiling=s.sex==='ref'?(s.trained?0.85:0.77):.77+.08*p.aerobic;
    s.extractionCeiling=ceiling;
-   for(let j=0;j<12;j++){
-     Object.assign(s,gas.ventilate(s));
-     const g=gas.gases(s);
+   // A oxigenação arterial também depende do consumo via ventilação e
+   // gradiente A–a. Reavaliar sempre a partir da FR e do VT originais.
+   function trial(vo2){
+     const t={...s,vo2};
+     const breath=gas.ventilate(t);
+     const g=gas.gases(Object.assign(t,breath));
      const floor=gas.content(s.hb,15,gas.po2FromSat(15,g.p50));
      const limit=Math.max(0,Math.min(ceiling*g.caO2,g.caO2-floor))*s.q*10;
-     if(s.vo2<=limit+1e-6)break;
-     if(j===0)warnings.push('A oferta de O₂ limita o consumo. Verifique o débito, a hemoglobina e a oxigenação.');
-     s.vo2=limit;
+     return {vo2,limit,breath,g};
    }
-   Object.assign(s,gas.gases(s));
+   let result=trial(s.vo2);
+   if(result.vo2>result.limit+1e-6){
+     warnings.push('A oferta de O₂ limita o consumo. Verifique o débito, a hemoglobina e a oxigenação.');
+     // Bisseção no intervalo [0, demanda já limitada pela aptidão e ventilação].
+     // Manter o maior valor viável junto dos gases do mesmo ponto.
+     let lo=0,hi=s.vo2;
+     for(let j=0;j<34;j++){
+       const candidate=trial((lo+hi)/2);
+       if(candidate.vo2<=candidate.limit){lo=candidate.vo2;result=candidate}
+       else hi=candidate.vo2;
+     }
+     if(lo===0)result=trial(0);
+   }
+   s.vo2=result.vo2;
+   Object.assign(s,result.breath,result.g);
    s.dav=s.vo2/(s.q*10);
    s.cvO2=s.caO2-s.dav;
    s.pvO2=gas.po2FromContent(s.cvO2,s.hb,s.p50,s.paO2);
@@ -225,5 +251,5 @@
  function refresh(){const fresh=read();if(JSON.stringify(fresh)!==JSON.stringify(memory)){memory=fresh;notify()}}
  window.addEventListener('storage',e=>{if(!e.key||e.key===storageKey)refresh()});
  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
- window.EFPerfil={limits,labels,keys,defaults,athlete,normalize,resolve,raw,current:()=>resolve(raw()),state,save,subscribe,bind};
+ window.EFPerfil={limits,labels,keys,conditionLabel,defaults,athlete,normalize,resolve,raw,current:()=>resolve(raw()),state,save,subscribe,bind};
 })();

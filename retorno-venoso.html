@@ -507,10 +507,10 @@ label.control[data-key="profResp"]{--ctl-color:#b1d4f4}label.control[data-key="p
 label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;margin:4px 0;padding:8px 10px;border-radius:10px;border:1px solid #57768b;background:#061621;color:#dcebf5;font:inherit;font-size:15px}
 .equation strong,.equation strong span:not([class]){color:#e6f1f8!important}.mode-badge{background:#102635!important;border-color:#3a5669!important;color:#c7deec!important}
 .control-note{grid-column:1/-1;font-size:12.5px;line-height:1.45;color:#a9c1d2}
-</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.graph-legend{align-items:center;line-height:1.4;gap:7px}.graph-legend .item{white-space:normal;min-width:0;max-width:100%}.graph-legend .dot{background-image:radial-gradient(circle at 30% 25%,#fff9,transparent 40%,#0006)!important;box-shadow:inset 0 1px 1px #fff6,0 2px 3px #0006}</style><script src="ef-gases.js?v=20261221-p2"></script>
-<script src="ef-resistido.js?v=20261221-p2"></script>
-<script src="ef-perfil.js?v=20261221-p2"></script>
-<script src="ef-perfil-ui.js?v=20261221-p2"></script>
+</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.graph-legend{align-items:center;line-height:1.4;gap:7px}.graph-legend .item{white-space:normal;min-width:0;max-width:100%}.graph-legend .dot{background-image:radial-gradient(circle at 30% 25%,#fff9,transparent 40%,#0006)!important;box-shadow:inset 0 1px 1px #fff6,0 2px 3px #0006}</style><script src="ef-gases.js?v=20261221-p3"></script>
+<script src="ef-resistido.js?v=20261221-p3"></script>
+<script src="ef-perfil.js?v=20261221-p3"></script>
+<script src="ef-perfil-ui.js?v=20261221-p3"></script>
 </head>
 <body>
   <h1>Retorno Venoso</h1>
@@ -1137,6 +1137,8 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
             updateUI();
             return;
           }
+          const source=document.getElementById('venousSource');
+          source.textContent='Ajuste manual a partir de '+source.dataset.origin+'. Confira como mudou o cruzamento. PAD (átrio) aproxima a PVC.';
           activeState = '';
           updateStateButtons();
           updateUI();
@@ -1185,17 +1187,32 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       return {vu,compliance,capacity,half,thorax,hr:s.hr};
     }
 
+    function effortName(s){
+    const label=EFPerfil.conditionLabel?.(s,s.key)||EFPerfil.labels[s.key];
+    if(!s.protocol)return label;
+    const x=s.protocol;
+    return (x.contraction==='static'?'Estático · '+x.load+'% da CVM':'Dinâmico · '+x.load+'% de 1RM')+
+      (x.valsalva?' · Valsalva breve':'');
+  }
     function applyState(key,snapshot){
       const cursor = model.cursorPad;
       const scenario = {normal:'rest',exercicio:'moderate'}[key];
       const s = snapshot || (scenario && window.EFPerfil?.state(scenario));
       Object.assign(model, stateProfiles[key] || stateProfiles.normal);
       reference = s ? calibrateVenous(s) : null;
-      document.getElementById('venousSource').textContent = s
-        ? 'Referência de partida · '+EFPerfil.labels[s.key]+'. As curvas foram ajustadas ao débito e à pressão atrial direita do perfil. '+
-          (s.resistance ? 'Fase de força em equilíbrio aproximado. A compressão torácica altera a pressão atrial. O modelo não reproduz as mudanças rápidas de cada repetição.' :
-            'Aqui, PAD designa a pressão atrial direita, uma aproximação da PVC.')
-        : 'Modelo clássico de Guyton, independente do perfil. Referência em repouso com pressão atrial direita de 0 mmHg e PSM de 7 mmHg.';
+      const profile=window.EFPerfil?.raw();
+      document.querySelector('[data-state="exercicio"]').textContent=profile?.mode && profile.mode!=='relative'
+        ? effortName(EFPerfil.state('moderate')):'Exercício moderado';
+      const source=document.getElementById('venousSource');
+      source.dataset.origin=s ? effortName(s) : stateProfiles[key].nome;
+      source.textContent=s
+        ? effortName(s)+'. As curvas partem do DC e da pressão atrial direita do perfil. '+
+          (s.resistance?'A pressão do tórax influencia o enchimento. O ponto representa a fase de força em equilíbrio aproximado. ':'')+
+          (s.vo2<s.demand-.01?'A demanda ultrapassa a capacidade simulada. ':'')
+        : key==='guyton'
+          ? 'Guyton clássico. Repouso com pressão atrial direita de 0 mmHg e PSM de 7 mmHg. '
+          : stateProfiles[key].nome+'. Cenário independente do perfil, com referência no repouso de Guyton clássico. ';
+      source.textContent+='PAD (átrio) representa a pressão atrial direita, próxima da PVC. Em Hemodinâmica, PAD indica pressão arterial diastólica.';
       model.cursorPad = cursor;
       activeState = key;
       graphScaleState.xMax = 12; graphScaleState.yMax = 10; graphScaleState.shrinkHold = 0;
@@ -1238,9 +1255,9 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
 
       const tags = [];
       if(pmsf >= (reference ? 12 : 9)){
-        tags.push('A pressão de enchimento sistêmico está elevada, deslocando a curva de retorno venoso para cima e para a direita.');
+        tags.push('A pressão média de enchimento sistêmico é maior que a referência. Compare a distância entre a PSM e a pressão atrial direita para interpretar o fluxo.');
       } else if(pmsf <= (reference ? 8 : 6)){
-        tags.push('A pressão de enchimento sistêmico está reduzida, deslocando a curva de retorno venoso para baixo e para a esquerda.');
+        tags.push('A pressão média de enchimento sistêmico é menor que a referência. Mantida a resistência, sua queda desloca a curva para baixo e para a esquerda.');
       } else {
         tags.push('A pressão de enchimento sistêmico está próxima do basal do modelo.');
       }
@@ -1264,6 +1281,10 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       }
 
       let reading = tags.slice(0,3).join(' ');
+      if(reference?.thorax>0){
+        const gradient=Math.max(0,pmsf-Math.max(0,pad));
+        reading='Na fase de força, parte da pressão atrial reflete a compressão do tórax. O gradiente efetivo para o retorno é de '+formatPt(gradient,1)+' mmHg. Uma pressão atrial alta, sozinha, não permite concluir que o ventrículo encheu mais.';
+      }
       if(!reference && activeState && stateProfiles[activeState]){
         reading = stateProfiles[activeState].leitura + ' ' + reading;
       }
@@ -1276,8 +1297,12 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       } else {
         interpret += 'Mudanças da pressão média de enchimento sistêmico ou da resistência ao retorno venoso deslocam a curva de retorno venoso; mudanças de contratilidade deslocam a curva de função cardíaca; o novo cruzamento define o novo débito cardíaco. ';
       }
-      interpret += `A respiração faz o retorno venoso oscilar em torno desse valor médio (cerca de ±${formatPt(respPhasicAmp()*100,0)}%: maior na inspiração, menor na expiração); as válvulas venosas mantêm o fluxo unidirecional.`;
+      interpret += `A animação ilustra uma oscilação respiratória de cerca de ±${formatPt(respPhasicAmp()*100,0)}% nos ciclos ventilados. A frequência respiratória muda o ritmo dessa oscilação. As curvas mostram o fluxo médio.`;
 
+      if(q<0.005){
+        reading='O fluxo calculado é praticamente nulo. Esta combinação está fora da faixa útil do modelo.';
+        interpret='A pressão no tórax e as condições de enchimento limitam o fluxo. Quando as duas curvas permanecem em zero no mesmo intervalo, a pressão atrial indicada é apenas uma referência numérica. Use Resetar para voltar ao repouso.';
+      }
       return { reading, interpret };
     }
 
@@ -1330,6 +1355,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       let status = document.getElementById('toggleCardiac').checked
         ? `Equilíbrio: PAD (átrio) ${formatPt(eq.x,1)} mmHg · retorno venoso = débito cardíaco = ${formatPt(eq.y,2)} L/min.`
         : `Curva cardíaca oculta. O equilíbrio continua em PAD (átrio) ${formatPt(eq.x,1)} mmHg e ${formatPt(eq.y,2)} L/min.`;
+      if(eq.y<0.005)status='Fluxo praticamente nulo. Fora da faixa útil do modelo. A pressão atrial indicada é uma referência numérica.';
       if(showCursor){
         const c = model.cursorPad;
         status += ` Cursor hipotético em PAD ${formatPt(c,1)} mmHg: a curva de retorno daria ${formatPt(calcRV(c),2)} L/min e a curva cardíaca ${formatPt(calcCardiacOutput(c),2)} L/min — valores fora do equilíbrio não se sustentam.`;
@@ -1707,7 +1733,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       requestAnimationFrame(loop);
     }
 
-    function resetToNormal(){ applyState('normal'); elapsed = 0; graphScaleState.xMax = 12; graphScaleState.yMax = 10; graphScaleState.shrinkHold = 0; document.getElementById('toggleCursor').checked = false; updateUI(); updateControlButtons(); }
+    function resetToNormal(){ model.cursorPad=4; applyState('normal'); elapsed = 0; graphScaleState.xMax = 12; graphScaleState.yMax = 10; graphScaleState.shrinkHold = 0; document.getElementById('toggleCursor').checked = false; updateUI(); updateControlButtons(); }
 
     function updateControlButtons(){
       document.getElementById('btnStart').classList.toggle('active-glow', playing);

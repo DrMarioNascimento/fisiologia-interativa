@@ -253,10 +253,18 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
 .fick-graph-note{color:#adc5d7;font-size:.78rem;line-height:1.45;margin:8px 0}
 .graph-legend{align-items:center}.graph-legend .item{max-width:100%;min-width:0}
 @media(max-width:760px){#barGraph{height:490px!important}dialog #barGraph{height:clamp(380px,72vh,510px)!important}}
-</style><script src="ef-gases.js?v=20261221-p2"></script>
-<script src="ef-resistido.js?v=20261221-p2"></script>
-<script src="ef-perfil.js?v=20261221-p2"></script>
-<script src="ef-perfil-ui.js?v=20261221-p2"></script>
+</style><script src="ef-gases.js?v=20261221-p3"></script>
+<script src="ef-resistido.js?v=20261221-p3"></script>
+<script src="ef-perfil.js?v=20261221-p3"></script>
+<script src="ef-perfil-ui.js?v=20261221-p3"></script>
+<style>
+/* A área de toque inclui o espaço acima e abaixo do trilho. */
+body input[type=range],body .controls-sliders input[type=range]{height:44px!important;min-height:44px!important}
+body .pick,body .ios-toggle{min-height:44px;align-items:center}
+#oxBalance{display:flex;gap:5px 18px;justify-content:center;align-items:baseline;flex-wrap:wrap;box-sizing:border-box;max-width:1460px;margin:8px auto 12px;background:#112c39;border:1px solid #426571;box-shadow:0 3px 8px #00182421,inset 0 1px #ffffff20;padding:9px 12px;border-radius:13px;font:500 13px/1.45 system-ui,sans-serif;color:#e1f2fa;font-variant-numeric:tabular-nums}
+#oxBalance span{display:inline-block}#oxBalance b{font-size:14px;color:#92eed6}#oxBalance .oxNote{color:#ffcf91}
+@media(max-width:630px){#oxBalance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;text-align:left;padding:9px}#oxBalance b{display:block}#oxBalance .oxNote{grid-column:1/-1}}
+</style>
 </head>
 <body>
   <h1>Fick Integrado</h1>
@@ -280,6 +288,7 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
     <div class="top-col"><div class="top-title">Retorno venoso e extração</div><div class="control-stack" id="col-right"></div></div>
   </div>
   <div class="states"><strong>Estados rápidos <span id="person"></span></strong><div id="states" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
+  <div id="oxBalance" role="status" aria-live="polite" aria-atomic="true"></div>
   <div class="metrics-wide"><div class="panel-title" style="font-size:16px;margin:0 0 6px">Painel de variáveis</div><div class="panel-grid" id="metrics"></div></div>
   <div class="main-layout">
     <div class="panel">
@@ -856,7 +865,7 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       exercicioIntenso:'vigorous',exercicioPesado:'max',atleta:'marathon',atletaMax:'athlete',
       resLeve:'resLight',resModerado:'resMedium',resPesado:'resHeavy',resPersonalizado:'resCustom'};
     const stateProfiles={
-      anemia:{nome:'Anemia',hemoglobina:9,pao2:95,massa:70,demanda:252/(70*3.5),qRest:7,qSlope:5.5,svRest:80,svMax:109.5,eMaxProfile:0.77,leitura:'Na anemia, a redução da hemoglobina diminui o conteúdo arterial de O₂ mesmo com saturação preservada; o débito cardíaco em repouso sobe para manter a oferta.'},
+      anemia:{nome:'Anemia',hemoglobina:9,pao2:95,massa:70,demanda:252/(70*3.5),qRest:7,qSlope:5.5,svRest:80,svMax:109.5,eMaxProfile:0.77,leitura:'Na anemia, a redução da hemoglobina diminui o conteúdo arterial de O₂ mesmo com saturação preservada; o aumento do débito cardíaco compensa parte da queda na oferta.'},
       hipoxemia:{nome:'Hipoxemia',hemoglobina:15,pao2:55,massa:70,demanda:1.02,qRest:5.8,qSlope:5.5,svRest:70,svMax:108,eMaxProfile:0.77,leitura:'Na hipoxemia, a PaO₂ de 55 mmHg reduz a SaO₂ para ~88% (curva de dissociação) e o conteúdo arterial de oxigênio; o débito cardíaco sobe discretamente para compensar.'},
       choque:{nome:'Choque',hemoglobina:15,pao2:85,massa:70,demanda:1.02,qRest:2.8,qSlope:5.5,svRest:22,svMax:40,eMaxProfile:0.77,leitura:'No choque, a queda do débito cardíaco reduz a entrega de O₂ e obriga os tecidos a extrair uma fração muito maior do O₂ que chega.'}
     };
@@ -920,18 +929,21 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
     // O VO₂ segue a demanda; a extração ajusta-se ao fluxo e ao CaO₂ até o limite de cada perfil, a partir do qual o VO₂ fica limitado pela oferta.
     function eMax(){return Math.min(model.eMaxProfile||0.77,1-o2Content(model.hemoglobina,15,po2FromSat(15))/calcCaO2())}
     function solveFromDemand(){
-      const ca=calcCaO2(),em=eMax(),qLow=model.vo2Target/(ca*E_MIN*10);
+      model.derived=false;
+      const target=Math.min(model.vo2Target,scenario?.vo2max??Infinity);
+      const ca=calcCaO2(),em=eMax(),qLow=target/(ca*E_MIN*10);
+      if(target<model.vo2Target-.01)notes.push('A demanda excede o VO₂máx do perfil. O consumo fica limitado mesmo que a oferta aumente.');
       if(model.debitoCardiaco>qLow){
         model.debitoCardiaco=Math.max(Q_MIN,qLow);
         notes.push('O modelo manteve a extração mínima próxima de 5%.');
       }
-      const E=model.vo2Target/(model.debitoCardiaco*ca*10);
-      model.supplyLimited=E>em+1e-6;
-      if(model.supplyLimited)notes.push('A oferta de O₂ não permite atingir a demanda com o limite de extração do perfil.');
+      const E=target/(model.debitoCardiaco*ca*10);
+      model.supplyLimited=E>em+1e-6||target<model.vo2Target-.01;
+      if(E>em+1e-6)notes.push('A oferta de O₂ não permite atingir a demanda com o limite de extração do perfil.');
       setVenousFromExtraction(clamp(E,E_MIN,em));
     }
     // Quando o aluno fixa o lado venoso (SvO₂, PvO₂ ou extração), o VO₂ passa a ser consequência e a demanda é relida.
-    function adoptVenousState(){const ca=calcCaO2();const em=eMax();let E=1-calcCvO2()/ca;if(E<E_MIN-1e-7||E>em+1e-7){
+    function adoptVenousState(){model.derived=true;const ca=calcCaO2();const em=eMax();let E=1-calcCvO2()/ca;if(E<E_MIN-1e-7||E>em+1e-7){
       notes.push('O modelo mantém a extração entre 5% e '+formatPt(em*100,1)+'% para este perfil e este conteúdo arterial.');
       setVenousFromExtraction(clamp(E,E_MIN,em))
     }else model.extracao=E*100;model.supplyLimited=false;model.vo2Target=model.debitoCardiaco*ca*(model.extracao/100)*10;model.demanda=model.vo2Target/(MET*model.massa)}
@@ -1002,7 +1014,7 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       Object.assign(model,{hemoglobina:s.hb,massa:s.mass,pao2:s.paO2,p50:s.p50,debitoCardiaco:s.q,
         hrRest:s.hrRest,hrMax:s.hrMax,svMax:s.svMax,beat:s.resistance?s.hr:0,endurance:s.trained,
         eMaxProfile:s.extractionCeiling,vo2Target:s.demand,demanda:s.demand/(MET*s.mass),
-        supplyLimited:s.vo2<s.demand-1});
+        derived:false,supplyLimited:s.vo2<s.demand-.01});
       calcCaO2();
       Object.assign(model,{pvo2:s.pvO2,svo2:s.svO2,extracao:100*s.dav/s.caO2});
       updateStateButtons();updateUI();
@@ -1016,9 +1028,29 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       model.debitoCardiaco=Math.round(qForDemand(model.vo2Target)*10)/10;
       solveFromDemand(); activeState=k; updateStateButtons(); updateUI();
     }
-    function updateMetrics(){const map={vo2Abs:[fick.vo2AbsolutoLMin,2],vo2Rel:[fick.vo2Relativo,2],q:[model.debitoCardiaco,2],delta:[fick.deltaAvO2,2],cao2:[fick.caO2,2],cvo2:[fick.cvO2,2],sao2:[model.sao2,1],svo2:[model.svo2,1]}; Object.entries(map).forEach(([k,[v,d]])=>document.getElementById(`metric-${k}`).textContent=formatPt(v,d))}
+function oxygenBudget(q,ca,vo2,target,ceiling,fmt){
+  const panel=document.getElementById('oxBalance');
+  const delivery=10*q*ca;
+  const value=n=>fmt(n,0)+' mL/min';
+  const item=(k,v)=>'<span>'+k+' <b>'+v+'</b></span>';
+  const over=ceiling&&vo2>ceiling+1;
+  const note=over?'Cálculo livre acima do VO₂máx estimado de '+value(ceiling)+'.':
+    target!=null&&vo2<target-.5?'Faltam '+value(target-vo2)+' para atingir o alvo.':
+    target!=null&&vo2>target+.5?'Consumo acima do alvo pelo piso de extração do modelo.':'';
+  const line=item('Oferta (DO₂)',value(delivery))+
+    (target!=null?item('Demanda de O₂',value(target)):item('VO₂máx do perfil',ceiling?value(ceiling):'Sem estimativa'))+
+    item(over||target==null?'VO₂ calculado':'VO₂ atingido',value(vo2))+
+    item('Extração da oferta',fmt(100*vo2/delivery,1)+'%')+
+    (note?'<span class="oxNote">'+note+'</span>':'');
+  if(line!==panel.dataset.line){panel.innerHTML=line;panel.dataset.line=line}
+}
+    function updateMetrics(){oxygenBudget(model.debitoCardiaco,fick.caO2,fick.vo2AbsolutoMlMin,model.derived?null:model.vo2Target,scenario?.vo2max,formatPt);const map={vo2Abs:[fick.vo2AbsolutoLMin,2],vo2Rel:[fick.vo2Relativo,2],q:[model.debitoCardiaco,2],delta:[fick.deltaAvO2,2],cao2:[fick.caO2,2],cvo2:[fick.cvO2,2],sao2:[model.sao2,1],svo2:[model.svo2,1]}; Object.entries(map).forEach(([k,[v,d]])=>document.getElementById(`metric-${k}`).textContent=formatPt(v,d))}
     function updateSliderLabels(){
       const sat=document.getElementById('slider-sao2');
+      const need=document.getElementById('slider-demanda');
+      need.previousElementSibling.textContent=model.derived?'Consumo em MET':'Demanda metabólica';
+      need.min=Math.max(0,Math.min(.5,Math.floor(model.demanda*100)/100));
+      need.max=Math.max(28,Math.ceil(model.demanda*100)/100);
       sat.min=Math.ceil(satFromPO2(30)*10)/10;
       sat.max=Math.round(satFromPO2(150)*10)/10;
       sliderConfig.forEach(([k,_l,_min,_max,_step,d])=>{const suffix={debitoCardiaco:' L/min',hemoglobina:' g/dL',sao2:' %',pao2:' mmHg',svo2:' %',pvo2:' mmHg',massa:' kg',extracao:' %',demanda:' MET'}[k]||''; document.getElementById(`label-${k}`).textContent=formatPt(model[k],d)+suffix; document.getElementById(`slider-${k}`).value=model[k]}); document.getElementById('speedLabel').textContent=formatPt(document.getElementById('speed').value,1)+'x'}
@@ -1030,25 +1062,22 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       if(q<4)tags.push('Com fluxo abaixo de 4 L/min, cada aumento da demanda exige mais extração se o débito ficar constante.');
       else if(q<=7)tags.push('O fluxo está entre 4 e 7 L/min, faixa que também pode ocorrer no repouso.');
       else if(q<=15)tags.push('O débito cardíaco elevado amplia a entrega global de O₂ ao leito tecidual.');
-      else tags.push('O débito cardíaco está muito elevado, típico de esforço intenso.');
+      else tags.push('O fluxo supera 15 L/min. Para avaliar a intensidade relativa, compare o consumo com a capacidade deste perfil.');
       if(E<20)tags.push('A extração periférica está baixa, mantendo conteúdo venoso relativamente elevado.');
-      else if(E<=35)tags.push('A extração periférica está em faixa de repouso (~25%).');
+      else if(E<=35)tags.push('A extração periférica fica próxima à fração usada em repouso neste modelo.');
       else if(E<=70)tags.push('A extração periférica está aumentada, reduzindo o conteúdo venoso e ampliando a diferença arteriovenosa.');
       else tags.push('A extração periférica está alta. O teto deste modelo depende do perfil e da saturação venosa mínima.');
       let interpret='Pelo princípio de Fick, o VO₂ depende do débito cardíaco e da diferença arteriovenosa de O₂. A P50 é a pressão de O₂ em que a hemoglobina está 50% saturada. Quanto maior a P50, menor a afinidade pelo O₂. ';
       if(model.beat)interpret+='A carga muscular não se deduz do VO₂. Aqui a FC fica fixa e a mudança isolada da demanda ajusta a extração até o limite de oferta. ';
-      if(scenario)interpret+='Ajustar a massa recalcula o cenário e desfaz as demais alterações locais. Os ajustes diretos de fluxo e conteúdo são experimentos locais. ';
-      else if(rel<3)interpret+='O consumo global de oxigênio está abaixo do repouso (1 MET ≈ 3,5 mL/kg/min). ';
-      else if(rel<4.5)interpret+='O consumo global de oxigênio é compatível com o repouso (≈1 MET = 3,5 mL/kg/min). ';
-      else if(rel<20)interpret+='O consumo global de oxigênio corresponde a esforço leve a moderado. ';
-      else if(rel<40)interpret+='O sistema está em alta demanda metabólica, com maior consumo de oxigênio. ';
-      else interpret+='O consumo de oxigênio é alto: está na faixa do máximo de um adulto não treinado (35–45 mL/kg/min) ou acima dela, como em atletas de resistência. ';
+      if(scenario)interpret+='Ajustar a massa recalcula o cenário e desfaz os ajustes locais. ';
+      if(model.derived)interpret+='Ao fixar a extração ou o lado venoso, você passa a calcular o VO₂. O valor em MET expressa o resultado dessa escolha. ';
+      else interpret+='Se reduzir a hemoglobina, a mesma saturação garante a mesma oferta? Observe como a extração se ajusta para tentar manter a demanda. ';
       if(model.hemoglobina<11)interpret+='A hemoglobina baixa reduz CaO₂ e pode limitar a oferta de O₂ mesmo que a saturação arterial esteja preservada. ';
       if(model.sao2<90)interpret+='A saturação arterial reduzida diminui diretamente o conteúdo arterial de O₂. ';
       if(model.supplyLimited)interpret+='A demanda é maior que o consumo alcançado. Confira o limite de consumo e a oferta de O₂ do perfil. ';
       else if(q<4.2&&E>35)interpret+='Neste momento, o principal limitante da oferta global é o baixo fluxo, compensado por maior extração. ';
       else if(E>50)interpret+='Neste momento, o tecido depende de extração periférica importante para sustentar o VO₂. ';
-      else interpret+='Neste momento, a relação entre fluxo e extração mantém a entrega tecidual em equilíbrio. ';
+      else interpret+='DO₂ = Q × CaO₂ × 10. A extração é o percentual da oferta consumido pelos tecidos. ';
       return{reading:(laboratory?'Exploração local com a P50 inicial do cenário. ':scenarioText(scenario)+' ')+tags.join(' '),interpret}}
     function colorizeInterpret(text){
       return text
@@ -1069,7 +1098,7 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       reading.classList.remove('good','warn','bad');
       
       document.getElementById('interpretText').innerHTML=colorizeInterpret(texts.interpret);
-      document.getElementById('equationBox').innerHTML=`<div class="fick-formula"><span class="var-vo2">VO₂</span> = <span class="var-q">Q</span> × (<span class="var-cao2">CaO₂</span> − <span class="var-cvo2">CvO₂</span>) × 10</div><div><span class="var-vo2">${formatPt(fick.vo2AbsolutoMlMin,0)} mL/min</span> ≈ <span class="var-q">${formatPt(model.debitoCardiaco,2)} L/min</span> × <span class="var-delta">${formatPt(fick.deltaAvO2,2)} mL/dL</span> × 10</div><div><span class="var-q">Q</span> = FC × VS ≈ ${formatPt(hr.fc,0)} bpm × ${formatPt(hr.sv,0)} mL (FC e VS estimados)</div><small>O fator 10 converte o débito de L/min para dL/min, pois a Δ a-v O₂ está em mL/dL. VO₂ relativo = VO₂ absoluto (mL/min) ÷ massa (kg).</small>`;
+      document.getElementById('equationBox').innerHTML=`<div class="fick-formula"><span class="var-vo2">VO₂</span> = <span class="var-q">Q</span> × (<span class="var-cao2">CaO₂</span> − <span class="var-cvo2">CvO₂</span>) × 10</div><div><span class="var-vo2">${formatPt(fick.vo2AbsolutoMlMin,0)} mL/min</span> ≈ <span class="var-q">${formatPt(model.debitoCardiaco,2)} L/min</span> × <span class="var-delta">${formatPt(fick.deltaAvO2,2)} mL/dL</span> × 10</div><div><span class="var-q">Q</span> ≈ ${formatPt(hr.fc,0)} bpm × ${formatPt(hr.sv,0)} mL/bat. ÷ 1.000 ≈ ${formatPt(model.debitoCardiaco,2)} L/min (FC e VS estimados)</div><small>DO₂ = Q × CaO₂ × 10. Extração (%) = 100 × VO₂ ÷ DO₂. O fator 10 converte o débito de L/min para dL/min, pois a Δ a-v O₂ está em mL/dL. VO₂ relativo = VO₂ absoluto (mL/min) ÷ massa (kg).</small>`;
       const nt=[...new Set(notes)];if(laboratory&&scenario&&fick.vo2AbsolutoMlMin>scenario.vo2max+1)nt.push('Resultado algébrico acima do VO₂máx deste perfil.');
       if(laboratory&&fick.vo2Relativo<2)nt.push('Consumo inferior a 2 mL/kg/min. Confira fluxo e extração.');document.getElementById('fickNotice').textContent=nt.join(' ');
       document.getElementById('graphStatus').innerHTML=`<span class="var-cao2">CaO₂</span> ${formatPt(fick.caO2,2)} mL/dL, <span class="var-cvo2">CvO₂</span> ${formatPt(fick.cvO2,2)} mL/dL e <span class="var-rel">VO₂ relativo</span> ${formatPt(fick.vo2Relativo,2)} mL/kg/min.`;
@@ -1193,7 +1222,13 @@ dialog #barGraph{width:100%!important;min-width:0!important;height:clamp(360px,6
       const preset=k=>document.querySelector('[data-state="'+k+'"]');
       preset('exercicioLeve').hidden=preset('exercicioIntenso').hidden=external;
       preset('exercicioModerado').textContent=external?'Bicicleta · '+profile.watts+' W':'Exercício Moderado';
-      const title=cycle?preset('exercicioModerado').textContent:
+      const abs=profile.mode==='absolute';
+      if(typeof EFPerfil.conditionLabel==='function'){
+        for(const [button,key,name] of [['exercicioLeve','light','Exercício Leve'],['exercicioModerado','moderate','Exercício Moderado'],['exercicioIntenso','vigorous','Exercício Intenso']]){
+          preset(button).textContent=(abs||external)?EFPerfil.conditionLabel(profile,key):name;
+        }
+      }
+      const title=abs&&['light','moderate','vigorous'].includes(scenario?.key)?preset(stateFor(scenario.key)).textContent:cycle?preset('exercicioModerado').textContent:
         profile.custom&&scenario?.key==='marathon'?'Meta de 80% do VO₂máx':
         profile.custom&&scenario?.key==='athlete'?'Esforço máximo do perfil':
         scenario?EFPerfil.labels[scenario.key]:'Caso clínico independente';

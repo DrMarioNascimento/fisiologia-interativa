@@ -149,11 +149,11 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 .scene-wrap svg #labelRetornoCircuito rect{width:300px;x:-150px;height:50px;y:-27px}
 }
 @media(max-width:650px){.cycle-strip{padding:12px 10px 4px}.cycle-legend{grid-template-columns:1fr}.graphs-grid{padding:10px;gap:12px}.chart-card{padding:10px}.step-box{margin:10px 10px 0}.metric.pa strong{font-size:21px}}
-</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p2"></script>
-<script src="ef-resistido.js?v=20261221-p2"></script>
-<script src="ef-ciclo.js?v=20261221-p2"></script>
-<script src="ef-perfil.js?v=20261221-p2"></script>
-<script src="ef-perfil-ui.js?v=20261221-p2"></script>
+</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p3"></script>
+<script src="ef-resistido.js?v=20261221-p3"></script>
+<script src="ef-ciclo.js?v=20261221-p3"></script>
+<script src="ef-perfil.js?v=20261221-p3"></script>
+<script src="ef-perfil-ui.js?v=20261221-p3"></script>
 </head>
 <body>
 <div class="app">
@@ -181,7 +181,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
           <div class="slider-card"><label for="fc">Frequência cardíaca (FC) <span id="fcLabel">70 bpm</span></label><input id="fc" type="range" min="40" max="210" step="1" value="70"/><small class="hint">A sístole encurta pouco; a diástole (tempo de enchimento) encurta muito.</small></div>
           <div class="slider-card"><label for="rv">Pré-carga · retorno venoso <span id="rvLabel">100%</span></label><input id="rv" type="range" min="30" max="400" step="1" value="100"/><small class="hint">Índice da pressão que favorece o retorno em relação ao repouso (100%). Um aumento de 30% nesse controle não implica 30% a mais de fluxo.</small></div>
           <div class="slider-card"><label for="ees">Contratilidade · inotropismo (Ees) <span id="eesLabel">2,35 mmHg/mL</span></label><input id="ees" type="range" min="0.7" max="6" step="0.01" value="2.35"/><small class="hint">Inclinação da relação pressão-volume sistólica final (ESPVR).</small></div>
-          <div class="slider-card"><label for="rpt">Pós-carga · resistência periférica (RPT) <span id="rptLabel">1,104 mmHg·s/mL</span></label><input id="rpt" type="range" min="0.06" max="2.5" step="0.001" value="1.104"/><small class="hint">Determina a pressão aórtica e a elastância arterial efetiva (Ea).</small></div>
+          <div class="slider-card"><label for="rpt">Pós-carga · resistência periférica (RPT) <span id="rptLabel">1,104 mmHg·s/mL</span></label><input id="rpt" type="range" min="0.06" max="2.5" step="0.001" value="1.104"/><small class="hint">A RPT contribui para a pós-carga. A elastância arterial efetiva (Ea) depende também da FC. <span id="rptUnits"></span></small></div>
           <label class="toggle-card" for="remod"><input id="remod" type="checkbox"/><span><strong>Ventrículo dilatado (remodelamento excêntrico)</strong><small>Desloca as relações pressão-volume para volumes maiores.</small></span></label>
         </div>
       </div>
@@ -817,8 +817,17 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     });
   }
 
+  function effortName(s){
+    const label=EFPerfil.conditionLabel?.(s,s.key)||EFPerfil.labels[s.key];
+    if(!s.protocol)return label;
+    const x=s.protocol;
+    return (x.contraction==='static'?'Estático · '+x.load+'% da CVM':'Dinâmico · '+x.load+'% de 1RM')+
+      (x.valsalva?' · Valsalva breve':'');
+  }
   function renderOutputs(){
+
     const r = model.res, p = readParams();
+    $('#rptUnits').textContent='Em Hemodinâmica, essa RPT equivale a '+fmt(p.rpt/.06,1)+' mmHg·min/L.';
     els.fcVal.textContent = fmt(p.fc);
     els.edvVal.textContent = fmt(r.edv);
     els.esvVal.textContent = fmt(r.esv);
@@ -829,10 +838,11 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     $('#paMean').textContent = `PAM ${fmt(r.pam,1)} mmHg`;
     $('#thoracicTerm').textContent = r.thorax ? `${fmt(r.thorax,1)} + ` : '';
     $('#loopReference').textContent = target
-      ? `${EFPerfil.labels[target.key]} · PA ${fmt(target.pas)}/${fmt(target.pad)} mmHg, PAM estimada ${fmt(target.pam,1)} mmHg, DC ${fmt(target.q,1)} L/min. `+
+      ? `${effortName(target)} · PA ${fmt(target.pas)}/${fmt(target.pad)} mmHg, PAM estimada ${fmt(target.pam,1)} mmHg, DC ${fmt(target.q,1)} L/min. `+
         (target.resistance ? `Fase de força aproximada, com pressão torácica adicional de ${fmt(r.thorax,1)} mmHg. ` : '')+
-        'O modelo ajusta o enchimento e a curva aórtica à PA de referência. Não simula a amplificação do pulso na periferia.'
-      : 'O resultado reflete os controles locais.';
+        'O modelo ajusta o enchimento e a curva aórtica à PA de referência, sem amplificação periférica do pulso.'+
+        (target.vo2<target.demand-.01?' A demanda ultrapassa a capacidade simulada.':'')
+      : 'O resultado reflete os controles locais.'+(r.thorax?' A pressão torácica adicional de '+fmt(r.thorax,1)+' mmHg continua ativa.':'');
     els.pdfVal.textContent = fmt(r.pdf);
     els.eaVal.textContent = fmt(r.ea,1);
     els.fVs.textContent = `${fmt(r.sv)} mL ≈ ${fmt(r.edv)} − ${fmt(r.esv)} mL`;
@@ -868,9 +878,9 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     // Faixa fisiológica
     const w = [];
     if(!r.ejected || r.sv < 20) w.push('volume sistólico muito baixo: o ventrículo quase não consegue abrir a valva aórtica');
-    if(r.ef > 85) w.push('fração de ejeção acima do limite fisiológico (~85%)');
+    if(r.ef > 85) w.push('fração de ejeção acima de 85%, fora da referência deste modelo');
     if(!target?.resistance && (r.pas > 220 || r.pad > 130)) w.push('pressão arterial acima da faixa usual neste modelo');
-    if(r.pas < 75) w.push('pressão arterial sistólica muito baixa (perfusão comprometida)');
+    if(r.pas < 75) w.push('pressão arterial sistólica abaixo da faixa de referência do modelo');
     if(r.pdf-r.thorax > 25) w.push('pressão transmural diastólica final muito alta');
     if(r.edv < 60) w.push('enchimento ventricular insuficiente (VDF muito baixo)');
     if(r.co < 2.5) w.push('débito cardíaco muito baixo');
@@ -1214,6 +1224,10 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 
   function applyPreset(key,snapshot){
     const pr = presets[key]; if(!pr) return;
+    const profile=window.EFPerfil?.raw();
+    const caption=profile?.mode && profile.mode!=='relative'
+      ? effortName(EFPerfil.state('vigorous')):'Exercício intenso';
+    $('[data-state="exercise"]').textContent=caption;
     const scenario = {normal:'rest',exercise:'vigorous'}[key];
     target = snapshot || (scenario && window.EFPerfil?.state(scenario)) || null;
     let p = {...(key==='failure' ? BASAL : basalFit),...pr.set};
@@ -1226,13 +1240,14 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     model.warm={lap:p.lap,w:p.warm};
     writeParams(p);
     markPreset(key);
-    if(els.presetExplain) els.presetExplain.textContent = key==='profile' && target
-      ? EFPerfil.labels[target.key] + '. Compare o ciclo com o traçado de repouso. Os controles permitem explorar alterações a partir desse estado.'
+    const fromProfile=target && (key==='profile'||(key==='exercise'&&profile?.mode!=='relative'));
+    if(els.presetExplain) els.presetExplain.textContent = fromProfile
+      ? effortName(target)+'. Compare o traçado com o repouso. O que mudou mais, o volume ejetado por batimento ou a frequência dos batimentos?'
       : pr.text;
     clearStepHighlight(); model.stepIndex = -1; if(els.stepExplain) els.stepExplain.hidden = true;
     updateControlLabels();
     recompute();
-    setStage(pr.label);
+    setStage(fromProfile ? effortName(target) : pr.label);
   }
 
   function resetAll(){
@@ -1280,7 +1295,8 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
   resetAll();
   window.EFPerfil?.bind(s=>{
     setBaseline();
-    applyPreset(({rest:'normal',vigorous:'exercise'})[s.key] || 'profile',s);
+    const bike=s.mode==='external' && ['light','moderate','vigorous'].includes(s.key);
+    applyPreset(bike?'exercise':({rest:'normal',vigorous:'exercise'})[s.key] || 'profile',s);
   });
   setRunning(false);
   model.raf = requestAnimationFrame(tick);

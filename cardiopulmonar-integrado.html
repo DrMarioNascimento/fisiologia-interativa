@@ -944,12 +944,24 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 .app .dashboard-grid .graph-label span[class^="c-"]::before{content:"";display:inline-block;flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffffffc9 0%,currentColor 38%,currentColor 63%,#14242f 100%);box-shadow:0 1px 3px #0007}
 .app .dashboard-grid .graph-label .legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 @media(max-width:760px){.app .dashboard-grid{padding:10px;gap:12px}.app .dashboard-grid>.graph-block{padding:10px;gap:8px}.app .dashboard-grid canvas{height:245px!important}.app .dashboard-grid .graph-label{font-size:.81rem}}
-</style><script src="ef-gases.js?v=20261221-p2"></script>
-<script src="ef-resistido.js?v=20261221-p2"></script>
-<script src="ef-ciclo.js?v=20261221-p2"></script>
-<script src="ef-perfil.js?v=20261221-p2"></script>
-<script src="ef-perfil-ui.js?v=20261221-p2"></script>
-</head>
+</style><script src="ef-gases.js?v=20261221-p3"></script>
+<script src="ef-resistido.js?v=20261221-p3"></script>
+<script src="ef-ciclo.js?v=20261221-p3"></script>
+<script src="ef-perfil.js?v=20261221-p3"></script>
+<script src="ef-perfil-ui.js?v=20261221-p3"></script>
+<style>
+.app input[type="range"]{min-height:44px;height:44px;margin:0;border:0;box-shadow:none;background:linear-gradient(#07131e,#07131e) center / 100% 9px no-repeat}
+.app #sliders label{margin-bottom:2px;flex-wrap:wrap;gap:4px}
+.app #sliders .slider-card{padding:12px 13px 5px}
+.app input[type="range"]:focus-visible,.app button:focus-visible{outline:3px solid #83dfff;outline-offset:2px}
+#flowCue{margin:0 16px 15px;background:#0c202f;border:1px solid #385c71;border-radius:12px;display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap;padding:12px 15px;color:#d6e7f5;font-size:13px;line-height:1.4}
+#flowCue b{color:#7ce5cf;font-size:16px;font-variant-numeric:tabular-nums}
+#flowCue span{display:flex;flex-direction:column;flex:1 1 115px}
+#flowCue small{flex:2 1 280px;font-size:13px;line-height:1.45;color:#c7daed}
+#flowCue.limited{border-color:#f8c16b}#flowCue.limited small{color:#ffcf86}
+#flowCue button{color:#f9fdff;font-size:13px;background:linear-gradient(#27526c,#163548);border:1px solid #517d97;min-height:44px;border-radius:9px;padding:7px 11px;cursor:pointer}
+@media(max-width:460px){#flowCue{margin:0 10px 10px;gap:9px;padding:10px}#flowCue span{flex-basis:44%}#flowCue button{width:100%}}
+</style></head>
 <body>
 <div id="uxFeedback" class="ux-feedback">Atualizado em tempo real</div>
 <div class="app">
@@ -975,6 +987,14 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 </div><div class="hero-grid"><div class="hero-left"><div class="panel global-controls-panel">
 <div class="panel-header"><h2>Controles globais</h2><span>Ajuste fisiologia e integração</span></div>
 <div class="slider-grid" id="sliders"></div>
+<div id="flowCue">
+ <span>Demanda de O₂<b id="cpTarget"></b></span>
+ <span>VO₂ atingido<b id="cpActual"></b></span>
+ <span>DC médio<b id="cpFlow"></b></span>
+ <span>Extração efetiva<b id="cpExtract"></b></span>
+ <small id="cpExplain" role="status"></small>
+ <button id="cpReapply" type="button">Repor cenário</button>
+</div>
 </div><div class="panel quick-states-panel">
 <div class="panel-header"><h2>Estados rápidos</h2><span id="profileLabel">Perfil: adulto não treinado</span></div>
 <div class="states" id="states"></div>
@@ -1930,19 +1950,22 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     <div class="eq-mini">
       <h3>Consumo de O₂</h3>
       <code><span class="c-vo2">VO₂</span> <span class="op">=</span> <span class="c-dc">DC</span> <span class="op">×</span> <span class="c-avo2">Δa-vO₂</span> <span class="op">×</span> <span class="num">10</span></code>
-      <p class="eq-units">VO₂ em mL/min; DC em L/min; Δa-vO₂ = CaO₂ − CvO₂ em mL O₂/dL; o fator 10 converte L em dL.</p>
+      <p class="eq-units">VO₂ em mL/min e DC em L/min. Δa-vO₂ = CaO₂ − CvO₂ em mL O₂/dL. O fator 10 converte L em dL.</p>
     </div>
   </div>
 </div>
 <div class="interpret-inline">
   <div class="interpret-inline-title">Como interpretar</div><p>No perfil do caderno, para o adulto de 70 kg, os exercícios leve, moderado e intenso utilizam cerca de 32%, 44% e 77% da reserva de VO₂, respectivamente. O esforço máximo corresponde a 3,10 L/min.</p>
-  <p><strong>Respiração:</strong> a inspiração torna a pressão intratorácica mais favorável ao retorno venoso, aumentando o enchimento cardíaco; <strong>loop cardíaco:</strong> maior <span class="c-rv">RV</span> tende a elevar o <span class="c-edv">EDV</span> e pode aumentar o <span class="c-vs">VS</span> mesmo que o <span class="c-esv">ESV</span> não diminua; <strong>débito cardíaco:</strong> o <span class="c-dc">DC</span> resulta da combinação entre frequência cardíaca e volume sistólico, embora <span class="c-fc">FC</span> muito alta possa reduzir o enchimento; <strong><span class="c-vo2">VO₂</span> e saturação:</strong> quando a demanda metabólica sobe, a extração aumenta e a <span class="c-satv">SvO₂</span> cai, enquanto a <span class="c-sata">SaO₂</span> permanece alta se a oxigenação pulmonar estiver preservada; <strong>equações ativas:</strong> <span class="c-vs">VS</span> resume a diferença entre <span class="c-edv">EDV</span> e <span class="c-esv">ESV</span>; <span class="c-ef">FE</span> expressa a proporção ejetada; <span class="c-dc">DC</span> integra <span class="c-fc">FC</span> e <span class="c-vs">VS</span> dividido por 1000; <span class="c-pam">PAM</span> é recalculada por <span class="c-pad">PAD</span> + 1/3(<span class="c-pas">PAS</span>−<span class="c-pad">PAD</span>); <span class="c-rvs">RVS</span> é estimada por (<span class="c-pam">PAM</span> − <span class="c-pv">PV</span>)/<span class="c-dc">DC</span>; e <span class="c-vo2">VO₂</span> conecta fluxo sistêmico com <span class="c-avo2">Δa-vO₂</span>. <strong>Fechamento do sistema:</strong> o sangue venoso retorna ao pulmão, é reoxigenado e volta ao coração esquerdo, completando o circuito cardiopulmonar integrado.</p>
+  <p><strong>Do retorno ao fluxo.</strong> A inspiração espontânea favorece o retorno ao coração direito. O RV instantâneo oscila ao longo do ciclo. Em equilíbrio, o RV médio acompanha o DC. Se a FC subir muito, o tempo de enchimento pode diminuir.</p>
+  <p><strong>Do fluxo à extração.</strong> Compare o DC e a SvO₂ antes e depois de reduzir a contratilidade. Se a demanda de O₂ for mantida com menor fluxo, aumenta a diferença entre o conteúdo arterial e o venoso. Quando o transporte se torna insuficiente, o VO₂ pode ficar abaixo do alvo.</p>
+  <p><strong>Como ler.</strong> EDV e ESV são os volumes diastólico e sistólico finais. PAM ≈ PAD + (PAS − PAD)/3. RVS = (PAM − PV)/DC. A saturação pulmonar representa o sangue idealmente equilibrado com o gás alveolar. A SaO₂ é arterial e a SvO₂ é venosa mista.</p>
+  <p><strong>Teste uma mudança.</strong> Ao ajustar a extração, você altera a demanda local. O controle volta a mostrar a extração efetiva. Os demais ajustes também são locais. Use Repor cenário para desfazê-los ou Resetar para voltar ao repouso.</p>
 </div>
 </div><div class="panel graph-summary-panel">
 <div class="panel-header"><h2>Variáveis centrais</h2><span>Resumo final do sistema</span></div>
 <div class="metric-grid">
-<div class="metric c-rv"><small>RV</small><strong id="rvVal">5,0</strong><em>L/min</em></div>
-<div class="metric c-dc"><small>DC</small><strong id="coVal">5,0</strong><em>L/min</em></div>
+<div class="metric c-rv"><small>RV instantâneo</small><strong id="rvVal">5,0</strong><em>L/min</em></div>
+<div class="metric c-dc"><small>DC médio</small><strong id="coVal">5,0</strong><em>L/min</em></div>
 <div class="metric c-eq" id="eqMetric"><small>Equilíbrio <span class="c-rv">RV</span>/<span class="c-dc">DC</span></small><strong id="eqVal">OK</strong><em id="eqDelta">Δ 0,0 L/min</em></div>
 <div class="metric c-edv"><small>EDV</small><strong id="edvVal">120</strong><em>mL</em></div>
 <div class="metric c-esv"><small>ESV</small><strong id="esvVal">50</strong><em>mL</em></div>
@@ -2241,27 +2264,39 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       });
     }
     function markActivePreset(name){
-      document.querySelectorAll('.state-btn').forEach(btn=>btn.classList.toggle('active', btn.dataset.presetName===name));
+      document.querySelectorAll('.state-btn').forEach(btn=>{const on=btn.dataset.presetName===name;btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on))});
     }
     sliderDefs.forEach(([key,label,min,max,step,unit])=>{
       const card=document.createElement('div');
       card.className='slider-card';
-      card.innerHTML=`<label>${label}<span id="${key}Label"></span></label><input type="range" id="${key}" min="${min}" max="${max}" step="${step}" value="${model.params[key]}">`;
+      card.innerHTML=`<label for="${key}">${label}<span id="${key}Label"></span></label><input type="range" id="${key}" min="${min}" max="${max}" step="${step}" value="${model.params[key]}">`;
       slidersWrap.appendChild(card);
       const input=card.querySelector('input');
       const span=card.querySelector('span');
       const sync=()=>{ model.params[key]=Number(input.value); span.textContent=`${input.value} ${unit}`; };
       input.addEventListener('input',()=>{
         sync();
+        localEdit=true;
         if(key==='fr' || key==='breathDepth'){
           // O aluno passou a fixar a ventilação: acaba a apneia/Valsalva e cessa o acoplamento automático ao VCO₂.
-          model.params.breathHold=0; model.params.ventFixed=1;
+          if(model.params.breathHold>0 && model.params.fr>0){
+            model.params.breathHold=0;
+            model.params.thoracicLoad=0;
+            // Ao retomar os ciclos, substitua apenas a profundidade de pausa.
+            if(model.params.breathDepth===20){
+              model.params.breathDepth=statePresets['Eupneia (normal)'].breathDepth;
+              document.getElementById('breathDepth').value=model.params.breathDepth;
+              document.getElementById('breathDepthLabel').textContent=model.params.breathDepth+' '+sliderDefs.find(d=>d[0]==='breathDepth')[5];
+            }
+          }
+          model.params.ventFixed=1;
         }
         if(key==='extraction' && typeof steadyState === 'function'){
           // A extração tecidual é a fração do O₂ arterial captada: fixa DC e CaO₂, o VO₂ passa a ser DC × CaO₂ × extração × 10.
+          extractionSet=model.params.extraction;
           for(let i=0;i<4;i++){
             const st=steadyState({...model.params});
-            model.params.metabolicVO2=clamp(st.co*st.caO2*(model.params.extraction/100)*10,80,6000);
+            model.params.metabolicVO2=clamp(st.co*st.caO2*(model.params.extraction/100)*10,0,10000);
             coupleVentilation();
           }
         }
@@ -2306,12 +2341,15 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       'Resistido leve':'resLight','Resistido moderado':'resMedium','Resistido pesado':'resHeavy','Resistido personalizado':'resCustom'
     };
     let activeReference=null,initialCirculation=null,referenceESV=null;
+    let localEdit=false,extractionSet=null,selectedName='';
+    document.getElementById('cpReapply').onclick=()=>applyPreset(selectedName);
+    const put=(id,value)=>{const el=document.getElementById(id);if(el.textContent!==value)el.textContent=value;};
     const depthToVt=(d,s)=>0.2+(Math.max(3,s.vt)-0.2)*Math.pow(clamp((d-20)/80,0,1),2.5);
     function applyPreset(name,selected=null){
       const source=statePresets[name] || (name==='Resistido personalizado' && statePresets['Resistido moderado']);
       if(!source) return;
       const snap=selected||(profileKeys[name]&&window.EFPerfil?.state(profileKeys[name]))||null;
-      activeReference=snap;
+      activeReference=snap;localEdit=false;extractionSet=null;selectedName=name;
       steadyCache.key='';
       const preset=snap?{...source,hr:snap.hr,fr:snap.fr,hb:snap.hb,bloodVolume:100,
         breathDepth:20+80*Math.pow((snap.vt-.2)/(Math.max(3,snap.vt)-.2),.4),metabolicVO2:snap.vo2,
@@ -2324,7 +2362,8 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         const label=btn.dataset.presetName, k=profileKeys[label];
         const bike=raw.mode==='external';
         btn.style.display=bike&&['light','vigorous'].includes(k)?'none':'';
-        btn.textContent=bike&&k==='moderate'?'Bicicleta · '+raw.watts+' W':
+        const absolute=raw.mode==='absolute' && ['light','moderate','vigorous'].includes(k);
+        btn.textContent=absolute?(window.EFPerfil.conditionLabel?.(raw,k)||label):bike&&k==='moderate'?'Bicicleta · '+raw.watts+' W':
           raw.custom&&k==='marathon'?'80% do VO₂máx do perfil':raw.custom&&k==='athlete'?'Máximo do perfil':label;
       }
       // Contexto metabólico/mecânico do estado (demanda de O₂, exercício, carga intratorácica, acidose): sempre reiniciado.
@@ -2470,25 +2509,51 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     // do modelo de enchimento e retorno, com o mesmo ponto inicial em todas as telas.
     function linkedState(p){
       const s=activeReference,b=initialCirculation,c=solveCirculation(p),gas=EFGases;
-      const co=clamp(s.q*c.co/b.co,.5,Math.max(s.q,Math.min(42,p.hr*0.22)));
+      const co=clamp(s.q*c.co/b.co,.5,Math.min(44,p.hr*0.22));
       const sv=co*1000/p.hr,esv=Math.max(10,referenceESV+(c.esv-b.esv)),edv=esv+sv;
-      const pas=Math.max(10,s.pas+(c.pas-b.pas)),pad=clamp(s.pad+(c.pad-b.pad),5,pas-1);
-      const rap=Math.max(0,s.rap+(c.rap-b.rap)),pam=pad+(pas-pad)/3;
+      // Transfira a variação relativa do gradiente de perfusão, não uma
+      // diferença absoluta de pressão. Assim uma queda extrema de débito
+      // preserva o sinal da resistência inclusive sob alta pressão venosa.
+      const rap=Math.max(0,s.rap+(c.rap-b.rap));
+      const perfusion=(s.pam-s.rap)*(c.pam-c.rap)/(b.pam-b.rap);
+      const pam=rap+perfusion;
+      const pulse=Math.min((s.pas-s.pad)*(c.pas-c.pad)/(b.pas-b.pad),2.95*perfusion);
+      const unchanged=c.pas===b.pas&&c.pad===b.pad&&c.rap===b.rap;
+      const pas=unchanged?s.pas:pam+2*pulse/3,pad=unchanged?s.pad:pam-pulse/3;
       const vt=depthToVt(p.breathDepth,s),fr=p.fr;
-      const demand=p.metabolicVO2,eff=p.pulmEfficiency,thr=p.thoracicLoad||0;
+      const demand=Math.min(s.vo2max,p.metabolicVO2),eff=p.pulmEfficiency,thr=p.thoracicLoad||0;
       const loss=x=>0.75*(100-x)+0.04*(100-x)**2;
       const baseEff=statePresets[Object.keys(profileKeys).find(k=>profileKeys[k]===s.key)]?.pulmEfficiency??95;
-      const g=gas.gases({...s,vt,fr,vo2:demand,q:co});
-      const po2Pulm=g.pAO2,paO2=clamp(g.paO2+(loss(baseEff)-loss(eff)),0,po2Pulm);
-      const saO2=gas.sat(paO2,g.p50),caO2=gas.content(s.hb,saO2,paO2);
-      const floor=gas.content(s.hb,15,gas.po2FromSat(15,g.p50));
-      const avO2=Math.max(0,Math.min(demand/(10*co),caO2-floor,s.extractionCeiling*caO2));
-      const cvO2=caO2-avO2,vo2=co*10*avO2,pvO2=gas.po2FromContent(cvO2,s.hb,g.p50,paO2);
+      // A produção de CO₂ e a equação alveolar devem usar o VO₂
+      // atingido. Resolva o balanço de Fick por bisseção quando a oferta
+      // for insuficiente, mantendo o RER do cenário como hipótese.
+      // Com FR zero, congele os gases de partida e zere a troca externa.
+      const pause=fr===0;
+      const cell=x=>{
+        const g=pause?s:gas.gases({...s,vt,fr,vo2:x,q:co});
+        const pa=clamp(g.paO2+(loss(baseEff)-loss(eff)),0,g.pAO2);
+        const sat=gas.sat(pa,g.p50),ca=gas.content(s.hb,sat,pa);
+        const floor=gas.content(s.hb,15,gas.po2FromSat(15,g.p50));
+        const cap=Math.max(0,Math.min(ca-floor,s.extractionCeiling*ca))*co*10;
+        return {g,pa,sat,ca,cap};
+      };
+      let vo2=demand,o=cell(vo2);
+      if(vo2>o.cap+1e-7){
+        let lo=0,hi=demand;
+        for(let n=0;n<34;n++){
+          const mid=(lo+hi)/2;
+          if(mid>cell(mid).cap)hi=mid;else lo=mid;
+        }
+        vo2=lo;o=cell(vo2);
+      }
+      const {g,pa:paO2,sat:saO2,ca:caO2}=o;
+      const po2Pulm=g.pAO2,avO2=vo2/(co*10);
+      const cvO2=caO2-avO2,pvO2=gas.po2FromContent(cvO2,s.hb,g.p50,paO2);
       const ex=clamp(p.exerciseDrive||0,0,1);
       const lap=rap-thr+5+.35*Math.max(0,55-p.contractility);
       const pvr=1.4*(1-.45*ex)*(1+.02*Math.max(0,70-po2Pulm))*(1+.02*Math.max(0,90-eff));
-      return {co,sv,edv,esv,pas,pad,rap,pam,svr:(pam-rap)/co,va:g.va,hold:0,vco2Metabolic:g.vco2,
-        paCO2:g.paCO2,vco2:vo2*s.rq,rer:vo2>0?s.rq:null,po2Pulm,paO2,saO2,pulmO2Sat:gas.sat(po2Pulm,g.p50),
+      return {co,sv,edv,esv,pas,pad,rap,pam,svr:(pam-rap)/co,va:pause?0:g.va,hold:0,vco2Metabolic:vo2*s.rq,
+        paCO2:g.paCO2,vco2:pause?0:vo2*s.rq,rer:!pause&&vo2>0?s.rq:null,po2Pulm,paO2,saO2,pulmO2Sat:gas.sat(po2Pulm,g.p50),
         caO2,cvO2,extraction:caO2>0?avO2/caO2:0,vo2,supplyLimited:vo2<demand-1e-5,pvO2,svO2:gas.sat(pvO2,g.p50),
         pvCO2:clamp(g.paCO2+0.15*g.vco2/co,20,120),ppulm:Math.max(2,lap+co*pvr+.5*thr),avO2};
     }
@@ -2531,12 +2596,12 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       const pvO2=po2FromContent(hb,cvO2,paO2), svO2=satFromPO2(pvO2);
       const vco2=apnea?0:clamp(vco2Metabolic*(vo2/vo2Demand)*washout,0.7*vo2,1.2*vo2);
       // RER exibido limitado a 0,7–1,2 (fora disso só transitórios muito breves).
-      const rer=apnea?null:clamp(vco2/vo2,0.7,1.2);
+      const rer=apnea||vo2<=0?null:clamp(vco2/vo2,0.7,1.2);
       const pvCO2=clamp(paCO2+0.15*vco2Metabolic/Math.max(C.co,0.5),20,95);
       const lap=C.rap-thor+5+0.35*Math.max(0,55-p.contractility);
       const pvr=1.4*(1-0.45*ex)*(1+0.02*Math.max(0,70-po2Pulm))*(1+0.02*Math.max(0,90-eff));
       const ppulm=lap+C.co*pvr+0.5*thor;
-      const value={...C, va, hold, vco2Metabolic, paCO2, vco2, rer, po2Pulm, paO2, saO2, pulmO2Sat, caO2, cvO2, extraction, vo2, supplyLimited, pvO2, svO2, pvCO2, ppulm, avO2:caO2-cvO2};
+      const value={...C, va:apnea?0:va, hold, vco2Metabolic, paCO2, vco2, rer, po2Pulm, paO2, saO2, pulmO2Sat, caO2, cvO2, extraction, vo2, supplyLimited, pvO2, svO2, pvCO2, ppulm, avO2:caO2-cvO2};
       steadyCache={key,value};
       return value;
     }
@@ -2577,7 +2642,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       const pulmO2Sat = st.pulmO2Sat, saO2 = st.saO2, svO2 = st.svO2;
       const po2Pulm = st.po2Pulm, paO2 = st.paO2, pvO2 = st.pvO2;
       const paCO2 = st.paCO2, pvCO2 = st.pvCO2;
-      const pco2Pulm = Math.max(16, paCO2 - 1 - 0.8*inspirationBoost*breathing);
+      const pco2Pulm = paCO2; // hipótese de equilíbrio alveolocapilar do CO₂
       p.extraction = Math.round(st.extraction*100);
 
       const breathText = respiratoryMode(p) || (breathWave >= 0 ? 'Inspiração' : 'Expiração');
@@ -2690,21 +2755,46 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       }
       ui.vo2.textContent=Math.round(v.vo2);
       ui.dav.textContent=fmtBR(v.avO2,2);
-      if(ui.vo2Unit) ui.vo2Unit.textContent = v.supplyLimited ? 'mL/min · limitado pela oferta' : 'mL/min';
+      const ref=activeReference, localTarget=extractionSet!==null;
+      const target=ref&&!localTarget?ref.demand:model.params.metabolicVO2;
+      const capacity=ref&&target>ref.vo2max+.01;
+      const limited=v.vo2+.01<target;
+      const pause=model.params.fr===0;
+      const units=x=>Math.round(x)+' mL/min';
+      const condition=ref&&['light','moderate','vigorous'].includes(ref.key)&&ref.mode!=='relative'?
+        window.EFPerfil.conditionLabel?.(ref,ref.key)||selectedName:
+        ref?.custom?(EFPerfil.labels[ref.key]||selectedName):selectedName;
+      put('cpTarget',units(target));put('cpActual',units(v.vo2));put('cpFlow',fmtBR(v.co,2)+' L/min');put('cpExtract',fmtBR(v.extraction*100,1)+'%');
+      const left=condition+(localEdit?' · ajuste local':'')+'. ';
+      let note=pause?'Pausa ventilatória. O consumo tecidual persiste por instantes, sem eliminação externa de CO₂.':
+        limited?(capacity?'A demanda supera o VO₂máx estimado de '+units(ref.vo2max)+'. ':'')+
+         (v.supplyLimited?'O transporte de O₂ limita a captação. ':'')+
+         'Faltam '+units(target-v.vo2)+' para o alvo.':
+        model.params.resistance?'A pressão é de pico. O consumo representa a parcela aeróbia da série.':
+        'Mantendo o VO₂, o que muda na extração e na SvO₂ se o débito cair?';
+      if(ref?.valsalva&&!pause)note+=' A ventilação corresponde aos ciclos fora da pausa de força.';
+      if(localTarget)note+=' Extração solicitada de '+fmtBR(extractionSet,0)+'%.';
+      put('cpExplain',left+note);
+      document.getElementById('flowCue').classList.toggle('limited',limited||pause);
+      put('vo2Unit',limited?'mL/min · limitado':'mL/min');
       if(ui.rvs) ui.rvs.textContent = fmtBR(v.rvs,1);
       if(ui.alert){
         const al=[], pr=model.params;
         if(pr.resistance) al.push('No resistido, leve, moderado e pesado descrevem a carga muscular. A pressão indica um pico em janela curta durante a série. O VO₂ indica apenas a parcela aeróbia da demanda.');
-        if(activeReference) al.push(...activeReference.warnings);
+        if(activeReference) al.push(...activeReference.warnings.filter(w=>!localTarget||!/(demanda|limita)/i.test(w)));
+        if(ref&&model.params.hr>ref.hrMax)al.push('A FC ajustada excede a máxima estimada. Este ajuste local extrapola o perfil.');
+        if(ref&&v.va>0&&v.paCO2<15)al.push('PaCO₂ muito baixa. Esta combinação extrapola a faixa fisiológica do modelo.');
+        if(ref&&v.va>0&&.863*v.vco2/v.va>120)al.push('A PaCO₂ atingiu o limite gráfico de 120 mmHg. O cenário excede a faixa do modelo.');
+        if(capacity)al.push('VO₂máx de referência de '+units(ref.vo2max)+'.');
         if(pr.trained && !activeReference?.custom) al.push('Atleta de endurance de 72 kg. O ritmo de maratona representa 80% do VO₂máx de 5,10 L/min neste exemplo.');
         if(v.pas>=200 || v.pad>=120) al.push('Pressão elevada neste instante do modelo (PAS ≥ 200 ou PAD ≥ 120 mmHg). A pressão pode oscilar bastante durante a repetição.');
-        if(v.pam<60 || v.co<2) al.push('Colapso circulatório: PAM abaixo de 60 mmHg ou DC abaixo de 2 L/min não mantêm a perfusão dos órgãos.');
+        if(v.pam<60 || v.co<2) al.push('Fluxo ou pressão muito baixos no modelo. A perfusão dos órgãos pode estar comprometida.');
         if(v.vo2<.8*(activeReference?.vo2rest??250)) al.push('VO₂ abaixo da demanda de repouso estimada.');
         if(v.supplyLimited) al.push(`A oferta de O₂ limitou o consumo. A extração atingiu o teto do perfil (${fmtBR(100*(activeReference?.extractionCeiling??profileOf(pr).extractionMax),1)}%) ou a SvO₂ chegou ao mínimo de 15%.`);
         const pl=document.getElementById('profileLabel'); if(pl) pl.textContent = activeReference ? (activeReference.custom?'Perfil personalizado':activeReference.trained?'Atleta de endurance':'Adulto de referência')+' · '+activeReference.mass+' kg' : 'Caso independente do perfil';
-        if(pr.fr>0 && ((v.va??99) < 1.5 || v.paCO2>=70) && !pr.breathHold) al.push('Hipoventilação extrema com hipercapnia grave: em regime estável seria incompatível com a vida; PaCO₂ e PaO₂ aparecem no limite do modelo.');
-        if(pr.fr===0 && !pr.breathHold) al.push('Sem ventilação: apneia mantida é incompatível com a vida; PaCO₂ e PaO₂ aparecem no limite do modelo.');
-        ui.alert.textContent = al.join(' ');
+        if(pr.fr>0 && ((v.va??99) < 1.5 || v.paCO2>=70) && !pr.breathHold) al.push('Ventilação muito baixa ou PaCO₂ elevada. Valores extremos exigem cautela na interpretação.');
+        if(pr.fr===0 && !pr.breathHold) al.push(ref?'FR zero. As pressões dos gases representam o início da pausa, sem simulação temporal de apneia.':'FR zero. Não se pode estimar troca alveolar estável sem ventilação.');
+        put('cpAlert',al.join(' '));
       }
       if(ui.rer) ui.rer.textContent = v.rer == null ? '—' : fmtBR(v.rer,2);
       const extInput = document.getElementById('extraction');

@@ -566,10 +566,18 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
 }
 
 </style>
-<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p2"></script>
-<script src="ef-resistido.js?v=20261221-p2"></script>
-<script src="ef-perfil.js?v=20261221-p2"></script>
-<script src="ef-perfil-ui.js?v=20261221-p2"></script>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script src="ef-gases.js?v=20261221-p3"></script>
+<script src="ef-resistido.js?v=20261221-p3"></script>
+<script src="ef-perfil.js?v=20261221-p3"></script>
+<script src="ef-perfil-ui.js?v=20261221-p3"></script>
+<style>
+/* A área de toque inclui o espaço acima e abaixo do trilho. */
+body input[type=range],body .controls-sliders input[type=range]{height:44px!important;min-height:44px!important}
+body .pick,body .ios-toggle{min-height:44px;align-items:center}body .ios-toggle .ios-slider{inset:7px 0}
+#oxBalance{display:flex;gap:5px 18px;justify-content:center;align-items:baseline;flex-wrap:wrap;box-sizing:border-box;max-width:1460px;margin:8px auto 12px;background:#112c39;border:1px solid #426571;box-shadow:0 3px 8px #00182421,inset 0 1px #ffffff20;padding:9px 12px;border-radius:13px;font:500 13px/1.45 system-ui,sans-serif;color:#e1f2fa;font-variant-numeric:tabular-nums}
+#oxBalance span{display:inline-block}#oxBalance b{font-size:14px;color:#92eed6}#oxBalance .oxNote{color:#ffcf91}
+@media(max-width:630px){#oxBalance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;text-align:left;padding:9px}#oxBalance b{display:block}#oxBalance .oxNote{grid-column:1/-1}}
+</style>
 </head>
 <body>
 <h1>Consumo de oxigênio, débito cardíaco e diferença arteriovenosa de O₂</h1>
@@ -621,7 +629,8 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
   </div>
 </div>
 
-<div id="notice" class="notice"></div>
+<div id="oxBalance" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="notice" role="status" class="notice"></div>
 
 <div class="controls controls-sliders section-card variables-controls">
   <div class="section-label">Variáveis principais</div>
@@ -787,15 +796,10 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
 <div class="interpret-block">
   <div class="interpret-title">Como interpretar</div><p id="scenarioText"></p>
   <div class="interpret-text">
-    <b>Equação de Fick:</b> este simulador usa a relação <b>VO2 = Q × Δ a-v O₂ × 10</b>, em que <b>Q</b> representa o débito cardíaco em L/min e <b>Δ a-v O₂</b> representa a diferença arteriovenosa de oxigênio em mL/dL.
-    <b>Débito cardíaco:</b> quanto maior o fluxo sanguíneo enviado aos tecidos, maior tende a ser o potencial de oferta de oxigênio.
-    A P50 é a pressão de O₂ em que a hemoglobina está 50% saturada. Quanto maior a P50, menor a afinidade pelo O₂.
-    <b>Conteúdo arterial de O₂ (CaO2):</b> representa a quantidade de oxigênio disponível no sangue arterial para ser entregue aos tecidos. <b>Conteúdo venoso de O₂ (CvO2):</b> representa o oxigênio remanescente após a extração tecidual. <b>Diferença arteriovenosa:</b> corresponde à diferença entre CaO2 e CvO2; quanto maior essa diferença, maior foi a utilização de O₂ pelos tecidos.
-    <b>VO2 relativo:</b> é obtido dividindo o VO2 absoluto pela massa corporal, permitindo comparar indivíduos de massas diferentes.
-    <b>Modo de cálculo:</b> a variável selecionada no topo é resolvida automaticamente; as demais permanecem manipuláveis por botão deslizável, preservando a coerência do modelo.
-    <b>Leitura didática:</b> mantida a outra variável, o aumento de <b>Q</b> ou de <b>Δ a-v O₂</b> eleva o VO₂ absoluto. Ajustar a massa recalcula o cenário e desfaz as demais alterações locais. Nos casos clínicos, mantém-se o VO₂ absoluto para isolar o efeito da divisão pela massa.
-    <b>Equação alternativa:</b> na forma completa da equação de Fick, o consumo de oxigênio pode ser expresso como <b>VO2 = Q × (CaO2 − CvO2) × 10</b>, em que <b>CaO2</b> representa o conteúdo arterial de oxigênio e <b>CvO2</b> o conteúdo venoso. Essa abordagem evidencia que a diferença arteriovenosa decorre diretamente da quantidade de oxigênio entregue aos tecidos menos a quantidade que retorna, reforçando a integração entre oferta e extração de O₂.
-
+    <b>Princípio de Fick.</b> O consumo em mL/min é o produto de Q (L/min) pela diferença entre o conteúdo arterial e o venoso misto (mL/dL) e por 10 dL/L. Divida por 1.000 para obter L/min ou pela massa em kg para obter mL/kg/min.
+    <b>Oferta e extração.</b> A diferença CaO₂ − CvO₂ expressa o oxigênio retirado de cada decilitro. Uma diferença maior só implica maior consumo total se o fluxo não diminuir. O sangue venoso misto representa o retorno global dos tecidos.
+    <b>Afinidade.</b> P50 é a pressão de O₂ com a hemoglobina 50% saturada. Maior P50 indica menor afinidade. Nos ajustes locais, a P50 inicial permanece fixa.
+    <b>Como comparar.</b> Ao mudar a massa, o cenário é recalculado e os ajustes locais são desfeitos. Nos casos clínicos independentes, o VO₂ absoluto é mantido para isolar o efeito da divisão pela massa.
   </div>
   <div class="interpret-footer">
     © Prof. Mário César Nascimento, PhD · Fisiologia Interativa</div>
@@ -1033,7 +1037,7 @@ function renderLabels(){
 function updateEquation(){
   if(advancedMode){
     equationMain.textContent = 'VO2 = Q × (CaO2 − CvO2) × 10';
-    equationSub.textContent = 'Modo avançado: CaO2 e CvO2 são calculados automaticamente a partir de Hb, SaO₂, SvO₂ e PaO₂.';
+    equationSub.textContent = 'O modo avançado calcula os conteúdos a partir de Hb, saturações e pressões. O fator 10 converte L em dL.';
     altEquationMain.textContent = 'CaO₂ = 1,34 × Hb × SaO₂/100 + 0,003 × PaO₂ | CvO₂ = 1,34 × Hb × SvO₂/100 + 0,003 × PvO₂ (saturações em %)';
     calcMain.textContent = `${fmtPt(VO2/1000)}`;
     calcSub.textContent = 'L/min';
@@ -1047,26 +1051,45 @@ function updateEquation(){
     modeBadge.textContent = 'Modo: calcular VO2';
   }else if(solveFor==='q'){
     equationMain.textContent = 'Q = VO2 ÷ (Δ a-v O₂ × 10)';
-    equationSub.textContent = 'O débito cardíaco passa a ser a incógnita resolvida automaticamente.';
+    equationSub.textContent = 'Para obter Q em L/min, use o VO₂ em mL/min e a diferença de conteúdo em mL/dL.';
     altEquationMain.textContent = 'VO2 = Q × (CaO2 − CvO2) × 10';
     calcMain.textContent = `${fmtPt(Q)}`;
     calcSub.textContent = 'L/min';
     modeBadge.textContent = 'Modo: calcular Q';
   }else{
     equationMain.textContent = 'Δ a-v O₂ = VO2 ÷ (Q × 10)';
-    equationSub.textContent = 'A extração tecidual passa a ser a incógnita resolvida automaticamente.';
+    equationSub.textContent = 'Calculamos a diferença de conteúdo em mL/dL. A fração extraída é essa diferença dividida por CaO₂.';
     altEquationMain.textContent = 'VO2 = Q × (CaO2 − CvO2) × 10';
     calcMain.textContent = `${fmtPt(DAV)}`;
     calcSub.textContent = 'mL/dL';
     modeBadge.textContent = 'Modo: calcular Δ a-v O₂';
   }
+  equationSub.textContent+=' VO₂ ≈ '+fmtPt(VO2,0)+' mL/min ≈ '+fmtPt(VO2/1000)+' L/min.';
 }
 
+function oxygenBudget(q,ca,vo2,target,ceiling,fmt){
+  const panel=document.getElementById('oxBalance');
+  const delivery=10*q*ca;
+  const value=n=>fmt(n,0)+' mL/min';
+  const item=(k,v)=>'<span>'+k+' <b>'+v+'</b></span>';
+  const over=ceiling&&vo2>ceiling+1;
+  const note=over?'Cálculo livre acima do VO₂máx estimado de '+value(ceiling)+'.':
+    target!=null&&vo2<target-.5?'Faltam '+value(target-vo2)+' para atingir o alvo.':
+    target!=null&&vo2>target+.5?'Consumo acima do alvo pelo piso de extração do modelo.':'';
+  const line=item('Oferta (DO₂)',value(delivery))+
+    (target!=null?item('Demanda de O₂',value(target)):item('VO₂máx do perfil',ceiling?value(ceiling):'Sem estimativa'))+
+    item(over||target==null?'VO₂ calculado':'VO₂ atingido',value(vo2))+
+    item('Extração da oferta',fmt(100*vo2/delivery,1)+'%')+
+    (note?'<span class="oxNote">'+note+'</span>':'');
+  if(line!==panel.dataset.line){panel.innerHTML=line;panel.dataset.line=line}
+}
 function updateReadouts(){
   const rel = VO2 / MASS;
   const { CaO2, CvO2 } = calcContents();
   const currentCa = CaO2;
   const currentCv = CvO2;
+  const target=laboratory?(advancedMode||solveFor==='vo2'?null:reqVO2):scenario?.demand;
+  oxygenBudget(Q,currentCa,VO2,target,scenario?.vo2max,fmtPt);
 
   vo2Label.textContent = `${fmtPt(VO2/1000)} L/min`;
   relMain.textContent = `${fmtPt(rel)}`;
@@ -1084,11 +1107,9 @@ function updateReadouts(){
   sceneCanvas.dataset.fick = JSON.stringify({vo2:VO2,q:Q,ca:currentCa,cv:currentCv,sa:SaO2,sv:SvO2,pao2:PaO2,pvo2:PvO2,hb:HB,mass:MASS});
   if(pao2Card) pao2Card.textContent = `${fmt1(PaO2)}`;
 
-  if(advancedMode){
-    instantRead.textContent = `No modo avançado, o VO₂ passa a depender do débito cardíaco e da diferença entre conteúdo arterial e venoso de oxigênio. Quedas de Hb ou da PaO₂ (e, pela curva de dissociação, da SaO₂) reduzem CaO2; quedas de SvO₂ refletem maior extração. A PaO₂ age sobretudo pela saturação da hemoglobina; sua fração dissolvida (0,003 × PaO₂) é pequena.`;
-  }else{
-    instantRead.textContent = `O consumo de oxigênio resulta da interação entre débito cardíaco e extração tecidual. Na forma detalhada da equação de Fick, a diferença arteriovenosa pode ser lida como a diferença entre o conteúdo arterial de O₂ (CaO2) e o conteúdo venoso de O₂ (CvO2). A normalização pela massa corporal permite comparar indivíduos de tamanhos corporais diferentes.`;
-  }
+  instantRead.textContent=advancedMode?
+    'Neste modo, altere Hb mantendo Q e SvO₂ fixos. A saturação descreve a ocupação dos sítios de ligação da hemoglobina. O conteúdo mede O₂ por volume de sangue. Uma queda de SvO₂, por si só, não prova maior extração. Compare também SaO₂, CaO₂ e CvO₂.':
+    'Quanto O₂ chega aos tecidos? A oferta (DO₂) é Q × CaO₂ × 10. A fração consumida é VO₂ ÷ DO₂. Aumente Q mantendo a diferença de conteúdo constante e observe se essa fração varia.';
 }
 
 function roundedBox(ctx,x,y,w,h,r){
@@ -1524,7 +1545,7 @@ function pause(){
 function clearScenario(){
   laboratory=true;
   quickButtons.forEach(btn=>btn.classList.remove('active'));
-  document.getElementById('scenarioText').textContent='Exploração local com a P50 inicial do cenário. Para voltar aos valores de referência, selecione de novo um estado rápido.';
+  document.getElementById('scenarioText').textContent='Cálculo livre com a P50 inicial. O VO₂ calculado pode ultrapassar a capacidade prevista do perfil. Selecione novamente o estado para restaurar a simulação.';
 }
 [vo2Range,qRange,davRange,hbRange,sao2Range,svo2Range,pao2Range].forEach(el=>el.addEventListener('input',clearScenario));
 function resetAll(){
@@ -1561,13 +1582,17 @@ function fromProfile(s,local=false){
   const preset=name=>quickButtons.find(btn=>btn.dataset.preset===name);
   preset('light').hidden=preset('vigorous').hidden=external;
   preset('moderate').textContent=external?`Bicicleta · ${profile.watts} W`:'Exercício moderado';
+  for(const [key,name] of [['light','Exercício leve'],['moderate','Exercício moderado'],['vigorous','Exercício intenso']]){
+    if(profile.mode==='absolute')preset(key).textContent=EFPerfil.conditionLabel?.(profile,key)||name;
+    else if(!external)preset(key).textContent=name;
+  }
   preset('intense').textContent=profile.custom?'Esforço máximo do perfil':'Esforço máximo (não treinado)';
   preset('marathon').textContent=profile.custom?'Meta de 80% do VO₂máx':'Atleta (maratona, submáximo)';
   preset('athlete').hidden=profile.custom;
   scenario=s;
   ({q:Q,dav:DAV,mass:MASS,hb:HB,paO2:PaO2,p50:P50}=s);
   const cycle=external&&['light','moderate','vigorous'].includes(s.key);
-  const label=cycle?preset('moderate').textContent:
+  const label=profile.mode==='absolute'&&['light','moderate','vigorous'].includes(s.key)?preset(s.key).textContent:cycle?preset('moderate').textContent:
     profile.custom&&s.key==='marathon'?preset('marathon').textContent:
     profile.custom&&s.key==='athlete'?preset('intense').textContent:EFPerfil.labels[s.key];
   limits={emax:s.extractionCeiling,qmax:Math.max(s.q,(s.resistance?s.hr:s.hrMax)*s.svMax/1000),label};
