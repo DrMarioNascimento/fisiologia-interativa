@@ -174,9 +174,9 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         <div class="panel-header"><h2>Determinantes do desempenho</h2><span>os volumes resultam destes quatro fatores</span></div>
         <div class="slider-grid">
           <div class="slider-card"><label for="fc">Frequência cardíaca (FC) <span id="fcLabel">70 bpm</span></label><input id="fc" type="range" min="40" max="200" step="1" value="70"/><small class="hint">A sístole encurta pouco; a diástole (tempo de enchimento) encurta muito.</small></div>
-          <div class="slider-card"><label for="rv">Pré-carga · retorno venoso <span id="rvLabel">100%</span></label><input id="rv" type="range" min="50" max="300" step="5" value="100"/><small class="hint">Define a pressão de enchimento do átrio esquerdo e, pela complacência diastólica, o VDF.</small></div>
+          <div class="slider-card"><label for="rv">Pré-carga · retorno venoso <span id="rvLabel">100%</span></label><input id="rv" type="range" min="50" max="330" step="5" value="100"/><small class="hint">Define a pressão de enchimento do átrio esquerdo e, pela complacência diastólica, o VDF.</small></div>
           <div class="slider-card"><label for="ees">Contratilidade · inotropismo (Ees) <span id="eesLabel">2,6 mmHg/mL</span></label><input id="ees" type="range" min="0.8" max="5.5" step="0.1" value="2.6"/><small class="hint">Inclinação da relação pressão-volume sistólica final (ESPVR).</small></div>
-          <div class="slider-card"><label for="rpt">Pós-carga · resistência periférica (RPT) <span id="rptLabel">1,12 mmHg·s/mL</span></label><input id="rpt" type="range" min="0.4" max="2.2" step="0.02" value="1.12"/><small class="hint">Determina a pressão aórtica e a elastância arterial efetiva (Ea).</small></div>
+          <div class="slider-card"><label for="rpt">Pós-carga · resistência periférica (RPT) <span id="rptLabel">1,12 mmHg·s/mL</span></label><input id="rpt" type="range" min="0.36" max="2.2" step="0.02" value="1.12"/><small class="hint">Determina a pressão aórtica e a elastância arterial efetiva (Ea).</small></div>
           <label class="toggle-card" for="remod"><input id="remod" type="checkbox"/><span><strong>Ventrículo dilatado (remodelamento excêntrico)</strong><small>Desloca as relações pressão-volume para volumes maiores.</small></span></label>
         </div>
       </div>
@@ -817,8 +817,8 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       text:'<strong>Muda:</strong> contratilidade muito reduzida (Ees 1,0), ventrículo dilatado (remodelamento), retenção de volume (retorno venoso 145%), FC e RPT elevadas por ativação neuro-humoral. Resultado: VDF ≈ 200 mL, VSF ≈ 140 mL, FE ≈ 30% e PDF elevada (congestão), com VS mantido à custa da dilatação.'},
     tachy:    {label:'Taquicardia', set:{fc:150},
       text:'<strong>Muda:</strong> só a FC (70 → 150 bpm). A diástole encurta muito mais que a sístole, o tempo de enchimento cai e o VDF diminui; o VSF não sobe (efeito escada leve). O VS cai quase na proporção do aumento da FC, então o DC muda pouco.'},
-    exercise: {label:'Exercício intenso', set:{fc:170, rv:260, ees:5.2, rpt:0.42},
-      text:'<strong>Muda:</strong> FC 170 bpm, contratilidade ↑ (simpático), retorno venoso ↑ (bomba muscular e venoconstrição) e RPT ↓ (vasodilatação muscular). O VDF se mantém apesar da diástole curta, o VSF cai, a FE chega perto de 75–80% e o DC passa de 15 L/min.'}
+    exercise: {label:'Exercício intenso', set:{fc:165, rv:330, ees:3.9, rpt:0.36},
+      text:'<strong>Muda:</strong> FC 165 bpm, contratilidade ↑ (simpático), retorno venoso ↑ (bomba muscular e venoconstrição) e RPT ↓ (vasodilatação muscular). O VDF aumenta apesar da diástole curta, o VSF cai, a FE chega perto de 75% e o DC chega a cerca de 17,5 L/min.'}
   };
 
   const controls = {fc:$('#fc'), rv:$('#rv'), ees:$('#ees'), rpt:$('#rpt'), remod:$('#remod')};

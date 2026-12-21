@@ -1930,7 +1930,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
   </div>
 </div>
 <div class="interpret-inline">
-  <div class="interpret-inline-title">Como interpretar</div><p>No exercício moderado, o adulto não treinado de 70 kg utiliza cerca de 44% da reserva de VO₂ (VO₂máx de 3,10 L/min). A intensidade é relativa à capacidade individual.</p>
+  <div class="interpret-inline-title">Como interpretar</div><p>Para o adulto não treinado de 70 kg, os exercícios leve, moderado e intenso utilizam cerca de 32%, 44% e 77% da reserva de VO₂, respectivamente. O esforço máximo corresponde a 3,10 L/min.</p>
   <p><strong>Respiração:</strong> a inspiração torna a pressão intratorácica mais favorável ao retorno venoso, aumentando o enchimento cardíaco; <strong>loop cardíaco:</strong> maior <span class="c-rv">RV</span> tende a elevar o <span class="c-edv">EDV</span> e, com a contratilidade preservada, o <span class="c-esv">ESV</span> cai relativamente, aumentando o <span class="c-vs">VS</span> e a <span class="c-ef">FE</span>; <strong>débito cardíaco:</strong> o <span class="c-dc">DC</span> resulta da combinação entre frequência cardíaca e volume sistólico, embora <span class="c-fc">FC</span> muito alta possa reduzir o enchimento; <strong><span class="c-vo2">VO₂</span> e saturação:</strong> quando a demanda metabólica sobe, a extração aumenta e a <span class="c-satv">SvO₂</span> cai, enquanto a <span class="c-sata">SaO₂</span> permanece alta se a oxigenação pulmonar estiver preservada; <strong>equações ativas:</strong> <span class="c-vs">VS</span> resume a diferença entre <span class="c-edv">EDV</span> e <span class="c-esv">ESV</span>; <span class="c-ef">FE</span> expressa a proporção ejetada; <span class="c-dc">DC</span> integra <span class="c-fc">FC</span> e <span class="c-vs">VS</span> dividido por 1000; <span class="c-pam">PAM</span> é recalculada por <span class="c-pad">PAD</span> + 1/3(<span class="c-pas">PAS</span>−<span class="c-pad">PAD</span>); <span class="c-rvs">RVS</span> é estimada por (<span class="c-pam">PAM</span> − <span class="c-pv">PV</span>)/<span class="c-dc">DC</span>; e <span class="c-vo2">VO₂</span> conecta fluxo sistêmico com <span class="c-avo2">Δa-vO₂</span>. <strong>Fechamento do sistema:</strong> o sangue venoso retorna ao pulmão, é reoxigenado e volta ao coração esquerdo, completando o circuito cardiopulmonar integrado.</p>
 </div>
 </div><div class="panel graph-summary-panel">
@@ -2121,8 +2121,8 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
         title: "Exercício aeróbio (perfil padrão: adulto não treinado)",
         items: [
           ["Aeróbio leve", {
-            fr:20, breathDepth:71, hr:105, bloodVolume:72, venousTone:62, compliance:70, contractility:72, afterload:40, pulmEfficiency:95,
-            metabolicVO2:900, exerciseDrive:0.2, thoracicLoad:0, metabolicAcidosis:0
+            fr:20, breathDepth:76, hr:105, bloodVolume:70, venousTone:59, compliance:70, contractility:70, afterload:40, pulmEfficiency:95,
+            metabolicVO2:1150, exerciseDrive:0.335408, thoracicLoad:0, metabolicAcidosis:0
           }],
           // Impulso calibrado na curva de retorno para DC de 12 L/min a 120 bpm.
           ["Aeróbio moderado", {
@@ -2130,12 +2130,12 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
             metabolicVO2:1500, exerciseDrive:0.475225, thoracicLoad:0, metabolicAcidosis:0
           }],
           ["Aeróbio intenso", {
-            fr:32, breathDepth:90, hr:165, bloodVolume:72, venousTone:84, compliance:70, contractility:94, afterload:40, pulmEfficiency:95,
-            metabolicVO2:2500, exerciseDrive:0.8, thoracicLoad:0, metabolicAcidosis:0
+            fr:32, breathDepth:90, hr:165, bloodVolume:70, venousTone:78, compliance:70, contractility:94, afterload:40, pulmEfficiency:95,
+            metabolicVO2:2450, exerciseDrive:0.809238, thoracicLoad:0, metabolicAcidosis:0
           }],
           ["Teste de carga máxima", {
             fr:40, breathDepth:96, hr:190, bloodVolume:72, venousTone:80, compliance:70, contractility:100, afterload:40, pulmEfficiency:95,
-            metabolicVO2:3100, exerciseDrive:1, thoracicLoad:0, metabolicAcidosis:1
+            metabolicVO2:3100, exerciseDrive:0.986274, thoracicLoad:0, metabolicAcidosis:1
           }],
           ["Atleta de endurance no máximo", {
             fr:45, breathDepth:100, hr:190, bloodVolume:84, venousTone:92, compliance:100, contractility:100, afterload:24, pulmEfficiency:96,

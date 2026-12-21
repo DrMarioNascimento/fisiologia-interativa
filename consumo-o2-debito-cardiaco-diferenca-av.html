@@ -589,6 +589,7 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
   <button data-preset="rest">Repouso</button>
   <button data-preset="light">Exercício leve</button>
   <button data-preset="moderate">Exercício moderado</button>
+  <button data-preset="vigorous">Exercício intenso</button>
   <button data-preset="intense">Esforço máximo (não treinado)</button>
   <button data-preset="athlete">Atleta de endurance no máximo</button>
   <button data-preset="hf">Insuficiência cardíaca</button>
@@ -627,7 +628,7 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
   </label>
 
   <label class="control var-dav"><span class="control-name">Δ a-v O₂</span>
-    <input id="davRange" type="range" min="2.0" max="16.9" step="0.1" value="5.0">
+    <input id="davRange" type="range" min="2.0" max="16.9" step="0.01" value="5.0">
     <span id="davLabel" class="control-value">5,0 mL/dL</span>
   </label>
 
@@ -776,7 +777,7 @@ canvas{border-radius:16px;border-color:#d7e1ec;box-shadow:inset 0 1px 0 rgba(255
 </div>
 
 <div class="interpret-block">
-  <div class="interpret-title">Como interpretar</div><p>No exercício moderado, o adulto não treinado de 70 kg utiliza cerca de 44% da reserva de VO₂ (VO₂máx de 3,10 L/min). A intensidade é relativa à capacidade individual.</p>
+  <div class="interpret-title">Como interpretar</div><p>Para o adulto não treinado de 70 kg, os exercícios leve, moderado e intenso utilizam cerca de 32%, 44% e 77% da reserva de VO₂, respectivamente. O esforço máximo corresponde a 3,10 L/min.</p>
   <div class="interpret-text">
     <b>Equação de Fick:</b> este simulador usa a relação <b>VO2 = Q × Δ a-v O₂ × 10</b>, em que <b>Q</b> representa o débito cardíaco em L/min e <b>Δ a-v O₂</b> representa a diferença arteriovenosa de oxigênio em mL/dL.
     <b>Débito cardíaco:</b> quanto maior o fluxo sanguíneo enviado aos tecidos, maior tende a ser o potencial de oferta de oxigênio.
@@ -994,7 +995,7 @@ function derive(){
 }
 
 function renderLabels(){
-  davRange.max = (Math.floor(davMax()*10)/10).toFixed(1);
+  davRange.max = (Math.floor(davMax()*100)/100).toFixed(2);
   vo2Range.value = VO2;
   qRange.value = Q;
   davRange.value = DAV;
@@ -1005,7 +1006,7 @@ function renderLabels(){
   pao2Range.value = Math.round(PaO2);
   vo2Label.textContent = `${fmtPt(VO2/1000)} L/min`;
   qLabel.textContent = `${fmt1(Q)} L/min`;
-  davLabel.textContent = `${fmt1(DAV)} mL/dL`;
+  davLabel.textContent = `${fmtPt(DAV)} mL/dL`;
   massLabel.textContent = `${Math.round(MASS)} kg`;
   speedLabel.textContent = `${fmt1(parseFloat(speedRange.value))}x`;
   hbLabel.textContent = `${fmt1(HB)} g/dL`;
@@ -1042,7 +1043,7 @@ function updateEquation(){
     equationMain.textContent = 'Δ a-v O₂ = VO2 ÷ (Q × 10)';
     equationSub.textContent = 'A extração tecidual passa a ser a incógnita resolvida automaticamente.';
     altEquationMain.textContent = 'VO2 = Q × (CaO2 − CvO2) × 10';
-    calcMain.textContent = `${fmt1(DAV)}`;
+    calcMain.textContent = `${fmtPt(DAV)}`;
     calcSub.textContent = 'mL/dL';
     modeBadge.textContent = 'Modo: calcular Δ a-v O₂';
   }
@@ -1058,7 +1059,7 @@ function updateReadouts(){
   relMain.textContent = `${fmtPt(rel)}`;
   venMain.textContent = `${currentCv.toFixed(1).replace('.',',')}`;
   qCard.textContent = `${Q.toFixed(1).replace('.',',')}`;
-  davCard.textContent = `${(currentCa-currentCv).toFixed(1).replace('.',',')}`;
+  davCard.textContent = `${(currentCa-currentCv).toFixed(2).replace('.',',')}`;
   massCard.textContent = `${Math.round(MASS)}`;
 
   if(altQ) altQ.textContent = Q.toFixed(1).replace('.',',');
@@ -1529,9 +1530,10 @@ function applyPreset(name){
   // Estados definidos por Hb, PaO₂, Q e Δ a-v O₂; VO₂, SaO₂, SvO₂ e CvO₂ são sempre calculados (Fick fechado).
   const P={
     rest:    {Q:5.0,  DAV:5.0,  MASS:70, HB:15.0, PaO2:93},
-    light:   {Q:9.0,  DAV:8.0,  MASS:70, HB:15.0, PaO2:98},
+    light:   {Q:10.0, DAV:11.5, MASS:70, HB:15.0, PaO2:95},
     moderate:{Q:12.0, DAV:12.5, MASS:70, HB:15.0, PaO2:95},
-    intense: {Q:20.5, DAV:15.0, MASS:70, HB:15.0, PaO2:95},
+    vigorous:{Q:17.5, DAV:14.0, MASS:70, HB:15.0, PaO2:100},
+    intense: {Q:20.5, DAV:3100/(20.5*10), MASS:70, HB:15.0, PaO2:103},
     athlete: {Q:32.0, DAV:16.5, MASS:72, HB:15.0, PaO2:95},
     hf:      {Q:3.5,  DAV:7.7,  MASS:78, HB:13.0, PaO2:70},
     anemia:  {Q:7.0,  DAV:3.6,  MASS:70, HB:9.0,  PaO2:95},
