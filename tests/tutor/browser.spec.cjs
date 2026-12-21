@@ -120,11 +120,20 @@ for(const course of ['ef','fisio']) test(`Moodle ${course} iframe: shared API, c
   const actual=await frame.locator('a.link').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
   const {loadCatalog}=require('../../server/catalog.cjs');
   const catalog=loadCatalog(require('node:path').resolve(__dirname,'../..'));
-  const extraHref = course === 'ef' ? 'atleta-box.html' : 'fisioterapia/uti-fisiologica.html';
-  const expected = catalog[course].filter(m=>!m.ra).map(m=>'https://drmarionascimento.github.io/fisiologia-interativa/'+m.href+(course==='fisio'?'?percurso=fisioterapia':''));
-  expected.push('https://drmarionascimento.github.io/fisiologia-interativa/'+extraHref+(course==='fisio'?'?percurso=fisioterapia':'?percurso=educacao-fisica'));
-  expected.push(...catalog[course].filter(m=>m.ra).map(m=>'https://drmarionascimento.github.io/fisiologia-interativa/'+m.href+'?percurso='+(course==='fisio'?'fisioterapia':'educacao-fisica')));
+  const site='https://fisiologia.drmarionascimento.com.br/';
+  const items=catalog[course];
+  // Os desafios de integração já fazem parte do catálogo. A RA vem por último no menu.
+  const expected=[...items.filter(m=>!m.ra),...items.filter(m=>m.ra)].map(m=>{
+    const url=new URL(m.href,site);
+    if(course==='fisio'||m.ra)url.searchParams.set('percurso',course==='fisio'?'fisioterapia':'educacao-fisica');
+    return url.href;
+  });
   expect(actual).toEqual(expected);
+  expect(new Set(actual).size).toBe(actual.length);
+  const endocrine=actual.filter(href=>href.startsWith(site+'endocrino/'));
+  const efEndocrine=['index.html','ciclo/index.html?modo=ciclo','ciclo/index.html?modo=gestacao',
+    'thyroid.html','menopausa/index.html','cortisol.html'];
+  expect(endocrine).toEqual(course==='ef'?efEndocrine.map(path=>site+'endocrino/'+path):[]);
   await frame.locator('#aiEnabled').check();
   await frame.locator('#input').fill('Por que o sódio entra na célula?');await frame.locator('.send').click();
   await expect(frame.locator('.ai-response')).toContainText('<b>texto seguro</b>');
@@ -133,7 +142,11 @@ for(const course of ['ef','fisio']) test(`Moodle ${course} iframe: shared API, c
   await expect(frame.locator('.ai-response')).toHaveCount(2);
   expect(requests[1].history).toHaveLength(2);expect(requests[0].course).toBe(course);
   await frame.locator('[data-action="mapas"]').click();
-  await expect(frame.locator('a.link').first()).toHaveAttribute('href',/^https:\/\/drmarionascimento.github.io/);
+  const maps=frame.locator('#messages .msg').last().locator('a.link');
+  await expect(maps.first()).toBeVisible();
+  const mapLinks=await maps.evaluateAll(nodes=>nodes.map(a=>a.href));
+  for(const href of mapLinks)expect(new URL(href).origin).toBe(new URL(site).origin);
+  expect(mapLinks.includes(site+'assets/maps/sistema-endocrino.webp')).toBe(course==='ef');
   expect(requests).toHaveLength(2);
   await frame.locator('#aiClear').click();
   await frame.locator('#input').fill('Explique o potencial de ação');await frame.locator('.send').click();
@@ -170,16 +183,24 @@ for(const course of ['ef','fisio'])for(const moodle of [false,true])test(`${cour
 for(const course of ['ef','fisio']) test(`${course}: unidades destacam Questões e abrem a RA do sistema ativo`,async({page})=>{
  await page.route('**/api/tutor/status',r=>r.fulfill({json:{enabled:false}}));
  await page.goto(`${base}/tutor-${course}.html`);
+ // O teste percorre todas as unidades e abre cinco experiências em novas abas.
+ test.setTimeout(120_000);
  const axes=await page.locator('#axes .axis').count();
+ expect(axes).toBeGreaterThan(0);
+ const questionButton=page.getByRole('button',{name:'Questões do simulador',exact:true});
+ const background=control=>control.evaluate(el=>getComputedStyle(el).backgroundImage);
  for(let i=0;i<axes;i++) {
   await page.locator('#axes .axis').nth(i).click();
-  const cards=page.locator('#cards'),questions=cards.locator('[data-open]'),simulators=cards.getByRole('link',{name:'Abrir simulador',exact:true});
+  const cards=page.locator('#cards');
+  const questions=cards.locator(questionButton);
+  const simulators=cards.getByRole('link',{name:'Abrir simulador',exact:true});
   expect(await questions.count()).toBe(await simulators.count());expect(await questions.count()).toBeGreaterThan(0);
   for(const q of await questions.all())await expect(q).toHaveClass(/btn-primary/);
   for(const sim of await simulators.all())await expect(sim).toHaveClass(/btn-ghost/);
-  const styles=await cards.evaluate(el=>({q:getComputedStyle(el.querySelector('[data-open]')).backgroundImage,sim:getComputedStyle([...el.querySelectorAll('a')].find(a=>a.textContent==='Abrir simulador')).backgroundImage}));expect(styles.q).not.toBe(styles.sim);
+  expect(await background(questions.first())).not.toBe(await background(simulators.first()));
   const axis=await page.locator('#axes .axis').nth(i).evaluate(b=>b.dataset.id||b.dataset.axis);
-  const hasRA=['celular','cardiovascular','respiratorio','muscular','osteoarticular'].includes(axis);
+  const hasRA=['celular','cardiovascular','respiratorio','muscular'].includes(axis)
+    || (axis==='osteoarticular' && course==='ef');
   await expect(cards.locator('.ra-card')).toHaveCount(hasRA?1:0);
   if(hasRA){
   await expect(cards.locator('.ra-card h2')).toHaveText('RA - Realidade Aumentada');
@@ -192,7 +213,16 @@ for(const course of ['ef','fisio']) test(`${course}: unidades destacam Questões
    await expect(acesso).toHaveAttribute('target','_blank');await expect(acesso).toHaveAttribute('rel','noopener noreferrer');
   }
   }
-  const first=questions.first();await first.click();await expect(first.locator('..').locator('..').locator('.panel')).toBeVisible();await first.click();
+  const first=questions.first();
+  const panel=cards.locator('article').filter({has:questionButton}).first().locator('.panel');
+  await first.click();
+  await expect(panel).toBeVisible();
+  const question=panel.locator('.q').first();
+  await question.locator('.opts button').first().click();
+  await expect(question.locator('.feedback')).toBeVisible();
+  await expect(question.locator('.feedback')).toHaveText(/^(Certo|Ainda não)\. .+/);
+  await first.click();
+  await expect(panel).toBeHidden();
  }
  await page.locator('#axes [data-id="respiratorio"],#axes [data-axis="respiratorio"]').click();
  const link=page.locator('.ra-card a');await expect(link).toHaveAttribute('target','_blank');

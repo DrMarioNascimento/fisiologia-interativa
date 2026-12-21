@@ -1,9 +1,11 @@
-/* Unidade endócrina do Tutor EF. Carregada apenas por tutor-ef.html.
+/* Unidade endócrina do Tutor EF. Catálogo compartilhado com o Tutor EF do Moodle.
    Prof. Mário César Nascimento. PhD © */
 (function () {
   'use strict';
   const query = new URLSearchParams(location.search);
-  if (!location.pathname.endsWith('/tutor-ef.html') || query.get('percurso') === 'fisioterapia') return;
+  const moodle = location.pathname.endsWith('/tutor-moodle.html');
+  if (query.get('percurso') === 'fisioterapia') return;
+  if (!moodle && !location.pathname.endsWith('/tutor-ef.html')) return;
 
   const endocrineModules = [
     {
@@ -454,8 +456,11 @@
   ];
 
   maps.endocrino = {src:'assets/maps/sistema-endocrino.webp', title:'Sistema Endócrino — hormônios, tempo e feedback'};
-  if (!axes.some(axis => axis.id === 'endocrino')) axes.push({id:'endocrino', label:'Endócrino'});
   for (const item of endocrineModules) if (!modules.some(existing => existing.href === item.href)) modules.push(item);
+  // O chat incorporado usa os dados acima e não tem a grade de unidades.
+  if (moodle) return;
+
+  if (!axes.some(axis => axis.id === 'endocrino')) axes.push({id:'endocrino', label:'Endócrino'});
   if (!axes.some(axis => axis.id === 'linfatico')) axes.push({id:'linfatico', label:'Sistema linfático'});
   if (!axes.some(axis => axis.id === 'urinario')) axes.push({id:'urinario', label:'Sistema urinário e líquidos corporais'});
   if (!axes.some(axis => axis.id === 'digestorio')) axes.push({id:'digestorio', label:'Sistema digestório'});
