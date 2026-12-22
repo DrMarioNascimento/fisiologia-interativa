@@ -155,11 +155,11 @@ async function run(b, base, id, idx) {
   await page.addInitScript(instrumentation);
   const frame = async () => {
     if ([9, 14, 15].includes(id)) {
-      await page.waitForFunction(() =>
-        document
-          .querySelector("iframe")
-          ?.contentDocument?.querySelector("button,input"),
-      );
+      // O HTML do sarcômero pode exibir os primeiros botões antes de terminar a leitura.
+      await page.waitForFunction(() => {
+        const doc = document.querySelector("iframe")?.contentDocument;
+        return doc?.readyState === "complete" && !!doc.querySelector("button,input");
+      });
       return page.frames()[1];
     }
     return page;
