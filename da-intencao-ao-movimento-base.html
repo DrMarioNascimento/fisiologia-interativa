@@ -1524,7 +1524,7 @@ body{background:radial-gradient(circle at 8% 2%,rgba(232,117,19,.08),transparent
     if (!n) preview = 'Sem unidades recrutadas, a frequência não tem onde atuar: força 0%.';
     else {
       const minRate = minVoluntaryRate(state.recruitment);
-      if (state.rateHz < minRate - RATE_COHERENCE_TOL) preview += ` Numa contração voluntária, o drive que recruta ${state.recruitment}% do pool já leva a frequência média a ~${minRate} Hz; frequências menores com esse recrutamento só ocorrem por estimulação elétrica.`;
+      if (state.rateHz < minRate - RATE_COHERENCE_TOL) preview += ` Numa contração voluntária, o drive que recruta ${state.recruitment}% do pool já leva a frequência média a ~${minRate} Hz; frequências menores com esse recrutamento fogem ao padrão voluntário adotado no modelo.`;
     }
     document.getElementById('dim-force-preview').innerHTML = preview;
     const { mix } = unitMix(state.recruitment);
@@ -1534,7 +1534,7 @@ body{background:radial-gradient(circle at 8% 2%,rgba(232,117,19,.08),transparent
     const need = Math.round(coh.activation);
     if (coh.status === 'ok') cohEl.textContent = `Drive definido no córtex motor: ${state.drive}%. Compatível com este padrão de disparo (~${need}%).`;
     else if (coh.status === 'low') cohEl.textContent = `Drive definido no córtex motor: ${state.drive}%. Insuficiente: sustentar este recrutamento a esta frequência exige ~${need}%.`;
-    else cohEl.textContent = `Drive definido no córtex motor: ${state.drive}%. Excede este padrão (~${need}%): um pool real recrutaria mais unidades ou dispararia mais rápido.`;
+    else cohEl.textContent = `Drive definido no córtex motor: ${state.drive}%. Excede este padrão (~${need}%): o modelo prevê mais recrutamento ou maior frequência.`;
     cohEl.className = 'dim-range-note dim-coherence ' + coh.status;
     const geo = traceGeometry(state.recruitment, state.rateHz);
     const trace = document.getElementById('dim-pattern-trace');
@@ -1612,22 +1612,27 @@ body{background:radial-gradient(circle at 8% 2%,rgba(232,117,19,.08),transparent
 
   function updateMuscleDisplay(){
     const snap = modelSnapshot();
-    const fibres = Math.round(snap.fibresFiring * 100);
+    const recruited = recruitedCount(state.recruitment)>0;
+    const fibres = recruited ? Math.round(snap.fibresFiring * 100) : 0;
+    const hasPA = recruited && fibres>0;
     const achEl = document.getElementById('dim-ach-state');
-    if (state.ach <= ACH_THRESHOLD) setState(achEl, false, 'Abaixo do limiar em todas as fibras: nenhum potencial de ação muscular nasce e a força é 0%, mesmo com o comando neural presente.');
+    if (!recruited) setState(achEl, false, 'Sem unidades recrutadas, nenhum impulso chega à placa motora.');
+    else if (state.ach <= ACH_THRESHOLD) setState(achEl, false, 'Abaixo do limiar em todas as fibras: nenhum potencial de ação muscular nasce e a força é 0%, mesmo com o comando neural presente.');
     else if (state.ach < ACH_SAFE) setState(achEl, false, `Margem de segurança reduzida: a transmissão falha em ${100 - fibres}% das fibras recrutadas (sem PA). Nas outras ${fibres}%, o PA é completo — tudo ou nada.`);
     else setState(achEl, true, 'Margem de segurança preservada: todas as fibras recrutadas geram potencial de ação completo.');
     const caEl = document.getElementById('dim-calcium-state');
-    if (state.calcium <= 0) setState(caEl, false, 'Sem liberação de Ca²⁺: a troponina não é ocupada e não há força, mesmo com potenciais de ação.');
+    if (!hasPA) setState(caEl, false, 'Sem PA muscular, o Ca²⁺ permanece basal. O controle indica a liberação possível por PA.');
+    else if (state.calcium <= 0) setState(caEl, false, 'Sem liberação de Ca²⁺: a troponina não é ocupada e não há força, mesmo com potenciais de ação.');
     else if (state.calcium < CALCIUM_MIN) setState(caEl, false, `Liberação insuficiente: a tensão por fibra cai para ${pct(snap.calcium * 100)} do normal.`);
-    else setState(caEl, true, `Liberação suficiente (tensão por fibra ${pct(snap.calcium * 100)} do normal). Não há excesso a evitar: a força é graduada por recrutamento e frequência.`);
+    else setState(caEl, true, `Fator de ativação pelo Ca²⁺ de ${pct(snap.calcium * 100)}. A força também depende das pontes funcionais.`);
     const cbEl = document.getElementById('dim-cross-state');
-    if (state.crossBridge <= 0) setState(cbEl, false, 'Sem pontes cruzadas funcionais: não há geração de tensão.');
-    else if (state.crossBridge < CROSS_MIN) setState(cbEl, false, `Ciclagem comprometida: cada fibra gera apenas ${pct(snap.cross * 100)} da tensão normal.`);
-    else setState(cbEl, true, `Ciclagem preservada: cada fibra gera ${pct(snap.cross * 100)} da tensão normal.`);
+    if (!hasPA || state.calcium<=0) setState(cbEl, false, 'Sem elevação do Ca²⁺, não se inicia o ciclo das pontes, mesmo com a maquinaria preservada.');
+    else if (state.crossBridge <= 0) setState(cbEl, false, 'Sem pontes cruzadas funcionais: não há geração de tensão.');
+    else if (state.crossBridge < CROSS_MIN) setState(cbEl, false, `Ciclagem comprometida. Fator das pontes de ${pct(snap.cross * 100)} antes de considerar o Ca²⁺.`);
+    else setState(cbEl, true, `Ciclagem preservada. Fator das pontes de ${pct(snap.cross * 100)} antes de considerar o Ca²⁺.`);
     document.getElementById('dim-muscle-activation').textContent = pct(snap.activation);
     document.getElementById('dim-muscle-potential').textContent = pct(snap.force);
-    document.getElementById('dim-muscle-detail').textContent = `Força com via íntegra ${pct(snap.neuralForce)} × fibras com PA ${fibres}% × fator Ca²⁺ ${dec(snap.calcium)} × fator pontes ${dec(snap.cross)} = ${pct(snap.force)}. Demanda da tarefa: ${state.task.demandRange[0]}–${state.task.demandRange[1]}%.`;
+    document.getElementById('dim-muscle-detail').textContent = `Força com via íntegra ${pct(snap.neuralForce)} × fibras com PA ${fibres}% × fator Ca²⁺ ${dec(snap.calcium)} × fator pontes ${dec(snap.cross)} ≈ ${pct(snap.force)}. Demanda da tarefa: ${state.task.demandRange[0]}–${state.task.demandRange[1]}%.`;
     updateMobileLive();
   }
 
@@ -1769,18 +1774,18 @@ body{background:radial-gradient(circle at 8% 2%,rgba(232,117,19,.08),transparent
     if (timingLow) messages.push({type:'issue', text:'A antecipação preditiva ficou baixa para esta tarefa: comando e frenagem atrasados, trajetória irregular.'});
     if (timingHigh) messages.push({type:'issue', text:'A antecipação preditiva ficou excessiva para esta tarefa: aceleração precoce e brusca, previsão “explosiva demais”.'});
     if (coh.status === 'low') messages.push({type:'issue', text:`O drive (${state.drive}%) não sustentaria o recrutamento e a frequência escolhidos, que exigem ~${Math.round(coh.activation)}% de comando: o pool não atingiria esse padrão de disparo.`});
-    if (coh.status === 'high') messages.push({type:'issue', text:`O drive (${state.drive}%) excede o comando correspondente ao recrutamento e à frequência escolhidos (~${Math.round(coh.activation)}%): num pool real, esse excesso recrutaria mais unidades e elevaria a frequência.`});
+    if (coh.status === 'high') messages.push({type:'issue', text:`O drive (${state.drive}%) excede o comando correspondente ao recrutamento e à frequência escolhidos (~${Math.round(coh.activation)}%): o modelo prevê mais recrutamento ou maior frequência.`});
     if (recruitmentProblem && win) messages.push({type:'issue', text:`Com ${state.recruitment}% do pool recrutado, nenhuma frequência compatível com a tarefa (${t.rateRangeHz[0]}–${t.rateRangeHz[1]} Hz) leva a força para a demanda de ${band}.`});
-    if (rateIncoherent) messages.push({type:'issue', text:`Com ${state.recruitment}% do pool recrutado, a frequência média numa contração voluntária já seria de ~${minRate} Hz: ${state.rateHz} Hz com esse recrutamento não é um padrão voluntário (a última unidade só é recrutada quando as demais já disparam mais rápido).`});
+    if (rateIncoherent) messages.push({type:'issue', text:`Com ${state.recruitment}% do pool recrutado, a frequência média numa contração voluntária já seria de ~${minRate} Hz: ${state.rateHz} Hz com esse recrutamento foge ao padrão voluntário adotado neste modelo.`});
     const rateOutOfRange = !inRange(state.rateHz, t.rateRangeHz);
     if (rateOutOfRange && recruitedCount(state.recruitment) === 0) messages.push({type:'issue', text:`A frequência escolhida (${state.rateHz} Hz) está fora da faixa desta tarefa (${t.rateRangeHz[0]}–${t.rateRangeHz[1]} Hz); sem unidades recrutadas, porém, ela não tem onde atuar.`});
     else if (rateOutOfRange) messages.push({type:'issue', text: state.rateHz < t.rateRangeHz[0]
       ? `A frequência de disparo (${state.rateHz} Hz) ficou abaixo da faixa desta tarefa: resposta pulsátil ou força insuficientemente sustentada.`
       : `A frequência de disparo (${state.rateHz} Hz) ficou acima do necessário para esta tarefa: mais tensão e fadiga do que a demanda pede.`});
-    if (state.ach <= ACH_THRESHOLD) messages.push({type:'issue', text:'O potencial de placa não atingiu o limiar: nenhuma fibra gerou potencial de ação muscular e a força foi zero, embora a ativação neural existisse.'});
+    if (state.ach <= ACH_THRESHOLD) messages.push({type:'issue', text:'O potencial de placa não atingiu o limiar: sem potencial de ação muscular, a força ativa é zero.'});
     else if (junctionProblem) messages.push({type:'issue', text:`A margem de segurança da placa ficou reduzida: a transmissão falhou em ${100 - Math.round(snap.fibresFiring * 100)}% das fibras recrutadas. Nas demais, o PA foi completo — tudo ou nada.`});
-    if (calciumProblem) messages.push({type:'issue', text: state.calcium <= 0 ? 'Sem liberação de Ca²⁺, a troponina não foi ocupada: houve potenciais de ação, mas não houve força.' : `A liberação de Ca²⁺ por potencial de ação ficou reduzida: cada fibra gerou ~${pct(snap.calcium * 100)} da tensão normal.`});
-    if (crossProblem) messages.push({type:'issue', text: state.crossBridge <= 0 ? 'Sem pontes cruzadas funcionais, o Ca²⁺ ligado à troponina não gerou tensão.' : `A ciclagem de pontes cruzadas ficou comprometida: cada fibra gerou ~${pct(snap.cross * 100)} da tensão normal.`});
+    if (calciumProblem) messages.push({type:'issue', text: state.calcium <= 0 ? 'Sem liberação de Ca²⁺, não houve ativação da troponina C nem força ativa, independentemente da transmissão na placa.' : `A liberação de Ca²⁺ por potencial de ação ficou reduzida: cada fibra gerou ~${pct(snap.calcium * 100)} da tensão normal.`});
+    if (crossProblem) messages.push({type:'issue', text: state.crossBridge <= 0 ? 'Sem pontes cruzadas funcionais, não há força ativa, mesmo que o Ca²⁺ aumente.' : `A ciclagem de pontes cruzadas ficou comprometida: cada fibra gerou ~${pct(snap.cross * 100)} da tensão normal.`});
     if (forceIssue === 'excessive') messages.push({type:'issue', text:`A força produzida (${forceProduced}%) ficou acima da demanda (${band}): aceleração acima da meta, overshoot e perda de precisão.`});
     if (forceIssue === 'insufficient') messages.push({type:'issue', text:`A força produzida (${forceProduced}%) ficou abaixo da demanda (${band}): trajetória atrasada ou incompleta.`});
     if (activation - forceProduced >= 15 && pathwayFactor(state) < .9) messages.push({type:'issue', text:`A ativação neural estimada (${activation}%) foi bem maior que a resposta mecânica (${forceProduced}%): o comando existiu, mas a via entre placa motora e sarcômero não o converteu em tensão.`});

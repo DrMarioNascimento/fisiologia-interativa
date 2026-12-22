@@ -1,4 +1,4 @@
-import { HCG_PEAK_DAY,            ovulationDay, PREGNANCY_TOTAL_DAYS, TERM_DAY } from './model.js'
+import { HCG_PEAK_DAY,            ovulationDay, PREGNANCY_TOTAL_DAYS, TERM_DAY } from './model.js?v=20261222-fidelidade'
 
                                                                
 
@@ -40,7 +40,7 @@ export function landmarks(mode      , cycleLength        )             {
     return [
       { label: 'Menstruação', day: 0 },
       { label: 'Pico de estradiol', day: ov - 1.8 },
-      { label: 'Pico de LH', day: ov - 0.6 },
+      { label: 'Pico de LH', day: ov - 0.5 },
       { label: 'Pico de progesterona', day: ov + 7 },
       { label: 'Luteólise', day: cycleLength - 2 },
     ]
@@ -96,13 +96,13 @@ function cyclePhase(day        , cycleLength        )            {
       gonadSubtitle: 'Granulosa e teca produzem estradiol crescente',
     }
   }
-  if (x < -1.5) {
+  if (x < -1) {
     return {
       id: 'folicular-tardia',
       title: 'Fase folicular tardia · pico de estradiol',
       period: `Dias ${Math.max(6, ov - 3)}–${ov - 1}`,
       text: [
-        'Estradiol acima de ~200 pg/mL mantido por ~36–48 h inverte a retroalimentação: neurônios de kisspeptina (região AVPV) aumentam a frequência do GnRH e a sensibilidade dos gonadotrofos. O pico de estradiol precede o pico de LH em ~24–36 h.',
+        'O estradiol alto e sustentado favorece a retroalimentação positiva no hipotálamo e na hipófise. A resposta ao GnRH se intensifica. O pico de estradiol precede o de LH.',
         'O folículo pré-ovulatório (de Graaf) atinge ~20 mm e o endométrio fica trilaminar.',
       ],
       feedback: [
@@ -119,15 +119,15 @@ function cyclePhase(day        , cycleLength        )            {
       title: 'Pico de LH e ovulação',
       period: `Dias ${ov}–${ov + 1}`,
       text: [
-        'A ovulação ocorre ~36 h após o início do pico de LH (~10–12 h após o seu ápice): o oócito retoma a meiose I (até metáfase II), a granulosa luteiniza e enzimas proteolíticas rompem a parede folicular.',
+        'A ovulação ocorre ~36 h após o início do pico de LH (~10–12 h após o seu ápice): o oócito completa a meiose I e inicia a meiose II, que se interrompe na metáfase II, a granulosa luteiniza e enzimas proteolíticas rompem a parede folicular.',
         'Há um pico menor de FSH. O estradiol cai transitoriamente e a progesterona começa a subir. A ocitocina tem um discreto aumento e contribui para a contratilidade tubária e uterina.',
       ],
       feedback: [
         { type: 'positiva', text: 'Retroalimentação positiva do estradiol no auge: pico de LH ~10× o basal.' },
         { type: 'negativa', text: 'A progesterona emergente começa a desacelerar o gerador de pulsos.' },
       ],
-      ovary: 'Ruptura folicular e liberação do oócito',
-      gonadSubtitle: 'Folículo roto se transforma em corpo lúteo',
+      ovary: x < 0 ? 'Folículo pré-ovulatório em resposta ao LH' : 'Ruptura folicular e liberação do oócito',
+      gonadSubtitle: x < 0 ? 'A ruptura folicular ainda não ocorreu' : 'Folículo roto se transforma em corpo lúteo',
     }
   }
   if (x < 5) {
@@ -206,7 +206,7 @@ function pregnancyPhase(day        , breastfeeding         )            {
       period: 'Semanas 3–5',
       text: [
         'O blastocisto se implanta ~6–10 dias após a ovulação (geralmente 8–9). O sinciciotrofoblasto secreta hCG, análogo do LH, que se liga ao receptor de LH/hCG e resgata o corpo lúteo da luteólise.',
-        'O β-hCG fica detectável no sangue ~8–10 dias após a ovulação e dobra a cada ~48 h. Não há menstruação: é o primeiro sinal clínico.',
+        'O hCG pode ser detectado no sangue a partir de 8–10 dias após a ovulação. Sua velocidade de aumento varia ao longo da gestação.',
       ],
       feedback: [
         { type: 'estímulo', text: 'hCG → corpo lúteo gravídico: mais progesterona e estradiol.' },
@@ -224,7 +224,7 @@ function pregnancyPhase(day        , breastfeeding         )            {
       period: 'Semanas 5–13',
       text: shift
         ? [
-            'Entre 7 e 9 semanas a placenta assume a produção de progesterona (transição lúteo-placentária). Antes disso, a retirada do corpo lúteo provoca abortamento; depois, não.',
+            'Entre 7 e 9 semanas a placenta assume a produção de progesterona (transição lúteo-placentária). A manutenção do endométrio passa a depender cada vez menos do corpo lúteo.',
             'O hCG atinge o pico em 8–11 semanas (~50.000–100.000 mUI/mL) e passa a cair. Por homologia com o TSH, estimula a tireoide e pode reduzir o TSH; níveis muito altos também se associam a náuseas e hiperêmese gravídica.',
           ]
         : [
@@ -245,8 +245,8 @@ function pregnancyPhase(day        , breastfeeding         )            {
       title: '2º trimestre · placenta dominante',
       period: 'Semanas 14–27',
       text: [
-        'O hCG se estabiliza em ~10–20% do pico. A unidade feto-placentária produz estrogênios: o feto fornece DHEA-S (adrenal fetal) e a placenta o aromatiza — principalmente em estriol.',
-        'Estrogênio estimula a hiperplasia dos lactotrofos (a hipófise aumenta de volume, podendo crescer até ~1/3 ou mais) e a prolactina sobe. A lactação ainda é bloqueada pela progesterona e estrogênio altos agindo na mama.',
+        'O hCG cai após o pico do primeiro trimestre. Neste exemplo, chega a cerca de um quarto do pico na semana 20. A adrenal e o fígado fetais fornecem precursores que a placenta converte em estriol. O gráfico acompanha o estradiol, outro estrogênio.',
+        'Estrogênio estimula a hiperplasia dos lactotrofos (a hipófise aumenta de volume, podendo crescer até ~1/3 ou mais) e a prolactina sobe. A progesterona elevada restringe a produção abundante de leite, embora já possa haver colostro.',
       ],
       feedback: [
         { type: 'estímulo', text: 'Estrogênio placentário → hiperplasia de lactotrofos → prolactina crescente.' },
@@ -267,17 +267,17 @@ function pregnancyPhase(day        , breastfeeding         )            {
       ],
       feedback: [
         { type: 'estímulo', text: 'Estrogênio sensibiliza o útero à ocitocina.' },
-        { type: 'negativa', text: 'Progesterona ainda bloqueia a contração coordenada e a lactação.' },
+        { type: 'negativa', text: 'A progesterona favorece a quiescência uterina e limita a produção abundante de leite.' },
       ],
       ovary: 'Ovários quiescentes',
       gonadSubtitle: 'Placenta no máximo de produção hormonal',
     }
   }
-  if (day < TERM_DAY + 1.5) {
+  if (day < TERM_DAY) {
     return {
       id: 'parto',
       title: 'Trabalho de parto',
-      period: 'Semana 40',
+      period: 'Próximo de 40 semanas completas',
       text: [
         'Reflexo de Ferguson: a distensão do colo uterino envia sinais aferentes aos núcleos supraóptico e paraventricular, que liberam ocitocina na neuro-hipófise. A ocitocina intensifica as contrações, que distendem ainda mais o colo.',
         'A expulsão da placenta remove abruptamente a fonte de progesterona, estrogênio e hCG.',
@@ -298,12 +298,12 @@ function pregnancyPhase(day        , breastfeeding         )            {
       text: [
         'A queda da progesterona libera a lactogênese II ("descida do leite") em 2–3 dias. A sucção do mamilo inibe os neurônios dopaminérgicos e mantém a prolactina alta, com picos a cada mamada.',
         'A mesma via aferente dispara a ocitocina na neuro-hipófise: contração das células mioepiteliais (ejeção do leite) e involução uterina.',
-        'Prolactina e sucção inibem a kisspeptina e o GnRH: amenorreia lactacional.',
+        'A sucção frequente e a prolactina podem reduzir os pulsos de GnRH e LH. A duração da amenorreia lactacional varia.',
       ],
       feedback: [
         { type: 'estímulo', text: 'Sucção → ↓ dopamina → ↑ prolactina (produção de leite).' },
         { type: 'estímulo', text: 'Sucção → ocitocina (reflexo de ejeção do leite).' },
-        { type: 'negativa', text: 'Prolactina alta suprime GnRH, LH e FSH: anovulação.' },
+        { type: 'negativa', text: 'A recuperação do FSH pode anteceder a retomada dos pulsos de LH e da ovulação.' },
       ],
       ovary: 'Ovários em repouso (amenorreia lactacional)',
       gonadSubtitle: 'Sem placenta; esteroides muito baixos',
@@ -315,7 +315,7 @@ function pregnancyPhase(day        , breastfeeding         )            {
     period: `Semanas 0–${Math.round((PREGNANCY_TOTAL_DAYS - TERM_DAY) / 7)} pós-parto`,
     text: [
       'Sem sucção, a dopamina volta a inibir os lactotrofos e a prolactina normaliza em ~3 semanas. A ocitocina retorna ao basal.',
-      'O gerador de pulsos de GnRH se recupera: FSH sobe primeiro, depois o LH. A primeira ovulação costuma ocorrer entre 6 e 8 semanas (pode ser já com ~25 dias).',
+      'O gerador de pulsos de GnRH se recupera: FSH sobe primeiro, depois o LH. A ovulação pode preceder a primeira menstruação. Este modelo não simula a primeira ovulação após o parto.',
     ],
     feedback: [
       { type: 'negativa', text: 'Dopamina restabelece a inibição tônica da prolactina.' },

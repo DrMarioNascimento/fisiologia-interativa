@@ -32,7 +32,8 @@ export function p50(pH, temp, dpg) {
 
 // Severinghaus (1979) sobre a PO2 "virtual" corrigida pelo desvio da curva.
 export function sat(po2, p50v = 26.8) {
-  const p = Math.max(0.1, po2 * (26.8 / p50v));
+  const p = Math.max(0, po2 * (26.8 / p50v));
+  if (p === 0) return 0;
   return 1 / (23400 / (p * p * p + 150 * p) + 1);
 }
 
@@ -41,7 +42,8 @@ export function content(hb, po2, p50v) {
 }
 
 function po2FromContent(c, hb, p50v) {
-  let lo = 0.5, hi = 700;
+  if (c <= 0) return 0;
+  let lo = 0, hi = 700;
   for (let i = 0; i < 60; i++) {
     const mid = (lo + hi) / 2;
     if (content(hb, mid, p50v) < c) lo = mid; else hi = mid;
@@ -53,8 +55,9 @@ export function compute(input) {
   const p = { ...input };
   const pio2 = (p.patm - 47) * p.fio2;
   const dc = (p.fc * p.vs) / 1000;
-  const qm = Math.max(0.2, dc * p.fm);
-  const qo = Math.max(0.5, dc - qm);
+  // A soma dos fluxos regionais deve ser o próprio débito, mesmo com baixo fluxo.
+  const qm = dc * p.fm;
+  const qo = dc - qm;
   const VO2_ORGANS = Math.min(220, 0.8 * p.vo2dem); // tecidos não musculares
   const vo2mDem = Math.max(0, p.vo2dem - VO2_ORGANS);
 
@@ -62,17 +65,16 @@ export function compute(input) {
   let lactate = p.lacbase;
   let pao2Prev = 95;
   let r = {};
-  for (let it = 0; it < 40; it++) {
-    const vco2 = p.rq * vo2;
+  for (let it = 0; it < 350; it++) {
     // Controle da ventilação: alvo de PaCO2 cai com o lactato (compensação), com a hipoxemia (quimiorreceptores
     // periféricos) e com a hipertermia. A capacidade ventilatória (vgain) limita quanto do alvo é atingido.
     const alvo = Math.max(18, 40 - 1.5 * (lactate - 1)
       - (pao2Prev < 70 ? 0.35 * (70 - pao2Prev) : 0)
       - (p.tcore > 38.5 ? 0.8 * (p.tcore - 38.5) : 0));
-    const va = (p.vgain * 0.863 * vco2) / alvo;
-    const paco2 = (0.863 * vco2) / va;
-    const pAo2 = pio2 - paco2 * (p.fio2 + (1 - p.fio2) / p.rq);
-    const pao2 = Math.max(18, pAo2 - p.aa);
+    const paco2 = alvo / p.vgain; // equivalente após cancelar VCO₂, inclusive no limite de consumo nulo
+    const pAo2 = Math.max(0, pio2 - paco2 * (p.fio2 + (1 - p.fio2) / p.rq));
+    const pao2 = Math.min(pAo2, Math.max(18, pAo2 - p.aa));
+    // Associação didática entre esforço, lactato e bicarbonato, sem conversão química direta.
     const hco3 = Math.max(8, 24 + (p.hco3d || 0) - (lactate - 1));
     const pHa = 6.1 + Math.log10(hco3 / (0.03 * paco2));
     const p50a = p50(pHa, p.tcore, p.dpg);
@@ -81,15 +83,16 @@ export function compute(input) {
 
     const pHm = pHa - 0.08 - 0.02 * lactate;
     const p50m = p50(pHm, p.tmus, p.dpg);
-    const cvMin = content(p.hb, p.pcrit, p50m);
+    const cvMin = Math.min(cao2, content(p.hb, p.pcrit, p50m));
     const vo2mMax = Math.max(0, qm * 10 * (cao2 - cvMin));
     const vo2m = Math.min(vo2mDem, vo2mMax);
     const cvm = cao2 - vo2m / (qm * 10);
-    const cvo = Math.max(cvMin, cao2 - VO2_ORGANS / (qo * 10));
+    const vo2o = Math.min(VO2_ORGANS, qo * 10 * (cao2 - cvMin));
+    const cvo = cao2 - vo2o / (qo * 10);
     const cvMix = (qm * cvm + qo * cvo) / (qm + qo);
-    const deficit = vo2mDem - vo2m;
+    const deficit = (vo2mDem - vo2m) + (VO2_ORGANS - vo2o);
 
-    const newVo2 = vo2m + VO2_ORGANS;
+    const newVo2 = vo2m + vo2o;
     const newLac = p.lacbase + Math.min(14, deficit / 120);
 
     const tv = p.tcore + p.fm * (p.tmus - p.tcore) * 0.5;
@@ -101,22 +104,26 @@ export function compute(input) {
 
     const vc = Math.min(0.2, Math.max(0.06, 0.0625 + 0.0045 * (dc - 5)));
     const transit = vc / (dc / 60);
-    const pvco2 = paco2 + 2 * (vco2 / (dc * 10));
-    const ve = va / (1 - p.vdvt);
+    const vco2Real = p.rq * newVo2;
+    const pvco2 = paco2 + 2 * (vco2Real / (dc * 10));
+    const vaReal = (p.vgain * 0.863 * vco2Real) / alvo;
+    const ve = vaReal / (1 - p.vdvt);
 
     r = {
-      pio2, pAo2, pao2, paco2, aa: pAo2 - pao2, ve, va, vdvt: p.vdvt,
+      semEquilibrio: vaReal === 0, pio2, pAo2, pao2, paco2, aa: pAo2 - pao2, ve, va: vaReal, vdvt: p.vdvt,
       sao2, cao2, hb: p.hb, p50a, pHa, hco3, lactate,
       dc, fc: p.fc, vs: p.vs, pam: dc * p.rpt, rpt: p.rpt, fm: p.fm, qm, qo,
-      do2: dc * cao2 * 10, vo2, vo2dem: p.vo2dem, deficit, vco2,
-      cvMix, cvm, avdiff: cao2 - cvMix, extracao: (cao2 - cvMix) / cao2, extracaoMus: (cao2 - cvm) / cao2,
+      do2: dc * cao2 * 10, vo2: newVo2, vo2dem: p.vo2dem, deficit, vco2: vco2Real,
+      cvMix, cvm, avdiff: cao2 - cvMix, extracao: cao2 > 0 ? (cao2 - cvMix) / cao2 : 0, extracaoMus: cao2 > 0 ? (cao2 - cvm) / cao2 : 0,
       pvo2, svo2, pvm, p50m, pHm, pHv, pvco2, transit, tcore: p.tcore, tmus: p.tmus,
       atendido: vo2mDem > 0 ? vo2m / vo2mDem : 1,
     };
     if (it > 3 && Math.abs(newVo2 - vo2) < 0.5 && Math.abs(newLac - lactate) < 0.01 && Math.abs(pao2 - pao2Prev) < 0.05) break;
     vo2 = (vo2 + newVo2) / 2;
-    lactate = (lactate + newLac) / 2;
-    pao2Prev = (pao2Prev + pao2) / 2;
+    // Amortecimento numérico separado para evitar alternância em hipóxia e pouca oferta.
+    // Os pesos são passos do método iterativo, sem correspondência com tempo biológico.
+    lactate += 0.15 * (newLac - lactate);
+    pao2Prev += 0.45 * (pao2 - pao2Prev);
   }
   return r;
 }

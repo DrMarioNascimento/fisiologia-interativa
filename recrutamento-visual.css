@@ -79,3 +79,9 @@ box-shadow:inset 0 2px 1px #ffffff35,inset 2px 0 3px #ffffff0d,inset -2px 0 4px 
 :is(#rum-sim .metric):not(#cards-reference-reserved)::before{content:''!important;display:block!important;position:absolute!important;left:0!important;top:0!important;bottom:0!important;right:auto!important;width:5px!important;height:auto!important;border:0!important;border-radius:0!important;background:var(--reference-accent)!important;box-shadow:none!important;opacity:1!important;transform:none!important;filter:none!important;pointer-events:none;z-index:0!important;}
 :is(#rum-sim .metric):not(#cards-reference-reserved)::after{content:''!important;display:block!important;position:absolute!important;right:-54px!important;bottom:-54px!important;left:auto!important;top:auto!important;width:128px!important;height:128px!important;border-radius:50%!important;border:0!important;background:radial-gradient(circle at center,var(--reference-accent) 0%,transparent 68%)!important;box-shadow:0 0 0 1.25px var(--reference-accent),0 0 11px 2px var(--reference-accent)!important;opacity:.34!important;transform:none!important;filter:none!important;pointer-events:none;z-index:0!important;}
 :is(#rum-sim .metric):not(#cards-reference-reserved)>*{position:relative;z-index:1;}
+
+/* Larguras intermediárias: nomes longos continuam dentro do cartão. */
+@media (min-width:761px) and (max-width:1050px) {
+  #rum-sim .chain { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  #rum-sim .chain .step > div, #rum-sim .chain .step span { min-width:0; overflow-wrap:anywhere; white-space:normal; }
+}

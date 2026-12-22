@@ -36,7 +36,7 @@ export const HORMONES                                = {
   prl: { id: 'prl', name: 'Prolactina', short: 'PRL', unit: 'ng/mL', gland: 'adeno' },
   e2: { id: 'e2', name: 'Estradiol', short: 'Estradiol', unit: 'pg/mL', gland: 'ovario' },
   p4: { id: 'p4', name: 'Progesterona', short: 'Progesterona', unit: 'ng/mL', gland: 'ovario' },
-  hcg: { id: 'hcg', name: 'Gonadotrofina coriônica humana', short: 'β-hCG', unit: 'mUI/mL', gland: 'placenta' },
+  hcg: { id: 'hcg', name: 'Gonadotrofina coriônica humana', short: 'hCG', unit: 'mUI/mL', gland: 'placenta' },
 }
 
 export const CYCLE_HORMONES              = ['gnrh', 'fsh', 'lh', 'prl', 'oxt', 'e2', 'p4']
@@ -71,7 +71,7 @@ export function cycleAt(day        , cycleLength        )           {
 
   const e2 = 35 + 235 * skewGauss(x, -1.8, 2.4 * follicularStretch, 1.1) + 105 * gauss(x, 7, 2.8)
   const p4 = 0.4 + 13 * gauss(x, 7, 2.6)
-  const surge = skewGauss(x, -0.6, 0.9, 0.7)
+  const surge = skewGauss(x, -0.5, 0.8, 0.7)
 
   const lhBase = 5 - 1.8 * sigmoid((x - 1) / 1.2) + 1.8 * sigmoid((x - 13.2) / 0.6)
   const lh = lhBase + 48 * surge
@@ -93,13 +93,26 @@ export function cycleAt(day        , cycleLength        )           {
   return { gnrh, fsh, lh, prl, oxt, e2, p4, hcg: 0, endometrium, temperature }
 }
 
+// hCG total em mUI/mL (equivalente a UI/L). Medianas por semana,
+// Generation R, tabela 1, https://pmc.ncbi.nlm.nih.gov/articles/PMC4584104/
+// Semanas representadas por nós a cada 7 dias, com interpolação linear.
+const hcgWeekly = [75494,74655,62493,56004,52367,47267,37303,29614,24426,
+   20693,17609,17354,15088,16174,12415,13739,14749]
 function gestationalHcg(d        ) {
   if (d < 21) return 0
   // Log-hCG rises with a progressively longer doubling time (~1.5–2 days at first).
   const rise = 10 ** (0.7 + 4.35 * (1 - Math.exp(-Math.max(0, d - 22) / 16.8)))
-  const decline = 0.2 + 0.8 * Math.exp(-((Math.max(0, d - 65) / 25) ** 2))
-  const lateRise = 1 + 0.4 * sigmoid((d - 240) / 15)
-  return rise * decline * lateRise * sigmoid((d - 22) / 0.5)
+  if (d < 63) {
+    const blend = smoothstep(49, 63, d)
+    return rise * sigmoid((d - 22) / 0.5) * (1 - blend) + hcgWeekly[0] * blend
+  }
+  if (d >= 175) {
+    // Após a semana 25, uma discreta elevação ilustrativa até o termo.
+    return hcgWeekly.at(-1) * (1 + 0.15 * smoothstep(175, TERM_DAY, d))
+  }
+  const week = d / 7 - 9
+  const i = Math.floor(week)
+  return hcgWeekly[i] + (hcgWeekly[i + 1] - hcgWeekly[i]) * (week - i)
 }
 
 export const HCG_PEAK_DAY = (() => {

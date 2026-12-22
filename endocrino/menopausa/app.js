@@ -1,5 +1,5 @@
-import {STAGES,HORMONES,stageById,referenceAt,createState,advance,effects,format} from './model.js?v=3';
-import {endometriumSVG,tissueState} from '../ciclo/tissues.js?v=4';
+import {STAGES,HORMONES,stageById,referenceAt,createState,advance,effects,format} from './model.js?v=20261222-fidelidade';
+import {endometriumSVG,tissueState} from '../ciclo/tissues.js?v=20261222-fidelidade';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LIMIT=240;let stageId='peri-inicial',state,expected,forcing={},running=false,history=[],reference=[];
 function sample(){return {...state,expected:{...expected},forcing:{...forcing}};}
@@ -33,7 +33,7 @@ function organs(r,e){const stage=stageById(stageId),count=Math.round(stage.reser
 function response(r,e,stage){const points=[];
  if(stage.reserve===0)points.push('A baixa atividade folicular limita a produção ovariana. FSH alto representa principalmente a perda da retroalimentação; elevar FSH isoladamente não restabelece a reserva nem cria um novo ciclo.');
  else points.push('FSH favorece o crescimento folicular; LH fornece substrato androgênico para a produção de estradiol. A maturação e a retroalimentação modificam o ritmo ovariano do experimento. As oportunidades de recrutamento ainda seguem uma trajetória ilustrativa da etapa.');
- if(Object.hasOwn(forcing,'e2'))points.push(state.e2>expected.e2?'O E2 imposto está acima da referência deste dia: fora da janela de retroalimentação positiva, tende a reduzir FSH/LH. A adaptação leva tempo.':'O E2 imposto está abaixo da referência deste dia: a redução da retroalimentação pode aumentar as gonadotrofinas livres.');
+ if(Object.hasOwn(forcing,'e2'))points.push(format(state.e2)===format(expected.e2)?'O E2 imposto coincide com a referência na precisão exibida. Os demais hormônios podem refletir exposições anteriores.':state.e2>expected.e2?'O E2 imposto está acima da referência deste dia: fora da janela de retroalimentação positiva, tende a reduzir FSH/LH. A adaptação leva tempo.':'O E2 imposto está abaixo da referência deste dia: a redução da retroalimentação pode aumentar as gonadotrofinas livres.');
  if(Object.hasOwn(forcing,'p4'))points.push('A P4 imposta modifica a inibição central. Com estradiol suficiente, também favorece a diferenciação secretora do endométrio. Não é uma simulação de dose ou via de administração.');
  if(r.cycle!==null)points.push('Folículos em maturação, E2 sustentado e P4 baixa favorecem o pico endógeno de LH. A ovulação depende do estado folicular e do LH; a progesterona acompanha o tempo decorrido após a ovulação. Fixar LH alto contorna o controle central, mas não cria folículos. O modelo não prevê fertilidade.');
  if(e.unopposed)points.push('Há estímulo estrogênico sem oposição progesterônica no experimento. O modelo mostra tendência proliferativa; não calcula hiperplasia, câncer nem risco individual.');

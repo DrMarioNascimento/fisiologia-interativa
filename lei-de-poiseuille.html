@@ -332,7 +332,7 @@ input[type=range]{appearance:none;width:100%;height:12px;min-width:0;background:
         <tr><td style="padding:4px 8px">Capilares</td><td style="padding:4px 8px">3–4 µm</td><td style="padding:4px 8px">~10⁹–10¹⁰</td><td style="padding:4px 8px">~20 mmHg (≈35 → 15)</td></tr>
         <tr><td style="padding:4px 8px">Vênulas, veias e cavas</td><td style="padding:4px 8px">10 µm → 10 mm</td><td style="padding:4px 8px">~10⁷ → 2</td><td style="padding:4px 8px">~10–15 mmHg (até ≈ 2 no átrio)</td></tr>
       </tbody></table></span>
-    <b style="color:#0f172a; font-weight:600;">Número de Reynolds:</b> Re = ρ·v·D/η (ρ ≈ 1060 kg/m³, v = velocidade média, D = diâmetro). Poiseuille supõe fluxo laminar, estacionário e em tubo rígido. Acima de Re ~2000, o fluxo tende à turbulência. Na aorta, o Re médio fica abaixo disso, mas no pico sistólico pode ultrapassá-lo; o mesmo ocorre após estenoses.
+    <b style="color:#0f172a; font-weight:600;">Número de Reynolds:</b> Re = ρ·v·D/η (ρ ≈ 1060 kg/m³, v = velocidade média, D = diâmetro). Poiseuille supõe fluxo laminar, estacionário e em tubo rígido. Re próximo de 2000 é uma referência aproximada para a transição em tubos. Na aorta, o Re médio fica abaixo disso, mas no pico sistólico pode ultrapassá-lo; o mesmo ocorre após estenoses.
     <b style="color:#0f172a; font-weight:600;">Leitura visual:</b> na animação do vaso, maior diâmetro e maior velocidade aparente das partículas indicam maior fluxo; no gráfico Fluxo × raio, a curva mostra por que o raio é o principal modulador.
     <b style="color:#0f172a; font-weight:600;">Aplicação clínica:</b> vasoconstrição reduz intensamente o fluxo; vasodilatação o amplia; aumento da viscosidade, como na policitemia, dificulta o escoamento; redução da viscosidade, como na anemia, tende a facilitar o fluxo.
   </div>
@@ -502,11 +502,11 @@ function updateModeBadge(){
 function formatCompact(v){ return fmtMult(v); }
 
 function regimeText(re){
-  if(re > 2000) return 'Re acima de ~2000: turbulência provável. Poiseuille (fluxo laminar) deixa de valer, e a resistência real fica maior que a calculada.';
-  if(radius >= 5 && re > 300) return 'Fluxo médio laminar. Em grandes artérias como a aorta, porém, a velocidade no pico sistólico é ~4–5× a média e o Re pode passar de 2000 (fluxo pulsátil, turbulência transitória).';
+  if(re > 2000) return 'Acima de aproximadamente 2000, há risco de transição. Geometria e pulsatilidade também influem. Se houver turbulência, a relação linear entre fluxo e pressão deixa de valer.';
+  if(radius >= 5 && re > 300) return 'A estimativa usa o fluxo médio. Na aorta, o pico sistólico pode elevar o Re e favorecer uma transição passageira.';
   if(radius < 0.005) return 'Fluxo laminar (Re ≪ 1). No capilar, as hemácias passam em fila única e se deformam: Poiseuille é só uma aproximação.';
   if(radius < 0.15) return 'Fluxo laminar (Re ≪ 2000). Neste calibre, a viscosidade aparente do sangue é menor (efeito Fåhræus-Lindqvist).';
-  return 'Fluxo laminar (Re < 2000): as condições de Poiseuille são razoáveis.';
+  return 'Re até 2000. Fluxo laminar plausível no tubo idealizado.';
 }
 
 function updateStatus(){
@@ -517,8 +517,8 @@ function updateStatus(){
   const re=reynolds();
   const v=meanVelocity();
   flowText.firstChild.textContent=fmtFlow(q);
-  const warnQ = re>2000 ? 'Valor teórico de Poiseuille: com Re > 2000 o fluxo real é menor. ' : '';
-  const warnMax = q*6e4>25 ? 'Acima do débito cardíaco máximo: combinação de raio, ΔP e comprimento não fisiológica. ' : '';
+  const warnQ = re>2000 ? 'Valor teórico de Poiseuille. Com Re > 2000, confira a hipótese de fluxo laminar. ' : '';
+  const warnMax = q*6e4>25 ? 'Fluxo teórico acima de 25 L/min neste segmento. Compare com o débito do perfil escolhido. Atletas podem superar 25 L/min no esforço máximo. ' : '';
   flowDesc.textContent=warnMax+warnQ+`×${fmtMult(mult)} em relação ao estado Normal (raio 2,5 mm · ΔP 1 mmHg · η 3,5 mPa·s · L 10 cm). ${classifyVessel()} · velocidade média ${v>=0.01?num(v*100,1)+' cm/s':num(v*1000,2)+' mm/s'}.`;
   resText.firstChild.textContent=fmtMult(rRel)+'×';
   const rTxt = r>=1e6 ? fmtMult(r) : smart(r);
@@ -742,7 +742,7 @@ function drawScene(){
   if(reNow>2000 || (radius>=5 && reNow>300)){
     sctx.fillStyle = reNow>2000 ? '#ff8990' : '#f2d77c';
     sctx.font='bold 14px Arial';
-    sctx.fillText(reNow>2000 ? `Re ≈ ${String(Math.round(reNow))} > 2000: turbulência provável; Poiseuille não se aplica` : `Re médio ≈ ${String(Math.round(reNow))}; no pico sistólico pode passar de 2000 (fluxo pulsátil)`, 60, tubeY+tubeH+22);
+    sctx.fillText(reNow>2000 ? `Re ≈ ${String(Math.round(reNow))} > 2000 · conferir a hipótese de fluxo laminar` : `Re médio ≈ ${String(Math.round(reNow))}; no pico sistólico pode passar de 2000 (fluxo pulsátil)`, 60, tubeY+tubeH+22);
   }
 
   // lower explanatory boxes

@@ -408,7 +408,7 @@ html,body{background:radial-gradient(ellipse at 8% -10%,#2a5d6a 0%,transparent 4
   <div class="cartao fim" id="fimConteudo"></div>
 </div>
 
-<script src="atleta-motor.js"></script>
+<script src="atleta-motor.js?v=20261222-intervalos"></script>
 <script>
 (() => {
 'use strict';
@@ -863,7 +863,7 @@ function dentroDe(P) {
     { nome: 'Glicemia real', un: 'mg/dL', lo: 30, hi: 180, faixa: [70, 140], series: [{ f: p => p.G * 18, cor: '#b98cff', n: 'plasma' }],
       cap: 'O sensor mostrava isso com ~10 min de atraso.' },
     { nome: 'Sódio plasmático', un: 'mEq/L', lo: 120, hi: 155, faixa: [135, 145], series: [{ f: p => p.na, cor: '#6ee7ff', n: 'Na⁺' }],
-      cap: 'Cai quando entra mais água do que sai (com o sódio do suor indo embora); sobe quando a água perdida não é reposta.' },
+      cap: 'Depende do balanço de água e solutos. Bebidas com sódio também podem diluir o plasma quando o volume ingerido supera as perdas.' },
     { nome: 'Volume plasmático', un: '% do repouso', lo: 55, hi: 110, faixa: [85, 100], series: [{ f: p => p.pvRel * 100, cor: '#ff5a6e', n: 'plasma' }],
       cap: 'Menos plasma é menos enchimento do coração: o volume sistólico cai e a FC sobe para o mesmo esforço (deriva cardiovascular).' },
     { nome: 'Água e peso', un: '% da largada', lo: -10, hi: 6, faixa: [-4, 0], series: [{ f: p => -p.perdaAgua, cor: '#6ee7ff', n: 'água corporal' }, { f: p => -p.perda, cor: '#eaf1f6', n: 'peso' }],
@@ -1084,7 +1084,7 @@ if (qs.get('caso') && M.CENARIOS[qs.get('caso')]) {
       <div>
         <h3>Água, sódio e energia</h3>
         <dl>
-          <dt>Na⁺</dt><dd>Sódio plasmático. Água demais sem sal → hiponatremia; suor sem repor água → sobe.</dd>
+          <dt>Na⁺</dt><dd>Sódio plasmático. Beber mais do que se perde pode diluir o sódio, mesmo com bebida esportiva. A perda de suor sem reposição de água costuma aumentar a concentração.</dd>
           <dt>PV</dt><dd>Volume plasmático relativo. Queda = menos retorno venoso e VS menor.</dd>
           <dt>CHO</dt><dd>Carboidrato. Teto de absorção ~60 g/h só glicose, ~90 g/h com frutose.</dd>
           <dt>GlyM / GlyL</dt><dd>Glicogênio muscular e hepático. O muscular quebra o ritmo; o hepático segura a glicemia.</dd>

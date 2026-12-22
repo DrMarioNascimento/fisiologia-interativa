@@ -829,7 +829,7 @@ button.action{
   </div>
 
   <div class="activation-chip activation-chip-wide">
-    <b>Recrutamento:</b>&nbsp;<span id="recruitEstimate">75%</span>
+    <b>Ativação definida:</b>&nbsp;<span id="recruitEstimate">75%</span>
   </div>
 
   <div class="activation-chip activation-chip-wide">
@@ -881,7 +881,7 @@ button.action{
   <div class="result-pill length-pill card-context"><div class="lab">Comprimento</div><div id="lengthOut" class="val dyn-number">0</div><div class="sub">L₀ (atual)</div></div>
   <div class="result-pill cg-pill card-context"><div class="lab">Braço perpendicular</div><div id="cgOut" class="val dyn-number">0</div><div class="sub">cm · carga ao cotovelo</div></div>
   <div class="result-pill vm-pill card-context"><div class="lab">Vantagem mecânica</div><div id="vmOut" class="val dyn-number">—</div><div class="sub" id="vmClassOut">braço de potência ÷ braço de resistência</div></div>
-  <div class="result-pill type-pill card-wide"><div class="lab" id="typeLab">Tipo</div><div id="typeOut" class="val dyn-number">Concêntrica</div><div class="sub">pelo balanço entre torque muscular e resistivo</div></div>
+  <div class="result-pill type-pill card-wide"><div class="lab" id="typeLab">Tipo</div><div id="typeOut" class="val dyn-number">Concêntrica</div><div class="sub">pela ativação e variação de comprimento</div></div>
   <div class="result-pill condition-pill card-wide"><div class="lab">Condição didática <span id="conditionDynamicHint">(compare concêntrica, isométrica e excêntrica)</span></div><div id="conditionOut" class="val dyn-number">Força no mesmo sentido do movimento</div><div class="sub" id="conditionSubOut"></div></div>
 </div>
 
@@ -917,7 +917,7 @@ button.action{
 <div class="interpret-block interpret-fullwidth">
       <div class="interpret-title">Como interpretar</div>
       <div id="interpretText" class="interpret-text">
-        <b>Dinâmica:</b> torque muscular maior que o resistivo: concêntrica; iguais: isométrica; menor, com ativação: excêntrica; sem ativação, o segmento apenas cai. <b>Vantagem mecânica:</b> braço de potência ÷ braço de resistência (no bíceps, menor que 1).
+        <b>Dinâmica:</b> a ação do músculo ativo é concêntrica ao encurtar, excêntrica ao alongar e isométrica quando o comprimento é mantido. <b>Vantagem mecânica:</b> braço de potência ÷ braço de resistência (no bíceps, menor que 1).
       </div>
       <div class="interpret-footer">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</div>
     </div>
@@ -1034,16 +1034,16 @@ function updateEquationDisplay(s){
     }else{
       eqMain.innerHTML = forceWord('Força') + '<span class="neutral-word">× braço de momento →</span>' + movementWord('Movimento');
     }
-    const fv = s.uSigned>0.0005 ? `na concêntrica, a ${forceWord('força')} cai com a velocidade de encurtamento` : s.uSigned<-0.0005 ? `na excêntrica, a ${forceWord('força')} sobe com a velocidade de alongamento até um platô (≈ 1,5–1,8 F<sub>0</sub>)` : 'na isometria (v = 0) a força é a isométrica';
-    eqSub.innerHTML = `Tipo pelo balanço entre torque muscular e resistivo. <b>Força–Velocidade:</b> ${fv}. <b>Padrão de disparo:</b> ${s.firingMode} (${s.mnAlpha}).` + formulaBlock();
+    const fv = s.active<1e-6 ? 'sem força ativa, a curva descreve apenas a contribuição passiva' : s.uSigned>0.0005 ? `na concêntrica, a ${forceWord('força')} cai com a velocidade de encurtamento` : s.uSigned<-0.0005 ? `na excêntrica, a ${forceWord('força')} sobe com a velocidade de alongamento até um platô (≈ 1,4 F<sub>0</sub> no modelo)` : 'na isometria (v = 0) a força é a isométrica';
+    eqSub.innerHTML = `Ação segundo a variação do comprimento do músculo ativo. <b>Força–Velocidade:</b> ${fv}. <b>Padrão de disparo:</b> ${s.firingMode} (${s.mnAlpha}).` + formulaBlock();
   }else if(mode==='iso'){
     const forceCls = 'eq-force';
     eqMain.innerHTML = t==='ecc'
       ? movementWord('Movimento') + '<span class="neutral-word">imposto ←</span>' + '<span class="'+forceCls+'">Torque</span>' + '<span class="neutral-word">excêntrico</span>'
       : t==='passiveIso'
-        ? movementWord('Movimento') + '<span class="neutral-word">imposto · torque muscular = 0</span>'
+        ? movementWord('Movimento') + '<span class="neutral-word">imposto · torque ativo = 0</span>'
         : '<span class="'+forceCls+'">Torque</span><span class="neutral-word">× velocidade = potência →</span>' + movementWord('Movimento');
-    eqSub.innerHTML = `Velocidade imposta pelo dinamômetro: ${s.vel} °/s (${fmt2(s.vel/W_MAX)} V<sub>máx</sub>). Torque = ativação × f<sub>disparo</sub> × F(ângulo) × F(v) × braço de momento. <b>Padrão de disparo:</b> ${s.firingMode} (${s.mnAlpha}).`;
+    eqSub.innerHTML = `Velocidade imposta pelo dinamômetro: ${s.vel} °/s (${fmt2(s.vel/W_MAX)} V<sub>máx</sub>). Torque = (força ativa + passiva) × braço de momento. <b>Padrão de disparo:</b> ${s.firingMode} (${s.mnAlpha}).`;
   }
 }
 
@@ -1791,7 +1791,7 @@ function syncLoadControl(){
   updateLabels();
 }
 
-const INTERPRET_COMMON='<b>Força–Ângulo:</b> o torque muscular varia com o braço de momento do bíceps (maior perto de 90°) e com o comprimento do músculo; o torque resistivo varia com a distância perpendicular da carga ao cotovelo. <b>Força–Velocidade (Hill):</b> na concêntrica a força cai de forma hiperbólica com a velocidade e a potência máxima ocorre perto de 30% da força isométrica e de 30% da velocidade máxima; na excêntrica a força sobe rapidamente até um platô de cerca de 1,5–1,8 vez a força isométrica. <b>Padrão de disparo:</b> a relação força–frequência é sigmoide; o abalo isolado vale cerca de 15% do tétano; somação (tétano não fundido, 8–24 Hz) e tetania (tétano fundido, ≥ 25 Hz) elevam a força. <b>Com vara / sem vara:</b> o mesmo peso gera torques muito diferentes quando a distância ao eixo articular aumenta. <b>Vantagem mecânica:</b> braço de potência ÷ braço de resistência, ambos medidos perpendicularmente no ângulo atual; no bíceps o braço de potência vai de cerca de 1 a 4,5 cm e o da carga na mão chega a 33 cm (a 90°), por isso a vantagem costuma ser bem menor que 1: o músculo produz forças muito maiores que a carga, em troca de amplitude e velocidade na mão. No dinamômetro, a almofada fica a cerca de 25 cm do cotovelo e empurra sempre perpendicularmente à alavanca.';
+const INTERPRET_COMMON='<b>Força–Ângulo:</b> o torque muscular varia com o braço de momento do bíceps (maior perto de 90°) e com o comprimento do músculo; o torque resistivo varia com a distância perpendicular da carga ao cotovelo. <b>Força–Velocidade (Hill):</b> na concêntrica a força cai de forma hiperbólica com a velocidade e a potência máxima ocorre perto de 30% da força isométrica e de 30% da velocidade máxima; na excêntrica a força sobe rapidamente até um limite de 1,4 vez a força isométrica neste modelo de esforço voluntário. O ganho varia com o comprimento, a velocidade e a amplitude do alongamento. <b>Padrão de disparo:</b> a relação força–frequência é sigmoide; o abalo isolado vale cerca de 15% do tétano; somação (tétano não fundido, 8–24 Hz) e tetania (tétano fundido, ≥ 25 Hz) elevam a força. <b>Com vara / sem vara:</b> o mesmo peso gera torques muito diferentes quando a distância ao eixo articular aumenta. <b>Vantagem mecânica:</b> braço de potência ÷ braço de resistência, ambos medidos perpendicularmente no ângulo atual; no bíceps o braço de potência vai de cerca de 1 a 4,5 cm e o da carga na mão chega a 33 cm (a 90°), por isso a vantagem costuma ser bem menor que 1: o músculo produz forças muito maiores que a carga, em troca de amplitude e velocidade na mão. No dinamômetro, a almofada fica a cerca de 25 cm do cotovelo e empurra sempre perpendicularmente à alavanca.';
 function setMode(next){
   mode=next;
   if(analysisIndex===2) fvMarkerInitialized = false;
@@ -1812,11 +1812,11 @@ function setMode(next){
   }else if(mode==='dynamic'){
     modeBadge.textContent='Modo atual: Dinâmica — diferencie concêntrica e excêntrica, além de comprimento–tensão, força–ângulo e força–velocidade.';
     eqMain.style.color='#2563eb';
-    interpretText.innerHTML='<b>Dinâmica:</b> o tipo de contração decorre do balanço de torques. Torque muscular maior que o resistivo: <b>concêntrica</b> (o músculo encurta e a força atua no sentido do movimento). Torques iguais: <b>isométrica</b>. Torque muscular menor, com ativação: <b>excêntrica</b> (o músculo alonga-se sob tensão e freia o movimento). Sem ativação, o segmento apenas cai: não há contração. Na descida controlada, o comando neural diminui para que o torque muscular fique um pouco abaixo do resistivo. <b>Comprimento–Tensão:</b> a flexão do cotovelo encurta o bíceps; perto do comprimento ótimo predomina a <span class="curve-active">força ativa</span>; acima dele cresce a <span class="curve-passive">tensão passiva</span>, que se soma na <span class="curve-total">força total</span>. '+INTERPRET_COMMON;
+    interpretText.innerHTML='<b>Dinâmica:</b> o músculo ativo pode encurtar (<b>concêntrica</b>), manter o comprimento (<b>isométrica</b>) ou alongar sob tensão (<b>excêntrica</b>). O torque resultante determina a aceleração. Torques equilibrados também permitem movimento a velocidade constante. O modelo aproxima a descida controlada reduzindo o comando neural. <b>Comprimento–Tensão:</b> a flexão do cotovelo encurta o bíceps; perto do comprimento ótimo predomina a <span class="curve-active">força ativa</span>; acima dele cresce a <span class="curve-passive">tensão passiva</span>, que se soma na <span class="curve-total">força total</span>. '+INTERPRET_COMMON;
   }else{
     modeBadge.textContent='Modo atual: Isocinética — a velocidade é imposta pelo dinamômetro e o torque é a resposta do músculo.';
     eqMain.style.color='#16a34a';
-    interpretText.innerHTML='<b>Isocinética:</b> o dinamômetro mantém a velocidade angular constante (faixa típica de 30 a 300 °/s) e oferece uma resistência que se acomoda ao esforço; por isso não há carga fixa. O torque medido é a resposta do músculo: na fase <b>concêntrica</b> ele cai com a velocidade (Hill); na fase <b>excêntrica</b> o dinamômetro alonga o músculo ativo e o torque é maior e varia pouco com a velocidade. A potência (torque × velocidade) cresce com a velocidade enquanto o torque não cai demais. Sem ativação, o torque muscular é nulo. '+INTERPRET_COMMON;
+    interpretText.innerHTML='<b>Isocinética:</b> o dinamômetro mantém a velocidade angular constante (faixa típica de 30 a 300 °/s) e oferece uma resistência que se acomoda ao esforço; por isso não há carga fixa. O torque medido é a resposta do músculo: na fase <b>concêntrica</b> ele cai com a velocidade (Hill); na fase <b>excêntrica</b> o dinamômetro alonga o músculo ativo e o torque é maior e varia pouco com a velocidade. A potência (torque × velocidade) cresce com a velocidade enquanto o torque não cai demais. Sem ativação, resta apenas o torque devido à tensão passiva, quando presente. '+INTERPRET_COMMON;
   }
   const conditionDynamicHint = document.getElementById('conditionDynamicHint');
   if(conditionDynamicHint){
@@ -1843,9 +1843,9 @@ function getFiringMeta(modeValue){
   if(modeValue==='tetanus') return {factor:1.00, label:'tétano fundido', hz:'(≥ 25 Hz)', short:'Tetania'};
   return {factor:0.60, label:'tétano não fundido', hz:'(8–24 Hz)', short:'Somação'};
 }
-// Hill: (F + a)(v + b) = (F0 + a)b, a/F0 = b/Vmáx = 0,25. Excêntrica: sobe rápido até platô ≈ 1,8 F0.
+// Hill: (F + a)(v + b) = (F0 + a)b, a/F0 = b/Vmáx = 0,25. Excêntrica: sobe rápido até limite ilustrativo de 1,4 F0 (Hahn, 2018, PMC6189274).
 const W_MAX = 1000;              // velocidade angular máxima sem carga (°/s), esquemática
-const K_HILL = 0.25, ECC_MAX = 1.8, ECC_K = 0.08;
+const K_HILL = 0.25, ECC_MAX = 1.4, ECC_K = 0.08;
 function fvConc(u){ u=clamp(u,0,1); return (1-u)/(1+u/K_HILL); }
 function fvEcc(u){ u=Math.max(0,u); return ECC_MAX-(ECC_MAX-1)/(1+u/ECC_K); }
 function fvSigned(u){ return u>=0 ? fvConc(u) : fvEcc(-u); }
@@ -1875,8 +1875,8 @@ function evaluateMotion(angle, phase){
   const vSel = Number(velocityRange.value);
   if(act < 0.005){
     if(mode==='iso'){ const sg = phase==='lower' ? -1 : 1; return {...base, type:'passiveIso', omega:sg*vSel, u:sg*vSel/W_MAX, F:fp}; }
-    const falling = angle > 0.5;
-    return {...base, type: falling ? 'passive' : 'rest', omega: falling ? -Math.max(150, vSel) : 0, u:0, F:fp};
+    const falling = angle > 0.5 && tr>fp*arm;
+    return {...base, type: falling ? 'passive' : 'rest', omega: falling ? -Math.max(150, vSel) : 0, u:falling ? -Math.max(150,vSel)/W_MAX : 0, F:fp};
   }
   if(mode==='iso'){
     const sg = phase==='lower' ? -1 : 1, u = sg*vSel/W_MAX;
@@ -1886,14 +1886,15 @@ function evaluateMotion(angle, phase){
   if(phase==='lower'){
     const u = vSel/W_MAX, need = tr/Math.max(1e-6,arm);
     // Descida controlada: o comando neural diminui e o músculo alonga-se ativo (a tensão passiva também freia).
-    if(fp >= 0.97*need) return {...base, type:'ecc', sub:'lowerPassive', omega:-vSel, u:-u, F:fp};
+    if(fp >= 0.97*need) return {...base, type:'passiveStretch', omega:-vSel, u:-u, F:fp};
     if(0.97*need <= force(-u)) return {...base, type:'ecc', sub:'lower', omega:-vSel, u:-u, F:0.97*need};
-    const u2 = Math.max(u, eccSpeed(tr/Math.max(1e-6,tIso)));
+    const u2 = Math.min(300/W_MAX, Math.max(u, eccSpeed((need-fp)/Math.max(1e-6,drive))));
     return {...base, type:'ecc', sub:'overload', omega:-Math.min(300,u2*W_MAX), u:-u2, F:force(-u2)};
   }
-  const ratio = tr/Math.max(1e-6,tIso);
+  // A curva de velocidade modula somente a força ativa. A passiva já contribui para o torque.
+  const ratio = (tr/Math.max(1e-6,arm)-fp)/Math.max(1e-6,drive);
   if(ratio > 1+ISO_TOL){
-    const u = eccSpeed(ratio);
+    const u = clamp(eccSpeed(ratio), 4/W_MAX, 300/W_MAX);
     return {...base, type:'ecc', sub:'overload', omega:-Math.min(300,Math.max(4,u*W_MAX)), u:-u, F:force(-u)};
   }
   // Isométrica: a força produzida é a necessária para equilibrar a carga; a capacidade aparece à parte.
@@ -1937,7 +1938,7 @@ function computeState(){
   const resistiveTorquePct = m.tr*100;
   const externalDemand = resistiveTorquePct;
   const torque = muscularTorque;
-  const power = Math.max(0, m.F*m.u)/P_MAX_REF*100;
+  const power = Math.max(0, active*m.u)/P_MAX_REF;
   const dynVelocity = m.omega;
   const motionType = m.type;
   // Braços perpendiculares no ângulo atual. No dinamômetro, a almofada fica a 25 cm do cotovelo (perto do punho)
@@ -1962,14 +1963,13 @@ function computeState(){
       : FW('Torque')+N(` produzido (${tm}) ≈ torque resistivo (${trs}): há `)+FW('força')+N(` sem deslocamento angular. Torque isométrico disponível: ${tav}.`),
     ecc: mode==='iso'
       ? N('O dinamômetro alonga o músculo ativo à velocidade imposta; o ')+FW('torque')+N(' excêntrico é maior e mais estável que o concêntrico.')
-      : m.sub==='lowerPassive'
-        ? N(`Descida controlada com ativação mínima: o músculo alongado já tem tensão passiva (${tm}) próxima do torque resistivo (${trs}) e alonga-se freando o `)+MW('movimento')+N('.')
       : m.sub==='overload'
         ? FW('Torque')+N(` isométrico disponível (${tav}) &lt; torque resistivo (${trs}), com ativação: o músculo alonga-se sob tensão; o torque excêntrico (${tm}) freia o `)+MW('movimento')+N('.')
         : N(`Descida controlada: o comando neural diminui e o torque produzido (${tm}) fica abaixo do resistivo (${trs}); o músculo alonga-se ativo e a `)+FW('força')+N(' freia o ')+MW('movimento')+N(`. Disponível: ${tav}.`),
     passive: N('Sem ativação: não há ')+FW('força')+N(' ativa e o segmento cai pela ação da gravidade (não é contração excêntrica).'),
-    rest: N('Sem ativação e sem torque resistivo: o segmento permanece pendente, sem contração.'),
-    passiveIso: N('Sem ativação: o dinamômetro move o segmento e o ')+FW('torque')+N(' muscular é nulo.')
+    rest: N(m.fp>0?'Sem ativação, a tensão passiva resiste à queda. Assume-se apoio para manter a posição.':'Sem ativação e sem torque resistivo, o segmento permanece pendente.'),
+    passiveStretch: N('A tensão passiva já resiste à descida. O modelo supõe auxílio externo para alongar o bíceps sem força ativa.'),
+    passiveIso: N('O dinamômetro move o segmento. O torque ativo é zero. Torque passivo de '+tm+'% da referência.')
   };
   const condition = cond[motionType];
 
@@ -2194,26 +2194,27 @@ function drawAnalysisGraph(s){
   }else if(s.analysis===2){
     [-1,-0.5,0,0.5,1].forEach(val=>ctx.fillText(fmt1(val).replace(',0',''), xMap((val+1)/2), bottom+19));
   }else{
-    [0.7,0.8,0.9,1.0,1.1,1.2,1.3].forEach((val, i)=>ctx.fillText(fmt1(val), xMap(i/6), bottom+19));
+    [0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3].forEach((val, i)=>ctx.fillText(fmt1(val), xMap(i/7), bottom+19));
   }
   ctx.restore();
 
   const phase = currentPhase();
-  const ff = s.firingFactor, act = s.act;
+  // Na sustentação e na descida controlada, a força empregada pode ser menor do que a disponível.
+  const ff = s.firingFactor, act = clamp((s.active/100)/Math.max(1e-8,ff*flCurve(s.effectiveLength)*fvSigned(s.uSigned)),0,s.act);
   // Capacidade ativa isométrica no ângulo atual (fração de F₀).
   const driveHere = act*ff*flCurve(s.effectiveLength);
   const passHere = fpCurve(s.effectiveLength);
   function curveA(u){ // curva principal
-    if(s.analysis===0){ const L=0.7+0.6*u; return (act*ff*flCurve(L)*fvSigned(s.uSigned) + fpCurve(L))*100; }
+    if(s.analysis===0){ const L=0.6+0.7*u; return (act*ff*flCurve(L)*fvSigned(s.uSigned) + fpCurve(L))*100; }
     if(s.analysis===1){ const ang=150*u; const L=lengthAt(ang); return (act*ff*flCurve(L)*fvSigned(s.uSigned) + fpCurve(L))*bicepsArmCm(ang)/D_M90*100; }
     const v=u*2-1; return (driveHere*fvSigned(v) + passHere)*100;
   }
   function curveB(u){ // curva secundária
-    if(s.analysis===0){ const L=0.7+0.6*u; return fpCurve(L)*100; }
+    if(s.analysis===0){ const L=0.6+0.7*u; return fpCurve(L)*100; }
     if(s.analysis===1){ return mode==='iso' ? null : resistiveTorque(150*u)*100; }
     const v=u*2-1; if(v<0) return null; return driveHere*fvConc(v)*v/P_MAX_REF*100;
   }
-  function activeVal(u){ const L=0.7+0.6*u; return act*ff*flCurve(L)*fvSigned(s.uSigned)*100; }
+  function activeVal(u){ const L=0.6+0.7*u; return act*ff*flCurve(L)*fvSigned(s.uSigned)*100; }
 
   const pts=f=>{ const out=[]; for(let i=0;i<=180;i++){ const u=i/180, y=f(u); if(y!==null) out.push([xMap(u), yMap(y)]); } return out; };
   const colorA = s.analysis===1 ? '#8cc9ee' : '#e0edf5';
@@ -2223,7 +2224,7 @@ function drawAnalysisGraph(s){
   const ptsB = pts(curveB); if(ptsB.length) drawCurveTubeLocal(ctx, ptsB, colorB);
 
   if(s.analysis===0){
-    const u = clamp((s.effectiveLength-0.7)/0.6,0,1), px = xMap(u);
+    const u = clamp((s.effectiveLength-0.6)/0.7,0,1), px = xMap(u);
     drawSphereMarker(ctx, px, yMap(activeVal(u)), 7.5, '#70bcff', '#285b7a');
     drawSphereMarker(ctx, px, yMap(curveB(u)), 7.5, colorB, '#625079');
     drawSphereMarker(ctx, px, yMap(s.totalForce), 9.5, colorA, '#456273');
@@ -2387,7 +2388,7 @@ function drawIntegratedAnimation(s){
   if(mode==='static'){
     ctx.fillStyle='#2563eb';
     ctx.font='bold 16px Arial';
-    ctx.fillText('A tensão aumenta, mas o segmento permanece praticamente parado', 212, 78);
+    ctx.fillText(s.motionType==='iso'?'A carga é sustentada sem deslocamento angular':s.dynVelocity<0?'Não foi possível sustentar a carga. O segmento desce.':'O segmento está parado, sem força ativa.', 212, 78);
     ctx.fillStyle='#cadce8';
     ctx.font='14px Arial';
     ctx.fillText('A contração estática ajuda a separar produção de força e movimento observável.', 44, 104);
@@ -2398,19 +2399,19 @@ function drawIntegratedAnimation(s){
       ecc:'Na excêntrica, a força muscular atua no sentido oposto ao movimento',
       iso:'Na isométrica, o torque muscular iguala o resistivo: não há movimento',
       passive:'Sem ativação não há contração: o segmento cai pela gravidade',
-      rest:'Sem ativação não há contração: o segmento permanece pendente',
+      rest:'Sem ativação, não há contração ativa do bíceps',
       passiveStretch:'Na extensão, o bíceps alongado é estirado passivamente (sem contração)'}[s.motionType] || '';
     ctx.fillText(central, 212, 78);
     ctx.fillStyle='#cadce8';
     ctx.font='14px Arial';
-    ctx.fillText('O tipo de contração decorre do balanço entre torque muscular e torque resistivo.', 44, 104);
+    ctx.fillText('A ação depende de como varia o comprimento do músculo ativo.', 44, 104);
   }else{
     ctx.fillStyle='#16a34a';
     ctx.font='bold 16px Arial';
     ctx.fillText('A velocidade é imposta; o torque é a resposta do músculo (concêntrico cai com v)', 212, 78);
     ctx.fillStyle='#cadce8';
     ctx.font='14px Arial';
-    ctx.fillText('A aplicação é clínica e esportiva: torque e potência são as saídas principais.', 44, 104);
+    ctx.fillText('Velocidade prescrita em graus por segundo e torque em porcentagem da referência.', 44, 104);
   }
 
   const shoulder={x:105,y:395};
@@ -2696,7 +2697,7 @@ function applyPresetInterpretation(name){
     exercicio: '<b>Exercício intenso:</b> ativação quase máxima e tétano fundido com carga elevada. O torque muscular supera o resistivo na subida (concêntrica), mas a velocidade possível é menor do que com cargas leves, como prevê a relação força–velocidade. Na descida, a mesma carga é controlada com menos ativação, porque a força excêntrica disponível é maior.',
     fadiga: '<b>Fadiga:</b> a ativação e a frequência de disparo caem e a capacidade periférica diminui. Com a mesma carga, o torque muscular aproxima-se do resistivo: a elevação fica lenta e pode parar num ângulo em que os torques se igualam (isométrica). É o ponto de falha da série.',
     potencia: '<b>Potência:</b> carga moderada e alta velocidade angular. A potência (força × velocidade) é máxima perto de 30% da força isométrica e de 30% da velocidade máxima; acima disso a força cai demais e, abaixo, a velocidade é pequena. É a faixa usada em gestos rápidos e no treino de potência.',
-    forcaMax: '<b>Força máxima:</b> ativação máxima, tétano fundido, comprimento próximo do ótimo e carga alta em baixa velocidade. A força concêntrica aproxima-se da isométrica máxima e a velocidade é pequena; na descida controlada a força excêntrica pode superar a isométrica (até cerca de 1,5–1,8 F₀).',
+    forcaMax: '<b>Força máxima:</b> ativação máxima, tétano fundido, comprimento próximo do ótimo e carga alta em baixa velocidade. A força concêntrica aproxima-se da isométrica máxima e a velocidade é pequena; na descida controlada a força excêntrica pode superar a isométrica (limite do modelo de 1,4 F₀).',
     reabilitacao: '<b>Reabilitação inicial:</b> baixa ativação, carga leve e velocidade controlada. O torque exigido é uma fração pequena da capacidade, o que permite movimento concêntrico e excêntrico com baixa sobrecarga, adequado às fases iniciais de recuperação.',
   };
   if(presetTexts[name]){
@@ -2740,7 +2741,7 @@ function applyPreset(name){
 // Movimento: a velocidade angular vem do balanço de torques (Hill); a animação apenas a comprime visualmente.
 let holdClock = 0;
 function visualSpeed(omega){ return Math.sign(omega)*1.5*Math.pow(Math.abs(omega),0.8); }
-function staticHoldAngle(){ return Math.min(90, Number(angleRange.value)); }
+function staticHoldAngle(){ return Number(angleRange.value); }
 function loop(ts){
   if(!running) return;
   if(!lastTs) lastTs=ts;

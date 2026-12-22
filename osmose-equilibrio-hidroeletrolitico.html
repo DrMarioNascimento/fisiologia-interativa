@@ -344,7 +344,7 @@ box-shadow:inset 0 2px 1px #ffffff35,inset 2px 0 3px #ffffff0d,inset -2px 0 4px 
       </table>
       <div class="eq">
     <div style="text-align: justify;">
-    <div><b style="color:var(--osm);">Osmolalidade (medida):</b> <code>Osm = φ·Σ íons + glicose + ureia + outros</code> — todas as partículas por kg de água; eletrólitos com coeficiente osmótico φ ≈ 0,93. Basal: 290 mOsm/kg H₂O em todos os compartimentos.</div>
+    <div><b style="color:var(--osm);">Osmolalidade total simulada:</b> <code>Osm = φ·Σ íons + glicose + ureia + outros</code> — todas as partículas por kg de água; eletrólitos com coeficiente osmótico φ ≈ 0,93. Basal: 290 mOsm/kg H₂O em todos os compartimentos.</div>
     <div style="margin-top:6px;"><b style="color:var(--tonicity);">Tonicidade (osmolalidade efetiva):</b> <code>Σ σ·φ·C</code> — só os solutos impermeantes (σ = 1). A ureia atravessa a membrana (σ ≈ 0): eleva a osmolalidade, mas não a tonicidade.</div>
     <div style="margin-top:6px;"><b style="color:var(--osm);">Osmolalidade calculada do plasma:</b> <code>2·Na⁺ + glicose + ureia</code> (mmol/L). Em mg/dL: <code>2·Na⁺ + glicose/18 + BUN/2,8</code> (ou ureia/6).</div>
     <div style="margin-top:6px;"><b style="color:var(--pressure);">Pressão osmótica:</b> <code>π ≈ 19,3 mmHg por mOsm/kg</code> (37 °C). Um gradiente efetivo de apenas 1 mOsm/kg equivale a ~19 mmHg; a pressão oncótica do plasma (~25–28 mmHg) corresponde a pouco mais de 1 mOsm/kg de proteínas.</div>
@@ -369,7 +369,7 @@ box-shadow:inset 0 2px 1px #ffffff35,inset 2px 0 3px #ffffff0d,inset -2px 0 4px 
 
       <section class="perm-section" aria-labelledby="permTitle">
         <h2 id="permTitle">Ajustes da membrana</h2>
-        <p class="perm-intro">A água sempre atravessa. Selecione os solutos que também atravessam a membrana celular (a ureia atravessa; Na⁺ e K⁺ são mantidos pela Na⁺/K⁺-ATPase).</p>
+        <p class="perm-intro">A água atravessa a membrana, exceto no modo de paredes rígidas. Selecione os solutos permeantes. A configuração inicial representa a ureia como permeante e os gradientes de Na⁺ e K⁺ como mantidos pela Na⁺/K⁺-ATPase.</p>
         <div class="perm-toggles" id="permToggles"></div>
       </section>
 
@@ -391,10 +391,10 @@ box-shadow:inset 0 2px 1px #ffffff35,inset 2px 0 3px #ffffff0d,inset -2px 0 4px 
         <summary>Como interpretar</summary>
         <div>
 <p style="text-align: justify;">
-    <b style="color:var(--accent-2);">Compartimentos:</b> LIC = 28 L e LEC = 14 L (plasma 3,5 L + interstício 10,5 L) de um adulto de 70 kg, com ACT de 42 L; os volumes estão em escala real. Cada cenário aplica o distúrbio ao LEC; a simulação mostra a água cruzando a membrana celular.
-    <b style="color:var(--osm);">1. Osmolalidade × tonicidade:</b> a osmolalidade conta todas as partículas; a tonicidade conta só as que não atravessam a membrana. Só a tonicidade move água entre LIC e LEC.
-    <b style="color:var(--tonicity);">2. Ureia:</b> no cenário “Ureia elevada”, a osmolalidade medida sobe, mas a ureia se distribui na água total e o volume celular não muda.
-    <b style="color:var(--accent-2);">3. SG 5%:</b> isosmótico na bolsa, mas a glicose é metabolizada e sobra água livre, que entra nas células. Desligue “Glicose metabolizada” para comparar.
+    <b style="color:var(--accent-2);">Compartimentos:</b> LIC = 28 L e LEC = 14 L (plasma 3,5 L + interstício 10,5 L) de um adulto de 70 kg, com ACT de 42 L; os volumes são referências didáticas para explorar a osmose. Os cenários de infusão não orientam condutas clínicas. Ajustes independentes de íons exploram o efeito osmótico sem garantir eletroneutralidade. Cada cenário aplica o distúrbio ao LEC; a simulação mostra a água cruzando a membrana celular.
+    <b style="color:var(--osm);">1. Osmolalidade × tonicidade:</b> a osmolalidade conta todas as partículas; a tonicidade conta só as que não atravessam a membrana. Neste modelo, a diferença de tonicidade determina o fluxo de água entre LIC e LEC.
+    <b style="color:var(--tonicity);">2. Ureia:</b> no cenário “Ureia elevada”, a osmolalidade total sobe, mas a ureia se distribui na água total e o volume celular não muda.
+    <b style="color:var(--accent-2);">3. SG 5%:</b> aproximadamente isosmótico na bolsa, mas a glicose é metabolizada e sobra água livre, que entra nas células. Desligue “Glicose metabolizada” para comparar.
     <b style="color:var(--tonicity);">4. Paredes rígidas:</b> o volume não muda; em seu lugar surge a diferença de pressão osmótica efetiva (Δπ).
     <b style="color:var(--osm);">Outros osmóis:</b> no LIC, ânions orgânicos impermeantes (proteínas, fosfatos orgânicos); no LEC, Ca²⁺, Mg²⁺, fosfato, sulfato, ânions orgânicos e proteínas.
 </p>
@@ -559,7 +559,7 @@ const SCENARIOS = {
   ureia: {
     label:"Ureia elevada",
     build(st){ addSolute(st.B, "ureia", 35 * REF.LEC_L); },
-    note:()=>"A ureia do LEC sobe de 5 para 40 mmol/L. A osmolalidade medida do LEC aumenta, mas a ureia atravessa a membrana celular (osmol ineficaz): ela se distribui na água total e o volume celular não muda."
+    note:()=>"A ureia do LEC sobe de 5 para 40 mmol/L. A osmolalidade total do LEC aumenta, mas a ureia atravessa a membrana celular (osmol ineficaz): ela se distribui na água total e o volume celular não muda."
   },
   nacl09: {
     label:"Infusão NaCl 0,9%",
@@ -569,7 +569,7 @@ const SCENARIOS = {
   sg5: {
     label:"Infusão SG 5%",
     build(st){ addSolution(st.B, "sg5", 1); }, metab:true,
-    note:()=>"Infusão de 1 L de SG 5% (278 mOsm/L): isosmótico na bolsa, mas a glicose é captada e metabolizada (CO₂ + H₂O). Sobra água livre: o LEC fica hipotônico e a água entra nas células, que incham."
+    note:()=>"Infusão de 1 L de SG 5% (278 mOsm/L): aproximadamente isosmótico na bolsa, mas a glicose é captada e metabolizada (CO₂ + H₂O). Sobra água livre: o LEC fica hipotônico e a água entra nas células, que incham."
   },
   reidratacao: {
     label:"Reidratação",
@@ -583,8 +583,8 @@ const SCENARIOS = {
       const base = `Desidratação prévia (−2 L de água, já redistribuída: células retraídas, Na⁺ ~149 mmol/L) + ${v} L de ${s.nome} misturados ao LEC. `;
       if(opt.sol==="nacl09") return base + "O NaCl 0,9% é isotônico ao plasma normal e hipotônico só em relação ao LEC concentrado: expande o LEC, mas quase não devolve água às células. O déficit de água livre persiste.";
       if(opt.sol==="nacl3")  return base + "O NaCl 3% agrava a hipertonia: retira ainda mais água das células (reposição inadequada para déficit de água).";
-      if(opt.sol==="sg5")    return base + "O SG 5% chega isosmótico, mas a glicose é metabolizada e sobra água livre: a tonicidade cai e as células recuperam volume.";
-      return base + "A água pura é hipotônica: dilui o LEC e reidrata as células (por via venosa, só seria usada como SG 5%, para evitar hemólise).";
+      if(opt.sol==="sg5")    return base + "O SG 5% chega aproximadamente isosmótico, mas a glicose é metabolizada e sobra água livre: a tonicidade cai e as células recuperam volume.";
+      return base + "A ingestão de água dilui o LEC e favorece a reidratação das células. O cenário representa água absorvida pelo intestino.";
     }
   },
 };
@@ -694,6 +694,12 @@ function tick(){
   const sub = 6, dt = speed / 360;        // velocidade 1× ≈ 1 s de modelo por segundo
   for(let s=0; s<sub; s++) step(dt);
   render();
+  if(!rigidWalls && (state.A.V<=minV && osmEfetiva(state.A)<osmEfetiva(state.B) || state.B.V<=minV && osmEfetiva(state.B)<osmEfetiva(state.A))){
+    running=false;
+    setPlayLabel("▶ Iniciar");
+    setStatus("Limite de volume de 1 L atingido. O gradiente persiste. A simulação foi pausada antes do equilíbrio.");
+    return;
+  }
   if((++frameCount % 15) === 0) setStatus("Simulando... " + tonicityText());
   if(atEquilibrium()){
     running = false;
@@ -710,20 +716,19 @@ function tick(){
 function tonicityText(){
   const eA = osmEfetiva(state.A), eB = osmEfetiva(state.B);
   const diff = eB - eA;
-  let rel;
-  if(Math.abs(diff) < 0.5) rel = `LEC e LIC com a mesma tonicidade (${fmt(eB,0)} mOsm/kg): <b>isotônicos</b>, sem fluxo líquido de água.`;
-  else if(diff > 0) rel = `O LEC está <b>hipertônico</b> em relação ao LIC (${fmt(eB,0)} × ${fmt(eA,0)} mOsm/kg efetivos) → a água <b>sai das células</b> (retração celular).`;
-  else rel = `O LEC está <b>hipotônico</b> em relação ao LIC (${fmt(eB,0)} × ${fmt(eA,0)} mOsm/kg efetivos) → a água <b>entra nas células</b> (edema celular).`;
-  // Glicose excedente em metabolização: o LEC pode estar isosmótico agora, mas cada
-  // mmol metabolizado deixa água livre → hipotonicidade progressiva.
-  const excLEC = conc(state.B,"glic") - REF.LEC.glic;
-  if(metabGlic && excLEC > 0.5){
-    // tonicidade final esperada: osmóis efetivos restantes / água total
-    const eAfter = (eA*state.A.V + (eB - excLEC)*state.B.V) / (state.A.V + state.B.V);
-    const agora = Math.abs(diff) < 0.5 ? "isosmótico (≈ isotônico) ao LIC neste momento" : (diff > 0 ? "hipertônico ao LIC neste momento" : "hipotônico ao LIC neste momento");
-    rel = `Glicose excedente no LEC: ${fmt(excLEC,1)} mmol/L. O LEC está ${agora} (${fmt(eB,0)} × ${fmt(eA,0)} mOsm/kg efetivos)${diff < -0.5 ? "; além disso," : ", mas"} a glicose está sendo metabolizada (CO₂ + H₂O) e deixa água livre: o LEC ${diff < -0.5 ? "fica ainda mais" : "fica"} <b>hipotônico</b> e a água <b>entra nas células</b> até a tonicidade cair para ~${fmt(eAfter,0)} mOsm/kg.`;
+  if(rigidWalls) {
+    const direcao = Math.abs(diff)<0.05 ? "Tonicidades semelhantes" : diff>0 ? "LEC hipertônico" : "LEC hipotônico";
+    return `<b>Paredes rígidas.</b> ${direcao}. Os volumes permanecem fixos. A diferença de pressão osmótica efetiva é Δπ = ${fmt(piMmHg(Math.abs(diff)),1)} mmHg.`;
   }
-  if(rigidWalls && Math.abs(diff) >= 0.5) rel += ` Com paredes rígidas, o volume não muda e o gradiente aparece como Δπ = ${fmt(piMmHg(Math.abs(diff)),0)} mmHg.`;
+  let rel;
+  if(Math.abs(diff) < 0.05) rel = `LEC e LIC praticamente <b>isotônicos</b> (${fmt(eB,1)} mOsm/kg). O fluxo líquido de água é desprezível.`;
+  else if(diff > 0) rel = `O LEC está <b>hipertônico</b> em relação ao LIC (${fmt(eB,1)} × ${fmt(eA,1)} mOsm/kg efetivos) → a água <b>sai das células</b> (retração celular).`;
+  else rel = `O LEC está <b>hipotônico</b> em relação ao LIC (${fmt(eB,1)} × ${fmt(eA,1)} mOsm/kg efetivos) → a água <b>entra nas células</b> (edema celular).`;
+  if(metabGlic && conc(state.B,"glic") - REF.LEC.glic > 0.5){
+    rel += isPerm("glic")
+      ? " A glicose permeante contribui para a osmolalidade total e foi excluída da tonicidade."
+      : " A captação e o metabolismo da glicose reduzem sua contribuição à tonicidade do LEC. A direção da água depende dos osmóis efetivos restantes.";
+  }
   return rel;
 }
 function equilibriumSummary(){
@@ -931,7 +936,7 @@ function updateReadout(){
   row("var(--osm)", "<b>Osmolalidade total (mOsm/kg H₂O)</b>", `<b>${fmt(osmTotal(A),1)}</b>`, `<b>${fmt(osmTotal(B),1)}</b>`);
   row("var(--tonicity)", "<b>Tonicidade — osmóis efetivos (mOsm/kg)</b>", `<b>${fmt(osmEfetiva(A),1)}</b>`, `<b>${fmt(osmEfetiva(B),1)}</b>`);
   row("var(--pressure)", "π osmótica efetiva (mmHg)", fmt(piMmHg(osmEfetiva(A)),0), fmt(piMmHg(osmEfetiva(B)),0));
-  row("var(--osm)", "Osm calculada 2·Na⁺ + glicose + ureia (mmol/L)", "—", fmt(osmCalculada(B),0));
+  row("var(--osm)", "Osmolalidade estimada do LEC (mOsm/kg) ≈ 2·Na⁺ + glicose + ureia", "—", fmt(osmCalculada(B),0));
 
   document.getElementById("readoutBody").innerHTML = rows.join("");
 }
@@ -970,6 +975,7 @@ function fieldHTML(side, k, name, unit, value, min, max, stepv, color){
 }
 
 function onControlChange(e){
+  if(running){ running=false; setPlayLabel("▶ Iniciar"); }
   const side = e.target.dataset.side;
   const k = e.target.dataset.key;
   const v = parseFloat(e.target.value);
@@ -1130,4 +1136,4 @@ loadScenario("iso");
 })();
 </script>
 <script src="osmose-visual.js?v=20260908"></script></body>
-</html>
+</html>

@@ -10,7 +10,7 @@
                                 
  
 
-import { scenarioState } from './thyroid-model.js?v=20261019-evidence2';
+import { scenarioState, HHT_INPUTS } from './thyroid-model.js?v=20261222-fidelidade';
 const chronicThyroid = scenarioState({ params: { thyroidFn: 0.15 }, established: true });
 const chronicPatch = { thyroid: chronicThyroid, trh: chronicThyroid.trh, tsh: chronicThyroid.tsh, t4: chronicThyroid.t4, t3: chronicThyroid.t3, goiter: 0.15 * chronicThyroid.growth };
 export const SCENARIOS             = [
@@ -41,15 +41,15 @@ export const SCENARIOS             = [
     id: 'graves',
     name: 'Doença de Graves',
     axis: 'tireoide',
-    description: 'Anticorpos TRAb estimulam o receptor de TSH de forma autônoma.',
-    params: { trab: 2.5 },
+    description: 'Anticorpos estimulantes ativam o receptor de TSH. O estímulo inicial de 2,5 unidades equivale a 250% no módulo de aprofundamento.',
+    params: { trab: HHT_INPUTS.stimulatingTRAb },
   },
   {
     id: 'graves-mmi',
     name: 'Graves + metimazol',
     axis: 'tireoide',
     description: 'O metimazol inibe a tireoperoxidase (TPO), reduzindo a síntese hormonal.',
-    params: { trab: 2.5, methimazole: 0.6 },
+    params: { trab: HHT_INPUTS.stimulatingTRAb, methimazole: 0.6 },
   },
   {
     id: 'iodo',
@@ -62,15 +62,15 @@ export const SCENARIOS             = [
     id: 'levo-excesso',
     name: 'Tireotoxicose factícia',
     axis: 'tireoide',
-    description: 'Excesso de levotiroxina exógena suprime TRH, TSH e a própria tireoide.',
-    params: { levothyroxine: 2.2 },
+    description: 'O aporte externo de T4 equivale a 200% da entrada basal. O aumento dos hormônios circulantes reduz o TRH, o TSH e a secreção tireoidiana.',
+    params: { levothyroxine: HHT_INPUTS.excessT4 },
   },
   {
     id: 'central',
     name: 'Hipotireoidismo central',
     axis: 'tireoide',
-    description: 'Falha dos tireotrofos: T4 baixo com TSH inapropriadamente normal/baixo.',
-    params: { thyrotropeFn: 0.03 },
+    description: 'A função dos tireotrofos cai para 5% no início do experimento. O T4 diminui sem uma elevação compensatória adequada do TSH.',
+    params: { thyrotropeFn: HHT_INPUTS.thyrotropeFunction },
   },
   {
     id: 'eutireoidiano-doente',

@@ -361,7 +361,7 @@
   <div class="topbar">
     <div class="title">
       <h1>Transporte ativo secundário — SGLT / Na⁺-glicose</h1>
-      <p class="subtitle">Animação tridimensional do gradiente de Na⁺, da Na⁺/K⁺ ATPase e do cotransporte Na⁺ + glicose através da membrana.</p>
+      <p class="subtitle">No epitélio, o SGLT traz Na⁺ e glicose do lúmen pela face apical. Na face basolateral, a Na⁺/K⁺-ATPase mantém o gradiente e a glicose pode sair por GLUT.</p>
     </div>
     <div class="controls">
     <button id="playBtn">⏵ Reproduzir</button>
@@ -405,7 +405,7 @@
   </div>
 
   <div class="timeline">
-    <div class="timeline-title">Linha temporal do mecanismo</div>
+    <div class="timeline-title">Etapas de referência do mecanismo</div>
     <div class="timeline-row" id="timelineRow">
       <div class="timeline-step" data-timeline="0">ATPase expulsa Na⁺</div>
       <div class="timeline-step" data-timeline="1">Gradiente de Na⁺ se estabelece</div>
@@ -437,7 +437,7 @@
     <b>Hipóxia / Isquemia:</b> a queda do <span class="ion-atp">ATP</span> compromete a <span class="ion-atp">ATP</span>ase, colapsa progressivamente o gradiente de <span class="ion-na">Na⁺</span> e reduz intensamente o simporte de <span class="ion-glucose">glicose</span>.
     <b>Inibidor de SGLT2 (gliflozina):</b> bloqueia seletivamente o <span class="ion-sglt">SGLT2</span>; a <span class="ion-atp">ATP</span>ase permanece ativa, mas a reabsorção de <span class="ion-glucose">glicose</span> no início do túbulo proximal cai e surge glicosúria mesmo com glicemia normal. O <span class="ion-sglt">SGLT1</span> quase não é afetado e compensa parte da reabsorção.
     <b>Hiperglicemia:</b> o <span class="ion-sglt">SGLT</span> não depende de insulina. Com a glicemia elevada, a carga filtrada (TFG × glicemia) aumenta e a reabsorção cresce até o transporte máximo (Tmáx ≈ 375 mg/min). A glicosúria começa no limiar renal (~180 mg/dL), antes de a carga alcançar o Tmáx, por causa do <i>splay</i>: os néfrons são heterogêneos e saturam em cargas diferentes, e a reabsorção total se aproxima do Tmáx de forma gradual.
-    <b>Modelo:</b> fluxo relativo = disponibilidade do transportador × força motriz do <span class="ion-na">Na⁺</span> × [<span class="ion-glucose">glicose</span>]/(Km + [<span class="ion-glucose">glicose</span>]); valores semiquantitativos para fins didáticos.
+    <b>Modelo:</b> fluxo relativo = disponibilidade do transportador × força motriz do <span class="ion-na">Na⁺</span> × [<span class="ion-glucose">glicose</span>]/(Km + [<span class="ion-glucose">glicose</span>]); valores semiquantitativos para fins didáticos. Os fluxos percentuais de cada isoforma têm máximos próprios. Ao reiniciar, o gradiente assume o equilíbrio do cenário selecionado.
     <div class="signature">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</div>
   </div>
 </div>
@@ -529,7 +529,7 @@ const MembraneArt=(()=>{
     return sc.avail[isoKey] * naDrive(G, iso.na) * S / (iso.km + S);
   }
   const pumpActivity = () => atpaseToggle.checked ? getScenarioConfig().atpase : 0;
-  const gradientTarget = () => Math.max(3, Number(gradientSlider.value) * pumpActivity());
+  const gradientTarget = () => Number(gradientSlider.value) * pumpActivity();
 
   // Rim: carga filtrada = TFG × glicemia. Reabsorção completa até o limiar renal (~180 mg/dL);
   // acima dele, "splay" (néfrons heterogêneos saturam em cargas diferentes) até atingir o Tmáx.
@@ -594,14 +594,14 @@ const MembraneArt=(()=>{
      event:"Translocação", eventDesc:"A proteína muda de forma e leva Na⁺ e glicose para o interior celular."},
     {name:"Entrada no citosol", start:521, end:660, color:"#E31A1C",
      phase:"Entrada celular", phaseDesc:"Na⁺ e glicose são liberados no citosol; a glicose entra contra seu gradiente graças ao acoplamento com Na⁺.",
-     energy:"Transporte ativo secundário", energyDesc:"A glicose sobe “indiretamente” às custas da energia do gradiente criado pela ATPase.",
+     energy:"Transporte ativo secundário", energyDesc:"O gradiente criado pela ATPase permite concentrar glicose na célula.",
      event:"Na⁺ + glicose entram", eventDesc:"O ciclo termina com liberação no citosol e o transportador pronto para reiniciar."},
   ];
 
   const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
   const lerp = (a,b,t)=>a+(b-a)*t;
   const ease = t => -(Math.cos(Math.PI * clamp(t,0,1)) - 1) / 2;
-  const curStage = ()=>stages.find(s=>frame>=s.start && frame<=s.end) || stages[stages.length-1];
+  const curStage = ()=>stages.find(s=>frame<=s.end) || stages[stages.length-1];
   const progressIn = (a,b)=>ease((frame-a)/(b-a));
   const fmt = (v, d=0) => v.toFixed(d).replace('.', ',');
 
@@ -647,12 +647,24 @@ const MembraneArt=(()=>{
       phaseDesc = 'Inibida pelo digitálico, a Na⁺/K⁺ ATPase extrui menos Na⁺ (1 ATP para 3 Na⁺ e 2 K⁺ por ciclo).'; energyDesc = 'Menos ciclos da bomba: menos ATP consumido e gradiente menor.';
     }
 
+    let event = st.event;
+    if (!atpaseToggle.checked) {
+      if (idx === 0) event = 'Sem extrusão pela bomba';
+      if (G < 0.05) {
+        phase = 'Gradiente dissipado';
+        phaseDesc = 'Sem a Na⁺/K⁺-ATPase, o gradiente de Na⁺ chegou a zero no modelo.';
+        energy = 'Sem força motriz';
+        energyDesc = 'O SGLT depende do gradiente eletroquímico de Na⁺.';
+        event = 'Simporte interrompido';
+        eventDesc = 'O fluxo acoplado chegou a zero. Reative a bomba e reproduza para recuperar o gradiente.';
+      }
+    }
     phaseText.innerHTML = semanticHTML(phase + `<small>${phaseDesc}</small>`);
     energyText.innerHTML = semanticHTML(energy + `<small>${energyDesc}</small>`);
-    eventText.innerHTML = semanticHTML(st.event + `<small>${eventDesc}</small>`);
+    eventText.innerHTML = semanticHTML(event + `<small>${eventDesc}</small>`);
     document.documentElement.style.setProperty('--phaseColor', st.color);
     timelineSteps.forEach((el, idx)=>{
-      if (idx === stages.indexOf(st)) el.classList.add('active');
+      if (idx === stages.indexOf(st) && G >= 0.05) el.classList.add('active');
       else el.classList.remove('active');
     });
     graphCanvas.dataset.gradient = G.toFixed(1);
@@ -689,7 +701,11 @@ const MembraneArt=(()=>{
     ctx.closePath();
   }
 
-  function drawBilayer(){MembraneArt.bilayer(sctx,90,263,740,134);}
+  function drawBilayer(){
+    // Faces de uma mesma célula, justapostas com o citosol abaixo.
+    MembraneArt.bilayer(sctx,90,263,320,134);
+    MembraneArt.bilayer(sctx,480,263,350,134);
+  }
 
   function naBall(x, y, r=15, font='bold 12px Inter, Arial'){
     sphere(sctx, x, y, r, '#70bcff', '#8fc5ff');
@@ -712,13 +728,13 @@ const MembraneArt=(()=>{
 
     MembraneArt.protein(sctx,bodyX,bodyY,bodyW,266,'#ff9b42',e12,true);
     if (energyToggle.checked && on){
-      const approach = Math.min(cyc / 0.42, 1);
-      const convert = clamp((cyc - 0.42) / 0.16, 0, 1);
+      const approach = Math.min(cyc / 0.15, 1);
+      const convert = clamp((cyc - 0.15) / 0.12, 0, 1);
       const fadeOut = clamp((cyc - 0.78) / 0.22, 0, 1);
       const vis = 0.35 + 0.65 * A;
 
-      const atpX = lerp(-96, -50, approach);
-      const atpY = lerp(18, 38, approach);
+      const atpX = lerp(-92, -57, approach);
+      const atpY = lerp(195, 148, approach);
       const alphaATP = (1 - convert * 0.85 - fadeOut * 0.15) * vis;
       if (alphaATP > 0.03){
         sctx.save();
@@ -731,7 +747,7 @@ const MembraneArt=(()=>{
 
       const adpAppear = convert;
       const adpX = lerp(-50, -70, adpAppear);
-      const adpY = lerp(38, 62, adpAppear);
+      const adpY = lerp(148, 177, adpAppear);
       const alphaADP = adpAppear * (1 - fadeOut) * vis;
       if (alphaADP > 0.03){
         sctx.save();
@@ -743,7 +759,7 @@ const MembraneArt=(()=>{
       }
 
       const piX = adpX;
-      const piY = adpY + 24;
+      const piY = adpY + 40;
       const alphaPi = adpAppear * (1 - fadeOut) * vis;
       if (alphaPi > 0.03){
         sctx.save();
@@ -755,14 +771,14 @@ const MembraneArt=(()=>{
       }
     }
     // 3 Na+ saindo em sequência curta e bem separada (parados se a bomba está desligada)
-    const naSeq = [0.00, 0.16, 0.32];
-    const naLanes = [-18, 0, 18];
+    const naSeq = [0.05, 0.08, 0.11];
+    const naLanes = [-32, 0, 32];
     naSeq.forEach((offset, k)=>{
-      const tt = on ? clamp((cyc - offset) / 0.62, 0, 1) : 0;
-      const yy = lerp(152, -118, tt);
+      const tt = on ? clamp((cyc - offset) / 0.37, 0, 1) : 0;
+      const yy = lerp(205, -154, tt);
       const xx = naLanes[k];
       sctx.save();
-      sctx.globalAlpha = on ? (0.24 + 0.76 * tt) * (0.35 + 0.65 * A) : 0.10;
+      sctx.globalAlpha = on ? (0.35 + 0.65 * A) * clamp((.58-cyc)/.1,0,1) : 0;
       sphere(sctx, xx, yy, 15, '#70bcff', '#8fc5ff');
       sctx.fillStyle = '#eff6ff';
       sctx.font = 'bold 13px Inter, Arial';
@@ -771,14 +787,14 @@ const MembraneArt=(()=>{
     });
 
     // 2 K+ entrando depois, em pistas laterais separadas
-    const kSeq = [0.00, 0.18];
-    const kLanes = [-12, 12];
+    const kSeq = [0.55, 0.61];
+    const kLanes = [-17, 17];
     kSeq.forEach((offset, k)=>{
-      const tt = on ? clamp((cyc - offset) / 0.44, 0, 1) : 0;
-      const yy = lerp(-102, 156, tt);
+      const tt = on ? clamp((cyc - offset) / 0.37, 0, 1) : 0;
+      const yy = lerp(-128, 204, tt);
       const xx = kLanes[k];
       sctx.save();
-      sctx.globalAlpha = on ? (0.22 + 0.78 * tt) * (0.35 + 0.65 * A) : 0.10;
+      sctx.globalAlpha = on ? (0.35 + 0.65 * A) * clamp((cyc-.48)/.1,0,1) : 0;
       sphere(sctx, xx, yy, 14, '#ff8990', '#cfbdf4');
       sctx.fillStyle = '#faf5ff';
       sctx.font = 'bold 12px Inter, Arial';
@@ -824,7 +840,7 @@ const MembraneArt=(()=>{
       }
     }
 
-    const kOutside = [[250,92],[662,96],[742,152]];
+    const kOutside = [[250,92],[781,96],[742,152]];
     kOutside.forEach(([xx,yy])=>{
       sphere(sctx, xx, yy, 14, '#ff8990', '#cfbdf4');
       sctx.fillStyle = '#faf5ff'; sctx.font = 'bold 12px Inter, Arial'; sctx.fillText('K⁺', xx-9, yy+4);
@@ -832,7 +848,7 @@ const MembraneArt=(()=>{
 
     const inCount = Math.max(2, Math.round(12 - G/10));
     for(let i=0;i<inCount;i++){
-      const baseX = 278 + (i%5)*72 + ((i*13)%17);
+      const baseX = 243 + (i%5)*65 + ((i*13)%17);
       const baseY = 522 + Math.floor(i/5)*42;
       const driftX = Math.cos(frame/52 + i*0.6) * 10;
       const driftY = Math.sin(frame/48 + i*0.8) * 7;
@@ -923,15 +939,18 @@ const MembraneArt=(()=>{
     sctx.clearRect(0,0,sceneCanvas.width,sceneCanvas.height);
     sctx.fillStyle='#0d2030'; sctx.fillRect(0,0,sceneCanvas.width,sceneCanvas.height);
     sctx.fillStyle = '#c4d8e6'; sctx.font = 'bold 22px Inter, Arial';
-    sctx.fillText('Membrana plasmática, ATPase e cotransportador SGLT', 18, 30);
+    sctx.fillText('Duas faces da mesma célula epitelial', 18, 30);
+    sctx.font = 'bold 16px Inter, Arial';
+    sctx.fillText('Basolateral · interstício', 34, 73);
+    sctx.fillText('Apical · lúmen', 538, 73);
 
     // rótulos superiores fixos
     sctx.fillStyle = '#102838'; sctx.strokeStyle = '#cbd5e1'; sctx.lineWidth = 1.5;
     roundRect(sctx, 34, 94, 168, 34, 12); sctx.fill(); sctx.stroke();
     roundRect(sctx, 538, 94, 214, 34, 12); sctx.fill(); sctx.stroke();
     sctx.fillStyle = '#334155'; sctx.font = 'bold 14px Inter, Arial';
-    sctx.fillText('Bomba primária', 73, 116);
-    sctx.fillText('Transportador secundário', 570, 116);
+    sctx.fillText('Bomba primária', 64, 116);
+    sctx.fillText('Transportador secundário', 558, 116);
     sctx.fillStyle = '#a0b8c9'; sctx.font = '13px Inter, Arial';
     sctx.fillText(`${getIsoform().label}: ${getIsoform().where} (${getIsoform().profile})`, 34, 158);
 
@@ -944,7 +963,10 @@ const MembraneArt=(()=>{
     drawSGLT();
 
     sctx.fillStyle = '#64748b'; sctx.font = '13px Inter, Arial';
-    sctx.fillText('Bicamada lipídica', 392, 334);
+    sctx.textAlign = 'center';
+    sctx.fillStyle = '#c4d8e6';
+    sctx.font = 'bold 15px Inter, Arial';
+    sctx.fillText('Citosol comum às duas faces', 450, 618);
 
     sctx.restore();
   }
@@ -1063,9 +1085,9 @@ const MembraneArt=(()=>{
       gliflozin: iso.label === 'SGLT2'
         ? `Inibidor de SGLT2: glicosúria mesmo com glicemia normal (cerca de 30–50% da carga filtrada; o SGLT1 do final do túbulo compensa parte).`
         : 'Gliflozinas são seletivas para o SGLT2: o SGLT1 (intestino e final do túbulo proximal) quase não é afetado.',
-      hyperglycemia: (() => { const r = renal(scCfg.glucose), n = renal(90); return `Hiperglicemia (${scCfg.glucose} mg/dL): carga filtrada ≈ ${Math.round(r.load)} mg/min; reabsorção ≈ ${Math.round(r.reabs)} mg/min (ainda abaixo do Tmáx ≈ ${TMAX} mg/min pelo splay entre néfrons) → glicosúria ≈ ${Math.round(r.excr)} mg/min. Com 90 mg/dL: carga ${Math.round(n.load)} mg/min, glicosúria ${Math.round(n.excr)}; limiar renal ~${LIMIAR_RENAL} mg/dL. O SGLT independe de insulina.`; })()
+      hyperglycemia: (() => { const r = renal(scCfg.glucose); return `Rim de referência a ${scCfg.glucose} mg/dL (TFG ${TFG} mL/min) · carga ${fmt(r.load,1)}, reabsorção ${fmt(r.reabs,1)} e excreção ${fmt(r.excr,1)} mg/min. O Tmáx de ${TMAX} mg/min refere-se ao conjunto dos néfrons.`; })()
     }[sc];
-    if (scenarioMsg) msgs.push([scenarioMsg, '#ffb4a8']);
+    if (scenarioMsg && atpaseToggle.checked) msgs.push([scenarioMsg, '#ffb4a8']);
     let yMsg = 702;
     gctx.font = 'bold 13px Inter, Arial';
     msgs.forEach(([text, color]) => { gctx.fillStyle = color; yMsg = wrapText(gctx, text, 30, yMsg, 860, 17); });
@@ -1098,7 +1120,7 @@ const MembraneArt=(()=>{
   const onSetting = () => { if (!running && atpaseToggle.checked) equilibrate(); render(); };
   playBtn.onclick = ()=>{ if (!running){ running = true; lastTs = 0; raf = requestAnimationFrame(loop);} };
   pauseBtn.onclick = ()=>{ running = false; if (raf) cancelAnimationFrame(raf); render(); };
-  resetBtn.onclick = ()=>{ running = false; if (raf) cancelAnimationFrame(raf); frame = 0; lastTs = 0; pumpPhase = 0; G = Math.max(3, Number(gradientSlider.value) * getScenarioConfig().atpase); fillHistory(); render(); };
+  resetBtn.onclick = ()=>{ running = false; if (raf) cancelAnimationFrame(raf); frame = 0; lastTs = 0; pumpPhase = 0; equilibrate(); render(); };
   speedSlider.oninput = render;
   gradientSlider.oninput = onSetting;
   atpaseToggle.onchange = render;

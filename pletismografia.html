@@ -94,7 +94,10 @@ footer{max-width:1500px;margin:auto;padding:20px 5% 40px;color:#627b90;font-size
 .slider-card .range-label output{color:var(--vc);background:#fff;border:1px solid #d7e1ec;border-radius:8px;padding:3px 9px;font-weight:800;font-size:.9rem;box-shadow:inset 0 2px 3px rgba(18,42,66,.10)}
 .slider-card .range-label label{display:flex;align-items:center}
 input[type=range]{--vc:#2f80ed;--p:50%;appearance:none;-webkit-appearance:none;height:11px;border-radius:9px;border:1px solid #b9cddd;background:linear-gradient(90deg,var(--vc) var(--p),#e3ecf5 var(--p));box-shadow:inset 0 3px 5px rgba(18,42,66,.22),0 1px 0 #fff;cursor:pointer;margin:12px 0 6px}
-.slider-card input[type=range]{--vc:inherit}
+.slider-card input[type=range]{--vc:inherit;height:44px!important;margin:0;border:0;box-shadow:none;background:linear-gradient(90deg,var(--vc) var(--p),#e3ecf5 var(--p)) center/100% 11px no-repeat}
+.slider-card input[type=range]::-webkit-slider-runnable-track{height:11px;border-radius:9px;box-shadow:inset 0 2px 4px rgba(18,42,66,.22)}
+.slider-card input[type=range]::-webkit-slider-thumb{margin-top:-8.5px}
+label.check{min-height:44px;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(255,255,255,0) 40%),radial-gradient(circle at 50% 60%,var(--vc) 55%,rgba(0,0,0,.42) 130%);box-shadow:inset 0 -3px 4px rgba(0,0,0,.25),0 4px 0 rgba(18,42,66,.35),0 8px 10px rgba(18,42,66,.28)}
 input[type=range]::-moz-range-thumb{width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(255,255,255,0) 40%),radial-gradient(circle at 50% 60%,var(--vc) 55%,rgba(0,0,0,.42) 130%);box-shadow:0 4px 0 rgba(18,42,66,.35),0 8px 10px rgba(18,42,66,.28)}
 input[type=range]::-moz-range-track{background:transparent}
@@ -224,7 +227,7 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
 <details id="profileGroup" class="quick-states"><summary><span>Estados rápidos</span><strong id="profileSummary">Homem adulto saudável</strong></summary><div id="profileButtons" class="profile-groups" role="group" aria-label="Estados rápidos"></div></details>
 <div id="profileInfo" class="profile-info" aria-live="polite"></div>
 <div class="fieldset"><div><span class="small-label">SEXO</span><div class="seg" id="sexSeg" role="group" aria-label="Sexo" style="margin-top:8px"><button type="button" data-sex="M" class="on" aria-pressed="true">Masculino</button><button type="button" data-sex="F" aria-pressed="false">Feminino</button></div></div>
-<div class="slider-card" style="--vc:var(--c-age)"><div class="range-label"><label for="age"><span class="dot" style="background:var(--c-age)"></span>Idade</label><output id="ageV">40 anos</output></div><input id="age" type="range" min="5" max="100" step="1" value="40" style="--vc:var(--c-age)"><div class="range-ends"><span>5</span><span>100</span></div></div>
+<div class="slider-card" style="--vc:var(--c-age)"><div class="range-label"><label for="age"><span class="dot" style="background:var(--c-age)"></span>Idade</label><output id="ageV">40 anos</output></div><input id="age" type="range" min="5" max="80" step="1" value="40" style="--vc:var(--c-age)"><div class="range-ends"><span>5</span><span>80</span></div></div>
 <div class="slider-card" style="--vc:var(--c-height)"><div class="range-label"><label for="height"><span class="dot" style="background:var(--c-height)"></span>Altura</label><output id="heightV">175 cm</output></div><input id="height" type="range" min="100" max="200" step="1" value="175" style="--vc:var(--c-height)"><div class="range-ends"><span>100 cm</span><span>200 cm</span></div><p id="rangeHint" class="hint hide-focus"></p></div></div>
 <div class="fieldset"><span class="small-label">FISIOPATOLOGIA</span>
 <div class="slider-card" style="--vc:var(--c-obs)"><div class="range-label"><label for="obs"><span class="dot" style="background:var(--c-obs)"></span>Obstrução das vias aéreas</label><output id="obsV">0%</output></div><input id="obs" type="range" min="0" max="100" step="5" value="0" style="--vc:var(--c-obs)"><div class="range-ends"><span>vias normais</span><span>obstrução máxima</span></div><p class="hint">Aumenta a resistência (Raw) e retarda o esvaziamento do pulmão (asma, DPOC).</p></div>
@@ -241,7 +244,7 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
 <div class="metric-grid sens" aria-label="Leituras da cabine"><div class="metric s-fase" style="--metric-strong:#17324d;--metric-color:rgba(23,50,77,.18)"><small>Fase</small><strong id="sPhase">Aguardando</strong></div><div class="metric" style="--metric-strong:#17324d;--metric-color:rgba(23,50,77,.18)"><small>Shutter</small><strong id="sShut">Aberto</strong></div><div class="metric" style="--metric-strong:var(--c-time);--metric-color:color-mix(in srgb,var(--c-time) 26%,transparent)"><small>Tempo</small><strong id="sTime">0,00<i>s</i></strong></div><div class="metric" style="--metric-strong:var(--c-flow);--metric-color:color-mix(in srgb,var(--c-flow) 30%,transparent)"><small>Fluxo</small><strong id="sFlow">0,00<i>L/s</i></strong></div><div class="metric" style="--metric-strong:var(--c-pm);--metric-color:color-mix(in srgb,var(--c-pm) 26%,transparent)"><small>Pressão na boca</small><strong id="sPm">0,0<i>cmH₂O</i></strong></div></div>
 <div class="chart-title"><b>Volume pulmonar durante a medição</b><span>variação em relação à CRF inicial (L) × tempo (s)</span></div><canvas id="cvStrip" class="cv strip" role="img" aria-label="Volume pulmonar durante a medição"></canvas>
 <div class="charts"><div><div class="chart-title"><b>Laço do shutter fechado</b><span>ΔV torácico (mL) × pressão na boca</span></div><canvas id="cvTgv" class="cv fv" role="img" aria-label="Laço ΔV torácico versus pressão na boca"></canvas></div><div><div class="chart-title"><b>Laço da resistência</b><span>ΔV torácico (mL) × fluxo (L/s)</span></div><canvas id="cvRaw" class="cv fv" role="img" aria-label="Laço ΔV torácico versus fluxo"></canvas></div></div>
-<div class="legend"><span><i style="border-color:#17324d;border-top-width:4px"></i>Respiração e ofego</span><span><i style="border-color:#1F78B4"></i>Inclinação (CRF)</span><span><i style="border-color:#E7298A"></i>Inclinação (Raw)</span></div>
+<div class="legend"><span><i style="border-color:#17324d;border-top-width:4px"></i>Respiração e ofego</span><span><i style="border-color:#1F78B4"></i>Inclinação (CRF)</span><span><i style="border-color:#E7298A"></i>Inclinação (sRaw)</span></div>
 <section id="pletVolumes" aria-labelledby="pletVolumeTitle">
 <div class="chart-title" style="margin-top:16px"><b id="pletVolumeTitle">Volumes pulmonares</b><span>Previsto × medido (L)</span></div>
 <div class="plet-reference" aria-label="Limites de normalidade da CPT"><div><small>LIN da CPT</small><strong id="barLin">—</strong></div><div><small>LSN da CPT</small><strong id="barLsn">—</strong></div></div>
@@ -255,18 +258,18 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
 </section>
 <div class="chart-title" style="margin-top:16px"><b>Valores capturados</b><span>medido × previsto para este paciente</span></div><div class="metric-grid" id="results"></div><div class="qline qcard" id="capQuality"></div></div>
 </section>
-<div data-tab="resultados"><section class="section-title"><div><span class="kicker">RESULTADOS DO EXAME</span><h2>Volumes, capacidades e resistência</h2><p>Como no exame real: pelo menos três medições aceitáveis da CRF, com diferença de até 5% em relação à média.</p></div><span class="badge" id="trialCount">0 medições</span></section>
+<div data-tab="resultados"><section class="section-title"><div><span class="kicker">RESULTADOS DO EXAME</span><h2>Volumes, capacidades e resistência</h2><p>Para a melhor qualidade, faça pelo menos três medições aceitáveis da CRF. A diferença entre a maior e a menor deve ser de até 5% da média.</p></div><span class="badge" id="trialCount">0 medições</span></section>
 <div class="panel"><span class="kicker">MEDIÇÕES REALIZADAS</span><div id="trials" class="trials"></div><p id="repro" class="hint"></p>
 <div style="overflow-x:auto;margin-top:16px"><table id="summary"></table></div><div id="verdict"></div></div>
 <section class="panel" style="margin-top:18px"><span class="kicker">COMO AS MEDIDAS SE RELACIONAM</span><div class="relationship">
-<div class="formula-card"><h3>Lei de Boyle com o shutter fechado</h3><code><span class="c-tgv">CRF</span> = (Patm − 47) × <span class="c-dv">ΔV</span> ÷ <span class="c-pm">ΔP boca</span></code><small class="live" id="fBoyle"></small></div>
-<div class="formula-card"><h3>Resistência das vias aéreas</h3><code><span class="c-raw">Raw</span> = <span class="c-pm">ΔP alveolar</span> ÷ <span class="c-flow">fluxo</span></code><small class="live" id="fRaw"></small></div>
+<div class="formula-card"><h3>Lei de Boyle com o shutter fechado</h3><code><span class="c-tgv">CRF</span> = (Patm − PH₂O) × |<span class="c-dv">ΔV</span> ÷ <span class="c-pm">ΔP boca</span>|</code><small class="live" id="fBoyle"></small></div>
+<div class="formula-card"><h3>Resistência das vias aéreas</h3><code><span class="c-raw">Raw</span> = sRaw ÷ <span class="c-tgv">CRF</span></code><small class="live" id="fRaw"></small></div>
 <div class="formula-card"><h3>Capacidade pulmonar total</h3><code><span class="c-tlc">CPT</span> = <span class="c-tgv">CRF</span> + <span class="c-ic">CI</span></code><small class="live" id="fTlc"></small></div>
 <div class="formula-card"><h3>Volume residual</h3><code><span class="c-rv">VR</span> = <span class="c-tgv">CRF</span> − <span class="c-erv">VRE</span></code><small class="live" id="fRv"></small></div>
 <div class="formula-card"><h3>Aprisionamento de ar</h3><code><span class="c-rv">VR</span> ÷ <span class="c-tlc">CPT</span> × 100</code><small class="live" id="fRatio"></small></div>
 <div class="formula-card"><h3>Gás não ventilado (hélio × pletismografia)</h3><code><span class="c-tgv">CRF</span><sub>pleti</sub> − <span class="c-he">CRF</span><sub>hélio</sub></code><small class="live" id="fHe"></small></div></div></section>
-<section class="learn"><div class="panel"><span class="kicker">COMO INTERPRETAR</span><h2>O que a espirometria não mostra</h2><div class="note"><p><b>Por que fechar o shutter?</b> Sem fluxo, a pressão na boca é igual à pressão alveolar. Ao ofegar, o gás do tórax é comprimido e expandido, e a cabine registra esse <span class="c-dv">ΔV</span>. A inclinação do laço dá a <span class="c-tgv">CRF</span>.</p><p><span class="c-tlc">CPT</span> baixa indica restrição. <span class="c-tlc">CPT</span> alta indica hiperinsuflação. Uma CVF baixa na espirometria pode ser as duas coisas, por isso a espirometria sozinha não confirma restrição.</p><p><span class="c-rv">VR</span>/<span class="c-tlc">CPT</span> alta indica aprisionamento de ar: o pulmão não consegue esvaziar. Na fraqueza muscular o VR sobe com a CPT baixa.</p><p><span class="c-raw">Raw</span> alta mostra obstrução ao fluxo. Na obesidade a <span class="c-tgv">CRF</span> e o <span class="c-erv">VRE</span> caem, com <span class="c-tlc">CPT</span> normal ou pouco reduzida.</p></div></div></section></div>
-<details class="references"><summary>Saiba mais sobre o modelo e as referências</summary><p>A cabine é modelada pela lei de Boyle: com o shutter fechado, o produto pressão × volume do gás torácico é constante, de modo que ΔV = CRF × ΔP ÷ (Patm − 47 mmHg). A pressão de vapor de água a 37 °C é 47 mmHg (cerca de 969 cmH₂O para Patm − 47 ao nível do mar). Com o shutter aberto, a pressão alveolar é a resistência vezes o fluxo; a resistência tem componente dependente do fluxo e, na obstrução, é maior na expiração. A pressão alveolar é obtida do ΔV torácico dividido pela CRF, por isso um erro na CRF se transmite à Raw. A resistência específica (sRaw = Raw × CRF) não depende da CRF.</p><p>Valores de referência: Hall GL et al. Official ERS technical standard: Global Lung Function Initiative reference values for static lung volumes in individuals of European ancestry. Eur Respir J 2021;57:2000289 (equações com altura e idade, de 5 a 80 anos; limites inferior e superior da normalidade no percentil 5 e 95, z = ±1,645). Não há dados suficientes para outras ascendências, e nenhuma equação cobre menores de 5 anos. Acima de 80 anos os previstos são extrapolados. As equações de cada volume são ajustadas separadamente; aqui o VRE, a CI e a CV previstos são calculados por diferença entre CPT, CRF e VR para que as colunas somem. A resistência das vias aéreas não faz parte do GLI: o valor de referência do adulto (até 2,5 cmH₂O por L/s) é um valor usual, e para crianças foi escalonado pelo tamanho do pulmão, de forma didática. Os efeitos de cada doença sobre os volumes também são representações didáticas, não equações de estudos clínicos. Em crianças de 3 a 7 anos a CRF pletismográfica é viável com oclusão de 2 a 3 s (Vilozni et al., Pediatr Pulmonol 2009;44:885-91), e nesse estudo a asma controlada teve CRF de cerca de 125% e VR de cerca de 150% do previsto com CPT normal, e a asma em crise 146% e 189%; os perfis infantis acompanham essa ordem de grandeza. A razão entre a CRF por hélio e a pletismográfica é usada como indicador de vias aéreas pequenas; em prematuros extremos ela foi de cerca de 0,90 aos 1 ano e 0,83 aos 11 a 14 anos (Lo et al., Pediatr Pulmonol 2018;53:324-31). Nos meninos a puberdade acrescenta um aumento do volume pulmonar ligado ao tamanho do tórax, que as equações GLI suavizam (Rosenthal et al., Thorax 1993;48:803-8). O gás não ventilado é a diferença entre a CRF pletismográfica e a obtida por diluição de hélio, que só alcança regiões que se comunicam com as vias aéreas.</p><p>Critérios de qualidade: CRF estável antes do fechamento do shutter (variação menor que 100 mL), ofego com frequência de cerca de 0,5 a 1 Hz, laços fechados e pelo menos três medições de CRF com diferença de até 5% em relação à média (ATS/ERS 2005). A inclinação dos laços e a CRF são calculadas por regressão. A CPT é a CRF mais a capacidade inspiratória; o VR é a CRF menos o volume de reserva expiratório.</p></details>
+<section class="learn"><div class="panel"><span class="kicker">COMO INTERPRETAR</span><h2>O que a espirometria não mostra</h2><div class="note"><p><b>Por que fechar o shutter?</b> Sem fluxo e com a glote aberta, a pressão na boca se aproxima da alveolar. A obstrução e o ofego rápido dificultam esse equilíbrio. Ao ofegar, o gás do tórax é comprimido e expandido, e a cabine registra esse <span class="c-dv">ΔV</span>. A inclinação do laço permite calcular a <span class="c-tgv">CRF</span>.</p><p><span class="c-tlc">CPT</span> baixa indica restrição. <span class="c-tlc">CPT</span> alta isolada não basta para concluir que há hiperinsuflação. A espirometria sozinha não confirma restrição.</p><p><span class="c-rv">VR</span>/<span class="c-tlc">CPT</span> alta pode indicar aprisionamento de ar. A fraqueza muscular também pode aumentar essa relação ao reduzir a capacidade vital.</p><p><span class="c-raw">Raw</span> alta sugere estreitamento das vias aéreas. Para classificar a obstrução é preciso avaliar o VEF₁/CVF. Na obesidade a <span class="c-tgv">CRF</span> e o <span class="c-erv">VRE</span> caem, com <span class="c-tlc">CPT</span> normal ou pouco reduzida.</p></div></div></section></div>
+<details class="references"><summary>Saiba mais sobre o modelo e as referências</summary><p>A cabine é modelada pela lei de Boyle: com o shutter fechado, o produto pressão × volume do gás torácico é constante, de modo que ΔV ≈ −CRF × ΔP ÷ (Patm − PH₂O), com todas as pressões na mesma unidade. A pressão de vapor de água a 37 °C é 47 mmHg (cerca de 969 cmH₂O para Patm − 47 ao nível do mar). Com o shutter aberto, o módulo da diferença de pressão entre boca e alvéolos é o produto da resistência pelo módulo do fluxo. A resistência aumenta com o fluxo e, na obstrução, é maior na expiração. A inclinação da curva de volume torácico em função do fluxo, corrigida pela pressão efetiva, estima a resistência específica (sRaw). Como Raw = sRaw ÷ CRF, um erro na CRF afeta a Raw.</p><p>Valores de referência: Hall GL et al. Official ERS technical standard: Global Lung Function Initiative reference values for static lung volumes in individuals of European ancestry. Eur Respir J 2021;57:2000289 (equações com altura e idade, de 5 a 80 anos; limites inferior e superior da normalidade no percentil 5 e 95, z = ±1,645). Não há dados suficientes para outras ascendências, e nenhuma equação cobre menores de 5 anos. O intervalo de altura no simulador é um limite didático e não serve para avaliar o crescimento. Cada volume da tabela tem sua própria equação GLI. As medianas previstas podem não somar exatamente. Nas barras previstas, a CI e o VRE são calculados por diferença entre CPT, CRF e VR. As medições simuladas preservam as identidades físicas entre os volumes. A resistência das vias aéreas não faz parte do GLI: o valor de referência do adulto (até 2,5 cmH₂O por L/s) é um valor usual, e para crianças foi escalonado pelo tamanho do pulmão, de forma didática. Os efeitos de cada doença sobre os volumes também são representações didáticas, não equações de estudos clínicos. Em crianças de 3 a 7 anos a CRF pletismográfica é viável com oclusão de 2 a 3 s (Vilozni et al., Pediatr Pulmonol 2009;44:885-91), e nesse estudo a asma controlada teve CRF de cerca de 125% e VR de cerca de 150% do previsto com CPT normal, e a asma em crise 146% e 189%; os perfis infantis acompanham essa ordem de grandeza. A razão entre a CRF por hélio e a pletismográfica é usada como indicador de vias aéreas pequenas; em prematuros extremos ela foi de cerca de 0,90 aos 1 ano e 0,83 aos 11 a 14 anos (Lo et al., Pediatr Pulmonol 2018;53:324-31). Nos meninos a puberdade acrescenta um aumento do volume pulmonar ligado ao tamanho do tórax, que as equações GLI suavizam (Rosenthal et al., Thorax 1993;48:803-8). O gás não ventilado é a diferença entre a CRF pletismográfica e a obtida por diluição de hélio, que só alcança regiões que se comunicam com as vias aéreas.</p><p>A meta de qualidade segue a atualização ERS/ATS 2023 (Eur Respir J 2023;62:2201519). Com respiração estável, apoie as bochechas e ofegue a 0,5–1 Hz. Neste modelo aceitam-se até 1,5 Hz com obstrução mínima ou ausente, definida aqui como até 10% do controle. Uma defasagem acima de 15° indica laço aberto no modelo. Esses dois limites do simulador são didáticos. A meta é obter ao menos três CRF aceitáveis com (máxima − mínima) ÷ média × 100 ≤ 5%. A inclinação dos laços e a CRF são calculadas por regressão. A CPT é a CRF mais a capacidade inspiratória; o VR é a CRF menos o volume de reserva expiratório.</p></details>
 </main>
 <footer>© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</footer>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('plError');if(b){b.hidden=false;b.textContent='O simulador encontrou um erro e pode parar de responder: '+(e.message||'erro desconhecido')+'. Informe esta mensagem para que possamos corrigir.';}});</script>
@@ -288,7 +291,7 @@ function adultPred(sex,age,h){const g={};for(const k in GM)g[k]=gliOne(k,sex,age
   const tlc=g.TLC.m,frc=g.FRC.m,rv=Math.max(.2,g.RV.m),L={},U={};
   const map={tlc:'TLC',frc:'FRC',rv:'RV',ratio:'RVTLC',erv:'ERV',ic:'IC',vc:'VC'};
   for(const k in map){L[k]=g[map[k]].lo;U[k]=g[map[k]].hi;}
-  return {tlc,frc,rv,erv:frc-rv,ic:tlc-frc,vc:tlc-rv,ratio:g.RVTLC.m,lln:L,uln:U};}
+  return {tlc,frc,rv,erv:g.ERV.m,ic:g.IC.m,vc:g.VC.m,ratio:g.RVTLC.m,lln:L,uln:U};}
 /* ===== Paciente: efeitos didáticos sobre os volumes ===== */
 function truth(P,S){
   const o=S.obs,a=S.trap,r=S.res,w=S.obe;
@@ -306,7 +309,7 @@ const P0=()=>adultPred(S.sex,S.age,S.h);
 function buildTrial(){
   const P=P0(),T=truth(P,S),rnd=rngOf(S.seed++),o=S.obs;
   const fb=S.age<18?clamp(.25+(18-S.age)*.01,.25,.38):.25,vt=clamp(.12*T.vc,.15,.8),pf=S.pant;
-  const T1=12,T2=Math.max(3,3/pf),T3=clamp(T.erv/.4,2.5,8)*(1+1.5*o),T4=clamp(T.vc/.7,3,10)*(1+o),H=.8;
+  const T1=Math.round(12*fb)/fb,T2=Math.round(5*pf)/(2*pf),T3=clamp(T.erv/.4,2.5,8)*(1+1.5*o),T4=clamp(T.vc/.7,3,10)*(1+o),H=.8;
   const b1=T1,b2=b1+T2,b3=b2+T3,b4=b3+T4,total=b4+H,N=Math.ceil(total/DT)+1;
   const V=new Float32Array(N),Q=new Float32Array(N),Pm=new Float32Array(N),dV=new Float32Array(N),shut=new Uint8Array(N);
   const tau=.02*(1+3*o),phi=Math.atan(2*Math.PI*pf*tau),A=7+2*rnd(),cheekG=S.cheeks?.7:1,gain=1+.015*(2*rnd()-1);
@@ -319,20 +322,20 @@ function buildTrial(){
     else if(t<b3){v=-T.erv*sm((t-b2)/T3);}
     else if(t<b4){v=-T.erv+T.vc*sm((t-b3)/T4);}
     else v=T.ic;
-    if(t>=b2&&!(t<b2)){} 
+
     if(!sh){if(t>=b2){q=(v-vPrev)/DT;}}
     V[i]=v;vPrev=v;Q[i]=q;
     if(!sh){d=1000*T.frc*rawEff(T,q,o)*q/PB*gain;d+=(rnd()-.5)*.05;pm=(rnd()-.5)*.1;}
     Pm[i]=pm;dV[i]=d;shut[i]=sh;}
   /* regressões */
-  let sxy=0,sxx=0;for(let i=Math.floor(b1/DT);i<Math.floor(b2/DT);i++){sxy+=Pm[i]*dV[i];sxx+=Pm[i]*Pm[i];}
+  let sxy=0,sxx=0;for(let i=Math.ceil(b1/DT);i<Math.ceil(b2/DT);i++){sxy+=Pm[i]*dV[i];sxx+=Pm[i]*Pm[i];}
   const slopeT=sxy/sxx,tgv=-slopeT*PB/1000;
   sxy=0;sxx=0;for(let i=0;i<Math.floor(b1/DT);i++){sxy+=Q[i]*dV[i];sxx+=Q[i]*Q[i];}
   const slopeR=sxy/sxx,raw=slopeR/1000*PB/tgv;
   const erv=T.erv*(1+.01*(2*rnd()-1)),ic=T.ic*(1+.01*(2*rnd()-1)),frc=tgv,unv=Math.min(frc*.9,T.unv*frc/T.frc),rv=frc-erv,tlc=frc+ic,vc=erv+ic;
-  const phiDeg=phi*180/Math.PI,loopOk=phiDeg<=15,pantOk=pf<=1.5;
+  const phiDeg=phi*180/Math.PI,loopOk=phiDeg<=15,pantOk=pf>=.5&&pf<=(o<=.1?1.5:1);
   const m={unv,frcHe:frc-unv,frc,erv,ic,rv,tlc,vc,ratio:100*rv/tlc,raw,sraw:raw*frc,slopeT,slopeR};
-  return {T,V,Q,Pm,dV,shut,N,b1,b2,b3,b4,total,m,phiDeg,loopOk,pantOk,cheeks:S.cheeks,pf,accept:loopOk&&pantOk};}
+  return {T,V,Q,Pm,dV,shut,N,b1,b2,b3,b4,total,m,phiDeg,loopOk,pantOk,cheeks:S.cheeks,pf,accept:loopOk&&pantOk&&!S.cheeks};}
 /* ===== Desenho ===== */
 const C={cur:'#17324d',pred:'#B0BEC5',grid:'#e3ecf5',axis:'#8aa1b5',text:'#526d83'};
 const VC=()=>{const g=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();return{tgv:g('--c-tgv'),rv:g('--c-rv'),tlc:g('--c-tlc'),erv:g('--c-erv'),ic:g('--c-ic'),vc:g('--c-vc'),raw:g('--c-raw'),dv:g('--c-dv'),flow:g('--c-flow'),pm:g('--c-pm')};};
@@ -395,9 +398,9 @@ function drawBars(){
   const setText=(id,txt)=>{const el=$(id);if(el.textContent!==txt)el.textContent=txt;};
   setText('barLin',fmt(P.lln.tlc)+' L');setText('barLsn',fmt(P.uln.tlc)+' L');
   ['tlc','ic','erv','rv'].forEach(k=>{
-    setText('barP_'+k,fmt(P[k]));setText('barM_'+k,mm&&R&&R[k]?fmt(mm[k]):'—');
+    setText('barP_'+k,fmt(k==='erv'?P.frc-P.rv:k==='ic'?P.tlc-P.frc:P[k]));setText('barM_'+k,mm&&R&&R[k]?fmt(mm[k]):'—');
   });
-  setText('barStatus',!mm?'Aguardando medição.':R.tlc?'Volumes capturados.':'Valores medidos são exibidos ao concluir cada etapa.');
+  setText('barStatus',(!mm?'Aguardando medição.':R.tlc?'Volumes capturados.':'Os valores surgem a cada etapa.')+' Nas barras previstas, CI e VRE são diferenças. Na tabela, têm referências GLI próprias.');
   if(cv.clientWidth<100)return;
   const {g,w,h}=setup(cv);
   const yMax=Math.ceil(Math.max(B.tlcMax,P.uln.tlc+.25,mm&&R.tlc?mm.tlc+.25:0));
@@ -422,8 +425,8 @@ function drawBars(){
     g.textBaseline='alphabetic';
   };
   seg(cx[0],0,P.rv,V.rv,'VR',P.rv,.36);
-  seg(cx[0],P.rv,P.frc,V.erv,'VRE',P.erv,.36);
-  seg(cx[0],P.frc,P.tlc,V.ic,'CI',P.ic,.36);
+  seg(cx[0],P.rv,P.frc,V.erv,'VRE',P.frc-P.rv,.36);
+  seg(cx[0],P.frc,P.tlc,V.ic,'CI',P.tlc-P.frc,.36);
   if(mm&&R){
     if(R.rv)seg(cx[1],0,mm.rv,V.rv,'VR',mm.rv,.62);
     if(R.erv)seg(cx[1],mm.rv,mm.frc,V.erv,'VRE',mm.erv,.62);
@@ -438,13 +441,13 @@ function drawBars(){
   }
 }
 /* ===== Resultados ===== */
-function aggregate(){const ok=S.trials.filter(t=>t.accept),use=ok.length?ok:S.trials;if(!use.length)return null;
+function aggregate(){const ok=S.trials.filter(t=>t.accept),use=ok;if(!use.length)return null;
   const mean=k=>use.reduce((a,t)=>a+t.m[k],0)/use.length,m={frc:mean('frc'),erv:mean('erv'),ic:mean('ic'),raw:mean('raw'),unv:mean('unv')};m.frcHe=m.frc-m.unv;
   m.rv=m.frc-m.erv;m.tlc=m.frc+m.ic;m.vc=m.erv+m.ic;m.ratio=100*m.rv/m.tlc;m.sraw=m.raw*m.frc;
-  const spread=Math.max(...use.map(t=>Math.abs(t.m.frc-m.frc)/m.frc))*100;
+  const values=use.map(t=>t.m.frc),spread=100*(Math.max(...values)-Math.min(...values))/m.frc;
   return Object.assign(m,{n:use.length,nOk:ok.length,spread,repro:ok.length>=3&&spread<=5});}
-const rows=[['tlc','CPT (L)',2],['rv','VR (L)',2],['frc','CRF (L)',2],['ratio','VR/CPT (%)',0],['vc','CV (L)',2],['raw','Raw (cmH₂O/L/s)',2]];
-const LAB={tlc:'CPT',rv:'VR',frc:'CRF',ratio:'VR/CPT',vc:'CV',raw:'Raw'},UN={tlc:'L',rv:'L',frc:'L',ratio:'%',vc:'L',raw:'cmH₂O/L/s'};
+const rows=[['tlc','CPT (L)',2],['rv','VR (L)',2],['frc','CRF (L)',2],['ratio','VR/CPT (%)',0],['vc','CV (L)',2],['raw','Raw (cmH₂O/(L/s))',2]];
+const LAB={tlc:'CPT',rv:'VR',frc:'CRF',ratio:'VR/CPT',vc:'CV',raw:'Raw'},UN={tlc:'L',rv:'L',frc:'L',ratio:'%',vc:'L',raw:'cmH₂O/(L/s)'};
 const CK={tlc:'tlc',rv:'rv',frc:'tgv',ratio:'rv',vc:'vc',raw:'raw'},CCSS={tlc:'--c-tlc',rv:'--c-rv',frc:'--c-tgv',ratio:'--c-rv',vc:'--c-vc',raw:'--c-raw'};
 function buildResultCards(){const css={tlc:'#6A3D9A',rv:'#E31A1C',frc:'#1F78B4',ratio:'#E31A1C',vc:'#8D6E63',raw:'#E7298A'};
   $('results').innerHTML=rows.map(([k])=>`<div class="metric" id="m_${k}" style="--metric-strong:var(${CCSS[k]});--metric-color:color-mix(in srgb,var(${CCSS[k]}) 26%,transparent)"><small>${LAB[k]}</small><strong id="mv_${k}">…</strong><em id="ms_${k}"></em></div>`).join('');}
@@ -456,15 +459,15 @@ function updateCapture(){const c=S.cur,P=P0(),R=c?revealed(c):{};
     $('mv_'+k).innerHTML=has?fmt(v,d)+'<i>'+UN[k]+'</i>':'—';
     $('ms_'+k).innerHTML=has?(k==='raw'?'<span>Faixa usual até '+fmt(rawUln(P),1)+'</span>':'<span>'+fmt(100*v/pv,0)+'% do previsto</span><span>Previsto: '+fmt(pv,d)+'</span>')+(fl?'<b>'+fl+'</b>':''):'<span>Previsto: '+fmt(pv,d)+'</span>'+(P.lln[k]!==undefined&&k!=='ratio'?'<span>LIN: '+fmt(P.lln[k],d)+'</span>':k==='ratio'?'<span>LSN: '+fmt(P.uln.ratio,0)+'</span>':k==='raw'?'<span>LSN: '+fmt(rawUln(P),1)+'</span>':'');});
   let q='Realize uma medição para capturar os valores.';
-  if(c&&S.tCur>=c.total-1e-6){q=`<b class="${c.accept?'ok':'no'}">${c.accept?'Medição aceitável':'Medição não aceitável'}</b> · laço do shutter ${c.loopOk?'fechado ✓':'aberto ✗ (defasagem de '+fmt(c.phiDeg,0)+'°)'} · ofego a ${fmt(c.pf,1)} Hz ${c.pantOk?'✓':'✗ (rápido demais)'}${c.cheeks?' · bochechas sem apoio ✗ (a pressão na boca subestima a alveolar)':''}${c.accept?'':'. Repita com ofego mais lento.'}`;}
+  if(c&&S.tCur>=c.total-1e-6){q=`<b class="${c.accept?'ok':'no'}">${c.accept?'Medição aceitável':'Medição não aceitável'}</b> · laço do shutter ${c.loopOk?'fechado ✓':'aberto ✗ (defasagem de '+fmt(c.phiDeg,0)+'°)'} · ofego a ${fmt(c.pf,1)} Hz ${c.pantOk?'✓':'✗ (rápido demais)'}${c.cheeks?' · bochechas sem apoio ✗ (a pressão na boca subestima a alveolar)':''}${c.accept?'':'. '+(c.cheeks?'Apoie as bochechas. ':'')+(!c.pantOk||!c.loopOk?'Repita com ofego mais lento, a 0,5 Hz.':'Repita a medição.')}`;}
   else if(c)q='Medindo…';
   $('capQuality').innerHTML=q;
   updateFormulas();}
 function updateFormulas(){const c=S.cur,done=c&&S.tCur>=c.b2;
   if(!c||!done){['fBoyle','fRaw','fTlc','fRv','fRatio','fHe'].forEach(i=>$(i).textContent='Faça uma medição para ver os valores.');return;}
   const m=c.m;
-  $('fBoyle').innerHTML=`969 × ${fmt(Math.abs(m.slopeT),2)} mL/cmH₂O ÷ 1000 = <b>${fmt(m.frc)} L</b>.`;
-  $('fRaw').innerHTML=`${fmt(Math.abs(m.slopeR)/1000*PB/m.frc*m.frc,1)} mL por L/s ÷ CRF → <b>${fmt(m.raw)} cmH₂O/(L/s)</b> (sRaw ${fmt(m.sraw,1)} cmH₂O·s).`;
+  $('fBoyle').innerHTML=`${fmt(PB,1)} cmH₂O × ${fmt(Math.abs(m.slopeT),2)} mL/cmH₂O ÷ 1000 = <b>${fmt(m.frc)} L</b>.`;
+  $('fRaw').innerHTML=`${fmt(m.sraw)} cmH₂O·s ÷ ${fmt(m.frc)} L = <b>${fmt(m.raw)} cmH₂O/(L/s)</b>.`;
   $('fTlc').innerHTML=S.tCur>=c.b4?`${fmt(m.frc)} + ${fmt(m.ic)} = <b>${fmt(m.tlc)} L</b>.`:'Disponível ao fim da inspiração lenta.';
   $('fRv').innerHTML=S.tCur>=c.b3?`${fmt(m.frc)} − ${fmt(m.erv)} = <b>${fmt(m.rv)} L</b>.`:'Disponível ao fim da expiração lenta.';
   $('fRatio').innerHTML=S.tCur>=c.b4?`${fmt(m.rv)} ÷ ${fmt(m.tlc)} × 100 = <b>${fmt(m.ratio,0)}%</b>.`:'Disponível ao fim da medição.';
@@ -476,30 +479,31 @@ function updateSensors(){const c=S.cur,ph=phaseNow();$('sPhase').textContent=PH[
 function updateStages(){const ph=phaseNow();document.querySelectorAll('.stage').forEach(el=>{const k=+el.dataset.st;el.classList.toggle('on',ph===k);el.classList.toggle('done',ph>k||ph===5);});
   $('coach').innerHTML=COACH[ph];}
 const COACH=['Pressione <b>Realizar medição</b>. O paciente senta na cabine, respira normalmente pelo bocal e, no fim de uma expiração, o shutter se fecha.',
- 'Respiração tranquila com o shutter aberto até a CRF se estabilizar (variação menor que 100 mL). O fluxo e a variação de volume da cabine desenham o laço da resistência: a inclinação dele é a Raw.',
- 'O shutter se fechou na CRF, por 2 a 3 s. O paciente ofega contra o bocal fechado: o gás do tórax é comprimido e expandido (lei de Boyle). A inclinação do laço dá a CRF.',
+ 'Respiração tranquila com o shutter aberto até a CRF se estabilizar (variação menor que 100 mL). O fluxo e a variação de volume da cabine desenham o laço da resistência: a inclinação permite estimar a sRaw e, com a CRF, calcular a Raw.',
+ 'O shutter se fechou na CRF, por 2 a 3 s. O paciente ofega contra o bocal fechado: o gás do tórax é comprimido e expandido (lei de Boyle). A inclinação do laço permite calcular a CRF.',
  'O shutter abriu. Expiração lenta até esvaziar: o volume que sai a partir da CRF é o volume de reserva expiratório (VRE). O que resta no pulmão é o VR.',
  'Inspiração lenta até a CPT. A capacidade inspiratória (CI) somada à CRF dá a capacidade pulmonar total.',
  'Medição concluída. Compare CPT, VR e Raw com os valores previstos e repita para ter pelo menos três medições de CRF.'];
 function renderResults(){const a=aggregate(),P=P0();
   $('trialCount').textContent=S.trials.length+(S.trials.length===1?' medição':' medições');
   $('trials').innerHTML=S.trials.map((t,i)=>`<div class="trial ${t.accept?'ok':'no'}"><b>Medição ${i+1}</b> · ${t.accept?'aceitável':'não aceitável'}<br>CRF ${fmt(t.m.frc)} L · VR ${fmt(t.m.rv)} L · CPT ${fmt(t.m.tlc)} L<br>Raw ${fmt(t.m.raw)} · ofego ${fmt(t.pf,1)} Hz</div>`).join('')||'<p class="hint">Nenhuma medição ainda.</p>';
-  $('repro').innerHTML=a?(a.repro?`<b>Reprodutibilidade adequada:</b> ${a.nOk} medições aceitáveis, com diferença máxima de ${fmt(a.spread,1)}% em relação à média da CRF.`:`Ainda sem os critérios completos: são necessárias 3 medições aceitáveis de CRF com diferença de até 5% (aceitáveis: ${a.nOk}).`):'';
-  if(!a){$('summary').innerHTML='';$('verdict').innerHTML='';return;}
-  const lines=[['tlc','CPT (L)',2],['frc','CRF (L)',2],['rv','VR (L)',2],['ratio','VR/CPT (%)',0],['erv','VRE (L)',2],['ic','CI (L)',2],['vc','CV (L)',2],['raw','Raw (cmH₂O/L/s)',2],['sraw','sRaw (cmH₂O·s)',1],['frcHe','CRF por diluição de hélio (L)',2],['unv','Gás não ventilado (L)',2]];
+  $('repro').innerHTML=a?(a.repro?`<b>Reprodutibilidade adequada:</b> ${a.nOk} medições aceitáveis, com diferença entre a maior e a menor de ${fmt(a.spread,1)}% em relação à média da CRF.`:`Ainda sem os critérios completos: são necessárias 3 medições aceitáveis de CRF com diferença de até 5% (aceitáveis: ${a.nOk}).`):'';
+  if(!a){$('summary').innerHTML='';$('verdict').textContent=S.trials.length?'Não há medições aceitáveis para interpretar. Corrija a técnica e repita.':'';return;}
+  const lines=[['tlc','CPT (L)',2],['frc','CRF (L)',2],['rv','VR (L)',2],['ratio','VR/CPT (%)',0],['erv','VRE (L)',2],['ic','CI (L)',2],['vc','CV (L)',2],['raw','Raw (cmH₂O/(L/s))',2],['sraw','sRaw (cmH₂O·s)',1],['frcHe','CRF por diluição de hélio (L)',2],['unv','Gás não ventilado (L)',2]];
   $('summary').innerHTML='<tr><th>Variável</th><th>Medido</th><th>Previsto</th><th>LIN</th><th>LSN</th><th>% prev.</th></tr>'+lines.map(([k,lb,d])=>{
     const v=a[k],pv=k==='raw'?prevOf(P,k):k==='sraw'?(prevOf(P,'raw')*P.frc):P[k],lln=P.lln[k],uln=k==='raw'?rawUln(P):P.uln[k];
     const cls=(uln!==undefined&&v>uln)||(lln!==undefined&&v<lln)?'low':'ok';
     return `<tr><td>${lb}</td><td class="${cls}">${fmt(v,d)}</td><td>${pv!==undefined?fmt(pv,d):'—'}</td><td>${lln!==undefined?fmt(lln,d):'—'}</td><td>${uln!==undefined?fmt(uln,d):'—'}</td><td>${pv?fmt(100*v/pv,0)+'%':'—'}</td></tr>`;}).join('');
-  const rvHigh=a.rv>P.uln.rv,tlcLow=a.tlc<P.lln.tlc,tlcHigh=a.tlc>P.uln.tlc,ratioHigh=a.ratio>P.uln.ratio,frcLow=a.frc<P.lln.frc,rawHigh=a.raw>rawUln(P),ervLow=a.erv<.7*P.erv;
+  const rvHigh=a.rv>P.uln.rv,tlcLow=a.tlc<P.lln.tlc,tlcHigh=a.tlc>P.uln.tlc,ratioHigh=a.ratio>P.uln.ratio,frcLow=a.frc<P.lln.frc,rawHigh=a.raw>rawUln(P),ervLow=a.erv<P.lln.erv;
   let t=[];
-  if(tlcLow)t.push('CPT abaixo do limite inferior da normalidade: <b>confirma restrição</b>.'+(ratioHigh?' Com VR/CPT elevada, pense em fraqueza dos músculos respiratórios ou doença da parede torácica.':''));
-  else if(tlcHigh)t.push('CPT acima do limite superior: <b>hiperinsuflação</b> pulmonar.');
-  else t.push('CPT dentro dos limites da normalidade: sem restrição nem hiperinsuflação.');
-  if(!tlcLow&&(ratioHigh||rvHigh))t.push((ratioHigh&&rvHigh?'VR e VR/CPT acima do limite superior':rvHigh?'VR acima do limite superior':'VR/CPT acima do limite superior')+': <b>aprisionamento de ar</b>.');
+  if(tlcLow)t.push('CPT abaixo do limite inferior da normalidade, compatível com <b>restrição</b>.'+(ratioHigh?' Com VR/CPT elevada, pense em fraqueza dos músculos respiratórios ou doença da parede torácica.':''));
+  else if(tlcHigh)t.push('CPT acima do limite superior. Uma CPT elevada isoladamente pode refletir pulmões grandes.');
+  else t.push('CPT dentro dos limites da normalidade, sem evidência de restrição.');
+  if(!tlcLow&&ratioHigh)t.push('VR/CPT acima do limite superior, sugestiva de <b>aprisionamento de ar</b>.'+(tlcHigh?' Com a CPT aumentada, o padrão sugere também hiperinsuflação.':''));
+  else if(!tlcLow&&rvHigh)t.push('VR alto com VR/CPT preservada. Avalie a proporção entre os volumes antes de concluir que há aprisionamento de ar.');
   if(!tlcLow&&frcLow&&ervLow)t.push('CRF e VRE reduzidos com CPT preservada: padrão compatível com <b>obesidade</b> ou outra sobrecarga da parede torácica.');
-  if(rawHigh)t.push('Resistência das vias aéreas aumentada: <b>obstrução ao fluxo</b>. Confirme pela relação VEF₁/CVF na espirometria.'+(tlcLow?' A redução da CPT com Raw alta sugere distúrbio misto.':''));
-  const trapGas=a.unv>.3&&a.unv>.08*a.frc;if(trapGas)t.push('A CRF por diluição de hélio ficou '+fmt(a.unv)+' L abaixo da pletismográfica: há gás em regiões que quase não se comunicam com as vias aéreas. A diluição não o alcança e a pletismografia sim; por isso a diferença mede o gás aprisionado.');
+  if(rawHigh)t.push('Resistência das vias aéreas aumentada. Para identificar obstrução, verifique se a relação VEF₁/CVF está abaixo do limite inferior na espirometria.'+(tlcLow?' Um distúrbio misto exige também essa redução do VEF₁/CVF.':''));
+  const trapGas=a.unv>.3&&a.unv>.08*a.frc;if(trapGas)t.push('A CRF por diluição de hélio ficou '+fmt(a.unv)+' L abaixo da pletismográfica. No modelo, a diferença representa gás pouco ventilado. Na prática, a técnica também influencia essa diferença.');
   const alert=tlcLow||tlcHigh||ratioHigh||rvHigh||trapGas||rawHigh||(frcLow&&ervLow);
   $('verdict').innerHTML=`<div class="verdict${alert?' alert':''}"><h3>Interpretação (modelo didático)</h3>${t.join('<br><br>')}<br><br><span style="color:#647b91;font-size:.84rem">${a.repro?'Exame com qualidade adequada (3 medições aceitáveis e reprodutíveis).':'Exame ainda sem os critérios completos de qualidade: a interpretação é provisória.'} A interpretação real depende do quadro clínico e de outros exames.</span></div>`;}
 /* ===== Pacientes ===== */
@@ -519,25 +523,33 @@ const profiles=[
  {g:'obstrutivo',id:'asma-crise',t:'Asma em crise, criança de 6 anos',sex:'M',age:6,h:115,obs:70,trap:35,res:0,obe:0,info:'Obstrução importante: CRF e VR muito acima do previsto e Raw alta, com a CPT pouco alterada.'},
  {g:'obstrutivo',id:'fc-adolesc',t:'Fibrose cística, adolescente',sex:'F',age:14,h:158,obs:50,trap:40,res:0,obe:0,info:'Obstrução e hiperinsuflação precoces: a CPT pode subir e o gás aprisionado aparece quando se compara com a diluição.'},
  {g:'obstrutivo',id:'bronq',t:'Bronquiectasia / fibrose cística',sex:'F',age:24,h:160,obs:50,trap:35,res:0,obe:0,info:'Obstrução com aprisionamento moderado e resistência elevada.'},
- {g:'obstrutivo',id:'fumante',t:'Tabagista, aprisionamento inicial',sex:'M',age:52,h:172,obs:10,trap:35,res:0,obe:0,info:'Resistência quase normal, mas VR/CPT já elevada: aprisionamento precoce.'},
+ {g:'obstrutivo',id:'fumante',t:'Tabagista, aprisionamento inicial',sex:'M',age:52,h:172,obs:10,trap:35,res:0,obe:0,info:'Resistência quase normal, com VR/CPT perto do limite superior e possível aprisionamento precoce.'},
  {g:'restritivo',id:'fibrose',t:'Fibrose pulmonar',sex:'M',age:62,h:170,obs:0,trap:0,res:70,obe:0,info:'Pulmão rígido: CPT, CRF e VR reduzidos, com Raw normal.'},
  {g:'restritivo',id:'resseccao',t:'Pós-ressecção pulmonar',sex:'M',age:55,h:172,obs:0,trap:0,res:45,obe:0,info:'Menos tecido pulmonar: volumes proporcionalmente menores.'},
  {g:'restritivo',id:'cifo',t:'Cifoescoliose',sex:'F',age:50,h:155,obs:0,trap:0,res:55,obe:0,info:'Parede torácica rígida: CPT reduzida com pulmão normal.'},
- {g:'restritivo',id:'quimio',t:'Pós-quimioterapia, criança de 6 anos',sex:'F',age:6,h:115,obs:0,trap:0,res:30,obe:0,info:'Padrão restritivo: CPT reduzida, com resistência normal.'},
+ {g:'restritivo',id:'quimio',t:'Pós-quimioterapia, criança de 6 anos',sex:'F',age:6,h:115,obs:0,trap:0,res:30,obe:0,info:'CPT abaixo do valor previsto, com resistência normal. Compare com o limite inferior para avaliar se há restrição.'},
  {g:'restritivo',id:'obeso-adolesc',t:'Obesidade na adolescência',sex:'M',age:14,h:168,obs:0,trap:0,res:0,obe:80,info:'A gordura sobre o tórax reduz a CRF e o VRE; é um achado frequente nas crianças obesas.'},
  {g:'restritivo',id:'obeso',t:'Obesidade',sex:'F',age:45,h:158,obs:0,trap:0,res:0,obe:80,info:'O peso sobre o tórax reduz a CRF e o VRE; a CPT fica normal ou pouco reduzida.'},
- {g:'misto',id:'neuro-inf',t:'Distrofia muscular, criança',sex:'M',age:11,h:138,obs:0,trap:30,res:50,obe:0,info:'Músculos respiratórios fracos: CPT reduzida e VR relativamente alto.'},
- {g:'misto',id:'neuro',t:'Doença neuromuscular',sex:'M',age:45,h:176,obs:0,trap:30,res:50,obe:0,info:'Músculos fracos: CPT reduzida e VR elevado, com VR/CPT alta.'},
+ {g:'misto',id:'neuro-inf',t:'Distrofia muscular, criança',sex:'M',age:11,h:138,obs:0,trap:30,res:50,obe:0,info:'Músculos respiratórios fracos, com CPT abaixo do previsto e VR relativamente alto.'},
+ {g:'misto',id:'neuro',t:'Doença neuromuscular',sex:'M',age:45,h:176,obs:0,trap:30,res:50,obe:0,info:'Músculos fracos. Compare a CPT abaixo do previsto e a relação VR/CPT próxima do limite superior.'},
  {g:'misto',id:'combinado',t:'Enfisema + fibrose',sex:'M',age:66,h:172,obs:50,trap:40,res:60,obe:0,info:'Efeitos opostos sobre os volumes: a CPT pode parecer quase normal e a Raw fica alta.'}];
+// Faixas didáticas de entrada para evitar combinações incompatíveis com o modelo.
+function syncHeight(){
+  const lo=Math.min(140,100+4*(S.age-5)),hi=Math.min(200,130+7*(S.age-5));
+  const h=$('height'),labels=h.nextElementSibling.children;
+  h.min=lo;h.max=hi;labels[0].textContent=lo+' cm';labels[1].textContent=hi+' cm';
+  S.h=clamp(S.h,lo,hi);
+}
 function updatePatientUI(){
+  syncHeight();
   document.querySelectorAll('[data-sex]').forEach(b=>{const on=b.dataset.sex===S.sex;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   $('age').value=S.age;$('height').value=S.h;$('obs').value=Math.round(S.obs*100);$('trap').value=Math.round(S.trap*100);$('res').value=Math.round(S.res*100);$('obe').value=Math.round(S.obe*100);$('pant').value=Math.round(S.pant*10);$('cheeks').checked=S.cheeks;
   document.querySelectorAll('input[type=range]').forEach(setFill);
   $('ageV').textContent=S.age+' anos';$('heightV').textContent=S.h+' cm';$('obsV').textContent=Math.round(S.obs*100)+'%';$('trapV').textContent=Math.round(S.trap*100)+'%';$('resV').textContent=Math.round(S.res*100)+'%';$('obeV').textContent=Math.round(S.obe*100)+'%';$('pantV').textContent=fmt(S.pant,1)+' Hz';
   let hint=S.age<12?'Criança · 5 a 11 anos.':S.age<18?'Adolescente · 12 a 17 anos.':S.age>=60?'Idoso · 60 anos ou mais.':'Adulto · 18 a 59 anos.';
   if(S.age<6)hint+=' Abaixo de 6 anos o exame exige muita colaboração e raramente é feito: use como demonstração.';
-  if(S.age>80)hint+=' Idade acima de 80 anos, limite das equações GLI 2021 (5 a 80 anos): os valores previstos são extrapolados.';
-  $('rangeHint').textContent=hint;
+
+  $('rangeHint').textContent=hint+' A faixa de altura do simulador se ajusta à idade.';
   const pr=profiles.find(p=>p.id===S.profile);$('profileSummary').textContent=pr?pr.t:'Personalizado';$('profileInfo').textContent=pr?pr.info:'Paciente personalizado: combine obstrução, aprisionamento, restrição e obesidade para ver o efeito de cada um nos volumes.';
   document.querySelectorAll('#profileButtons button').forEach(b=>{const on=b.dataset.p===S.profile;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   $('phaseBadge').textContent=S.age<12?'Criança':S.age<18?'Adolescente':S.age>=60?'Idoso':'Adulto';}
@@ -564,7 +576,7 @@ function refresh(){updatePatientUI();updateButtons();updateStages();updateSensor
 /* ===== Ações ===== */
 function sigKey(){return `${S.sex}|${S.age}|${S.h}|${S.obs}|${S.trap}|${S.res}|${S.obe}`;}
 let lastSig=sigKey();
-function patientChanged(){const k=sigKey();if(k===lastSig)return;lastSig=k;S.auto=0;S.trials=[];S.cur=null;S.running=false;S.tCur=0;}
+function patientChanged(){syncHeight();const k=sigKey();if(k===lastSig)return;lastSig=k;S.auto=0;S.trials=[];S.cur=null;S.running=false;S.tCur=0;}
 function startTrial(){if(S.running)return;const mid=S.cur&&S.tCur<S.cur.total-1e-6;
   if(mid){S.running=true;}else{if(S.trials.length>=8)return;S.cur=buildTrial();S.tCur=0;S.running=true;}
   updateButtons();}

@@ -186,18 +186,20 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
       `;
   }
   const ft=n=>n.toFixed(2).replace('.',','),setFill=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
-  function axisClass(a){return a>=-30&&a<=90?'eixo normal (−30° a +90°)':a<-30&&a>=-90?'desvio para a esquerda':a>90?'desvio para a direita':'eixo indeterminado';}
+  function axisClass(a){return Math.abs(a)===180?'eixo no limite de ±180°':a>=-30&&a<=90?'eixo normal (−30° a +90°)':a<-30&&a>=-90?'desvio para a esquerda':a>90?'desvio para a direita':'eixo indeterminado';}
   function updateMetrics(l,front){
-    const rr=60/state.hr,proj=front?Math.cos(rad(state.angle-l.angle)):null,mm=rr*state.speed;
-    $('mFc').innerHTML=`${state.hr}<i>bpm</i>`;$('mFcS').textContent=state.hr<60?'abaixo de 60: bradicardia':state.hr>100?'acima de 100: taquicardia':'entre 60 e 100 bpm';
-    $('mRr').innerHTML=`${ft(rr)}<i>s</i>`;$('mRrS').textContent=`= ${Math.round(mm)} mm a ${state.speed} mm/s`;
+    const seq=buildRhythm(),irregular=seq.events.length>1,rr=seq.period/seq.events.length;
+    const rate=Number((60/rr).toFixed(1)).toString().replace('.',',');
+    const proj=front?Math.cos(rad(state.angle-l.angle)):null,mm=rr*state.speed;
+    $('mFc').innerHTML=`${rate}<i>bpm</i>`;$('mFcS').textContent=irregular?'média da sequência':state.hr<60?'abaixo de 60: bradicardia':state.hr>100?'acima de 100: taquicardia':'entre 60 e 100 bpm';
+    $('mRr').innerHTML=`${ft(rr)}<i>s</i>`;$('mRrS').textContent=`${irregular?'RR médio ':''}≈ ${ft(mm)} mm a ${state.speed} mm/s`;
     $('mAx').textContent=formatAngle(state.angle);$('mAxS').textContent=axisClass(state.angle);
     $('mLead').textContent=l.id;$('mLeadS').textContent=front?`plano frontal · polo positivo em ${formatAngle(l.angle)}`:'plano horizontal (precordial)';
     $('mProj').innerHTML=front?`${proj>=0?'+':'−'}${Math.round(Math.abs(proj)*100)}<i>%</i>`:'—';
-    $('mProjS').textContent=front?(Math.abs(proj)<.15?'QRS quase isobifásico':proj>0?'QRS predominantemente positivo':'QRS predominantemente negativo'):'não depende do eixo frontal neste modelo';
-    $('fFc').innerHTML=`60 ÷ ${ft(rr)} s = <b>${state.hr} bpm</b>.`;
+    $('mProjS').textContent=front?(Math.abs(proj)<.15?'projeção próxima de zero':proj>0?'QRS predominantemente positivo':'QRS predominantemente negativo'):'não depende do eixo frontal neste modelo';
+    $('fFc').innerHTML=`60 ÷ ${ft(rr)} s ≈ <b>${rate} bpm</b>. Cálculo com RR${irregular?' médio':''} sem arredondamento.`;
     $('fProj').innerHTML=front?`cos(${formatAngle(state.angle)} − ${formatAngle(l.angle)}) = <b>${proj>=0?'+':'−'}${ft(Math.abs(proj))}</b> → ${Math.abs(proj)<.15?'amplitude próxima de zero':proj>0?'deflexão positiva':'deflexão negativa'} em ${l.id}.`:`${l.id} é precordial: o plano horizontal não é calculado a partir do eixo frontal neste modelo.`;
-    $('fPaper').innerHTML=`60 × ${state.speed} ÷ ${Math.round(mm)} mm = <b>${Math.round(60*state.speed/Math.round(mm))} bpm</b> (RR medido em milímetros, ${state.speed} mm/s).`;
+    $('fPaper').innerHTML=`60 × ${state.speed} ÷ ${ft(mm)} mm ≈ <b>${rate} bpm</b> (RR${irregular?' médio':''} em milímetros, ${state.speed} mm/s).`;
     $('waveLegend').hidden=!state.waves;keep();
     document.querySelectorAll('input[type=range]').forEach(setFill);
   }
@@ -212,6 +214,8 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
     document.querySelectorAll('.lead-choice').forEach(c=>{let on=c.dataset.lead===state.lead;c.classList.toggle('selected',on);c.setAttribute('aria-pressed',String(on));});
     const scenario=scenarios.find(s=>s.id===state.scenario);$('scenarioSummary').textContent=scenario.title;$('mainTrace').setAttribute('aria-label',`Traçado sintético da derivação ${l.id}: ${scenario.title}, ${state.hr} batimentos por minuto`);let caveat='';
     if((state.scenario==='tachy'&&state.hr<=100)||(state.scenario==='brady'&&state.hr>=60))caveat=' A frequência foi alterada e já não corresponde à faixa indicada no nome do exemplo.';
+    if(['pac','pvc'].includes(state.scenario))caveat=' O controle define a frequência sinusal de base. Os cálculos incluem a extrassístole e a pausa.';
+    if(state.scenario==='av1'&&state.hr>=100)caveat=' Com o PR prolongado e a frequência alta, a onda P pode se sobrepor à onda T anterior.';
     if(state.scenario==='lafb'&&(state.angle>-45||state.angle<-90))caveat=' O eixo foi alterado e está fora da faixa apresentada para este exemplo.';
     if(state.scenario==='flutter'&&(state.hr*4<250||state.hr*4>350))caveat=' A frequência foi alterada e a atividade atrial neste modelo de condução 4:1 está fora da faixa típica.';
     $('scenarioInfo').innerHTML=`<strong>${scenario.title}.</strong> ${scenario.info}${caveat} <span>Traçado esquemático para ensino; não estabelece diagnóstico.</span>`;
@@ -241,8 +245,8 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
     const inferior=frontal?gain*Math.cos(rad(90)-b):0;
     const lateral=frontal?gain*Math.cos(b):0;
     let value=0;
-    for(const event of rhythm.events){
-      const d=((t-event.time+rhythm.period/2)%rhythm.period+rhythm.period)%rhythm.period-rhythm.period/2;
+    for(const event of rhythm.events)for(let offset=(rhythm.period<1.2?-1:0);offset<=(rhythm.period<1.2?1:0);offset++){
+      const d=((t-event.time+rhythm.period/2)%rhythm.period+rhythm.period)%rhythm.period-rhythm.period/2+offset*rhythm.period;
       if(d<-.55||d>.60)continue;
       const pcenter=kind==='av1'?-.29:-Math.min(.18,rr*.30);
       const tC=Math.min(.28,rr*.40),tS=Math.min(.065,rr*.105),p=gauss(d,pcenter,.025),q=gauss(d,-.027,.009),r=gauss(d,0,.011),s=gauss(d,.026,.012),tw=gauss(d,tC,tS);
@@ -328,12 +332,12 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
   function segKind(time){ // 0 linha de base, 1 onda P, 2 QRS, 3 onda T
     if(!state.waves)return 0;
     const rr=60/state.hr,kind=state.scenario,per=rhythm.period;let best=0;
-    for(const ev of rhythm.events){
-      const d=((time-ev.time+per/2)%per+per)%per-per/2;if(d<-.55||d>.6)continue;
+    for(const ev of rhythm.events)for(let offset=(per<1.2?-1:0);offset<=(per<1.2?1:0);offset++){
+      const d=((time-ev.time+per/2)%per+per)%per-per/2+offset*per;if(d<-.55||d>.6)continue;
       const wide=kind==='rbbb'||kind==='lbbb'||ev.type==='pvc',pvc=ev.type==='pvc';
       let k=0;
       if(d>=(wide?-.07:-.05)&&d<=(wide?.11:.06))k=2;
-      else if(!(kind==='af'||kind==='flutter'||pvc)&&Math.abs(d-(kind==='av1'?-.29:-Math.min(.18,rr*.30)))<=.055)k=1;
+      else if(!(kind==='af'||kind==='flutter'||pvc)&&Math.abs(d-(kind==='av1'?-.29:-Math.min(.18,rr*.30))-(ev.type==='pac'?.025:0))<=.055)k=1;
       else{const tC=pvc?.26:Math.min(.28,rr*.40),tS=pvc?.06:Math.min(.065,rr*.105);if(Math.abs(d-tC)<=2.3*tS)k=3;}
       if(RANK[k]>RANK[best])best=k;
     }
@@ -387,13 +391,13 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
     reserve($('mAxS'),['eixo normal (−30° a +90°)','desvio para a esquerda','desvio para a direita','eixo indeterminado']);
     reserve($('mLeadS'),['plano frontal · polo positivo em +120°','plano horizontal (precordial)']);
     reserve($('mProjS'),['QRS predominantemente negativo','não depende do eixo frontal neste modelo']);
-    reserve($('fFc'),['60 ÷ 0,86 s = <b>70 bpm</b>.']);
+    reserve($('fFc'),['60 ÷ 0,86 s ≈ <b>70 bpm</b>. Cálculo com RR médio sem arredondamento.']);
     reserve($('fProj'),['cos(+60° − +120°) = <b>+0,50</b> → amplitude próxima de zero em aVF.','aVF é precordial: o plano horizontal não é calculado a partir do eixo frontal neste modelo.']);
-    reserve($('fPaper'),['60 × 25 ÷ 21 mm = <b>71 bpm</b> (RR medido em milímetros, 25 mm/s).']);}
+    reserve($('fPaper'),['60 × 25 ÷ 21,43 mm ≈ <b>70 bpm</b> (RR medido em milímetros, 25 mm/s).']);}
   window.addEventListener('resize',reserveAll);
   function setTab(name){tabButtons.forEach(b=>{const on=b.dataset.tabnav===name;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));});tabSections.forEach(el=>el.classList.toggle('tab-active',el.dataset.tab===name));requestAnimationFrame(()=>{reserveAll();drawAll();});}
   tabButtons.forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.tabnav);window.scrollTo({top:0})}));setTab('monitor');if(document.fonts&&document.fonts.ready)document.fonts.ready.then(reserveAll);
   $('mobilePlayToggle').addEventListener('click',()=>{$(state.running?'pause':'play').click()});
-  let last=performance.now(),mainDrawn=0;function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;if(state.running){let elapsed=dt;if(!state.loop){const remaining=(1-state.cycleProgress)*60/state.hr;elapsed=Math.min(dt,remaining);state.cycleProgress+=elapsed*state.hr/60;if(state.cycleProgress>=1-1e-9){state.running=false;state.cycleDone=true;}}state.time+=elapsed;if(state.cycleDone){updateUI();mainDrawn=now}else{drawMain()}}requestAnimationFrame(frame)}updateUI();requestAnimationFrame(frame);
+  let last=performance.now(),mainDrawn=0;function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;if(state.running){let elapsed=dt;if(!state.loop){const meanRR=rhythm.period/rhythm.events.length,remaining=(1-state.cycleProgress)*meanRR;elapsed=Math.min(dt,remaining);state.cycleProgress+=elapsed/meanRR;if(state.cycleProgress>=1-1e-9){state.running=false;state.cycleDone=true;}}state.time+=elapsed;if(state.cycleDone){updateUI();mainDrawn=now}else{drawMain()}}requestAnimationFrame(frame)}updateUI();requestAnimationFrame(frame);
 })();
 </script></body></html>

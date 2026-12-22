@@ -320,7 +320,7 @@ details.references p{margin-top:8px}
     <section class="panel" data-tab="controles">
       <div class="panel-header"><h2>Análise</h2><span class="sub">escolha o trecho e os critérios</span></div>
       <div class="fields">
-        <div class="field wide"><label for="windowMode">Trecho para análise</label><select id="windowMode"><option value="baseline">0–5 min · basal</option><option value="stable">5–10 min</option><option value="late">10–15 min</option><option value="last">15–20 min</option><option value="full">0–20 min · registro completo</option></select></div>
+        <div class="field wide"><label for="windowMode">Trecho para análise</label><select id="windowMode"><option value="baseline">0–5 min · basal</option><option value="stable">5–10 min</option><option value="late">10–15 min</option><option value="last">15–20 min</option><option value="full">Registro completo</option></select></div>
         <div class="field"><label for="condition">Condição</label><select id="condition"><option value="repouso">Repouso sentado</option><option value="ortostatismo">Ortostatismo</option><option value="respiracao">Respiração controlada</option><option value="exercicio">Exercício e recuperação</option><option value="estresse">Estresse mental</option><option value="recuperacao">Recuperação</option></select></div>
         <div class="field"><label for="respRate">Respiração guiada</label><select id="respRate"><option value="6">6 ciclos/min</option><option value="10">10 ciclos/min</option><option value="12">12 ciclos/min</option><option value="15">15 ciclos/min</option></select></div>
         <div class="field"><label for="profile">Limite inferior da BF</label><select id="profile"><option value="0.02">0,02 Hz (BF 0,02–0,15)</option><option value="0.04">0,04 Hz (BF 0,04–0,15)</option></select></div>
@@ -378,7 +378,7 @@ details.references p{margin-top:8px}
     <section class="panel" data-tab="graficos" id="graficos">
       <div class="panel-header"><div><span class="eyebrow" style="margin:0 0 4px">Análise de sinais</span><h2>Séries temporais e espectros</h2></div><span class="pill" id="graphStatus">Janela: 0–5 min</span></div>
       <div class="graph-controls">
-        <label>Visualização das séries<select id="seriesView"><option value="full">Registro completo (20 min)</option><option value="analysis">Apenas a janela analisada</option><option value="live">Acompanhar a captação (60 s)</option></select></label>
+        <label>Visualização das séries<select id="seriesView"><option value="full">Registro completo</option><option value="analysis">Apenas a janela analisada</option><option value="live">Acompanhar a captação (60 s)</option></select></label>
         <label>Escala dos espectros<select id="spectralScale"><option value="linear">Linear</option><option value="log">Logarítmica (só visual)</option></select></label>
         <label class="check"><input id="showBands" type="checkbox" checked> Destacar BF / AF</label>
         <button id="graphReset" type="button" class="btn-dark">↺ Restaurar gráficos</button>
@@ -394,7 +394,7 @@ details.references p{margin-top:8px}
         <div class="chart"><div class="chart-head"><h3 class="c-pas">Pressão arterial sistólica</h3><span id="pasChartSummary">—</span></div><canvas id="pas" aria-label="Série de pressão arterial sistólica"></canvas><small>Tempo (min). Um ponto por batimento.</small></div>
         <div class="chart"><div class="chart-head"><h3 class="c-ip">Espectro do IP</h3><span id="ipSpecSummary">—</span></div><canvas id="specip" aria-label="Densidade espectral do intervalo de pulso"></canvas><small>Frequência (Hz) · PSD em ms²/Hz. A linha tracejada marca a frequência respiratória.</small></div>
         <div class="chart"><div class="chart-head"><h3 class="c-pas">Espectro da PAS</h3><span id="pasSpecSummary">—</span></div><canvas id="specpas" aria-label="Densidade espectral da pressão arterial sistólica"></canvas><small>Frequência (Hz) · PSD em mmHg²/Hz.</small></div>
-        <div class="chart"><div class="chart-head"><h3 class="c-coh">Coerência PAS → IP</h3><span id="cohSummary">—</span></div><canvas id="coh" aria-label="Coerência entre PAS e IP"></canvas><small>γ² de 0 a 1. Acima de 0,5 (tracejado) o α BF é considerado válido.</small></div>
+        <div class="chart"><div class="chart-head"><h3 class="c-coh">Coerência PAS e IP</h3><span id="cohSummary">—</span></div><canvas id="coh" aria-label="Coerência entre PAS e IP"></canvas><small>γ² de 0 a 1. Acima de 0,5 (tracejado) o α BF é considerado válido.</small></div>
         <div class="chart"><div class="chart-head"><h3 class="c-gain">Sequências barorreflexas</h3><span id="seqSummary">—</span></div><canvas id="seq" aria-label="Sequências barorreflexas aceitas"></canvas><small>PAS (mmHg) no eixo horizontal e IP (ms) no vertical. A inclinação de cada reta é o ganho; ▲ PAS subindo, ▼ PAS descendo.</small></div>
       </div>
       <div class="meta-card" style="margin:0 16px 16px"><h3>Como o registro é processado</h3><div class="meta" style="line-height:1.7;font-size:12px">Reamostragem por spline cúbico a 4 Hz, remoção de tendência linear, janela de Hann de 256 pontos (64 s) com 50 % de sobreposição (método de Welch). BF e AF são integradas sobre o trecho selecionado. A resolução é 0,0156 Hz, então a banda abaixo de 0,04 Hz não é avaliável de forma robusta. A leitura espectral pressupõe estacionariedade.</div></div>
@@ -419,16 +419,16 @@ details.references p{margin-top:8px}
 <section class="learn" data-tab="resultados">
   <div class="panel"><div class="panel-header"><h2>Como interpretar</h2></div><div class="panel-body">
     <div class="step"><span class="stepdot"><i style="background:var(--c-ip)"></i></span><p><b class="c-ip">IP, SDNN e RMSSD</b> descrevem a variabilidade do ritmo. O RMSSD pega só as mudanças rápidas, de um batimento para o próximo, e reflete sobretudo a modulação vagal.</p></div>
-    <div class="step"><span class="stepdot"><i style="background:var(--c-af)"></i></span><p><b class="c-af">AF (0,15–0,40 Hz)</b> acompanha a respiração. Se a respiração sai dessa faixa, como a 6 ciclos/min, a oscilação respiratória cai na <b class="c-bf">BF</b> e a AF despenca mesmo com a modulação vagal alta.</p></div>
+    <div class="step"><span class="stepdot"><i style="background:var(--c-af)"></i></span><p><b class="c-af">AF (0,15–0,40 Hz)</b> acompanha a respiração. A 6 ciclos/min, a oscilação respiratória fica na <b class="c-bf">BF</b> e a AF pode cair mesmo com modulação vagal alta. Acima de 24 ciclos/min, a frequência respiratória ultrapassa a AF.</p></div>
     <div class="step"><span class="stepdot"><i style="background:var(--c-bf)"></i></span><p><b class="c-bf">BF (até 0,15 Hz)</b> mistura simpático, vago e barorreflexo. Por isso a razão BF/AF não mede “equilíbrio simpatovagal”: use com cautela.</p></div>
-    <div class="step"><span class="stepdot"><i style="background:var(--c-coh)"></i></span><p><b class="c-coh">Coerência</b> mostra o quanto a PAS explica o IP em cada frequência. Só com coerência acima de 0,5 o <b class="c-alfa">α</b> vale como estimativa do ganho barorreflexo.</p></div>
+    <div class="step"><span class="stepdot"><i style="background:var(--c-coh)"></i></span><p><b class="c-coh">Coerência</b> mede a associação linear entre PAS e IP por frequência. Pode haver uma influência comum da respiração. O <b class="c-alfa">α</b> filtrado usa coerência ≥ 0,5 como critério descritivo. A associação não prova causalidade.</p></div>
     <div class="step"><span class="stepdot"><i style="background:var(--c-gain)"></i></span><p><b class="c-gain">Ganho</b> e <b class="c-bei">BEI</b> vêm das sequências: quanto o IP muda por mmHg e em que fração das rampas de PAS o reflexo aparece. Mude o atraso e veja o BEI mudar.</p></div>
   </div></div>
   <div class="panel"><div class="panel-header"><h2>Ideia central</h2></div><div class="panel-body">
-    <p style="line-height:1.7;font-size:14px">A pressão sobe, os barorreceptores disparam mais e o coração <b>desacelera</b>, cerca de 1 segundo depois. A pressão cai, o coração <b>acelera</b>. Esse laço, repetido sem parar, cria as oscilações lentas do <b class="c-ip">IP</b> e da <b class="c-pas">PAS</b> que você vê na BF. A respiração entra por fora do laço e cria a oscilação rápida da AF.</p>
+    <p style="line-height:1.7;font-size:14px">Quando a pressão sobe, a descarga dos barorreceptores aumenta e o coração tende a <b>desacelerar</b>. Quando a pressão cai, ele tende a <b>acelerar</b>. O modelo transfere parte das oscilações da <b class="c-pas">PAS</b> ao <b class="c-ip">IP</b> com atraso de 0,5 s. A respiração também modula o IP diretamente.</p>
     <p style="line-height:1.7;font-size:14px">Transições como levantar-se ou se exercitar mudam a média, a variabilidade e o ganho ao mesmo tempo. Por isso se analisa um trecho estável de cada vez.</p>
     <details class="references"><summary>Saiba mais sobre o modelo e as referências</summary>
-      <p>Os registros são sintéticos. Cada batimento nasce de componentes com significado fisiológico: onda de Mayer da PAS, oscilação respiratória da PAS (efeito mecânico), arritmia sinusal respiratória no IP, oscilações lentas independentes e ruído. O barorreflexo transfere as oscilações da PAS para o IP com ganho e atraso de cerca de 1 s. As condições alteram frequência cardíaca, tônus vagal, oscilação simpática, ganho barorreflexo e respiração ao longo do tempo. Não substitui um registro real nem serve para diagnóstico.</p>
+      <p>Os registros são sintéticos. Cada batimento nasce de componentes com significado fisiológico: onda de Mayer da PAS, oscilação respiratória da PAS (efeito mecânico), arritmia sinusal respiratória no IP, oscilações lentas independentes e ruído. O barorreflexo transfere as oscilações da PAS para o IP com ganho ajustável e atraso de 0,5 s neste modelo. As condições alteram frequência cardíaca, tônus vagal, oscilação simpática, ganho barorreflexo e respiração ao longo do tempo. Não substitui um registro real nem serve para diagnóstico.</p>
       <p>Referências: Task Force of the ESC and NASPE, Heart rate variability: standards of measurement, physiological interpretation, and clinical use, Circulation 1996;93:1043-1065. Parati G, Di Rienzo M, Mancia G, How to measure baroreflex sensitivity: from the cardiovascular laboratory to daily life, J Hypertens 2000;18:7-19. Bertinieri G et al., A new approach to analysis of the arterial baroreflex, J Hypertens 1985;3(Suppl 3):S79-S81. Welch PD, The use of fast Fourier transform for the estimation of power spectra, IEEE Trans Audio Electroacoust 1967;15:70-73.</p>
     </details>
   </div></div>
@@ -456,7 +456,7 @@ function linreg(x,y){const mx=mean(x),my=mean(y);let sxy=0,sxx=0,syy=0;for(let i
 
 /* ================= Gerador sintético =================
    Cada batimento nasce de componentes com significado fisiológico.
-   A PAS comanda o IP (barorreflexo, atraso ~1 s); a respiração entra por fora do laço. */
+   A PAS comanda o IP (barorreflexo, atraso de 0,5 s); a respiração entra por fora do laço. */
 function mulberry(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*r())}
 const stepF=(u,T)=>u>0?1-Math.exp(-u/T):0;
@@ -618,8 +618,8 @@ function baro(series,opt){
 }
 
 /* ================= Janelas e análise ================= */
-function windowBounds(){const mode=$('windowMode').value,d=rows.length?rows[rows.length-1].time-rows[0].time:1200;return mode==='full'?[0,d]:({baseline:[0,300],stable:[300,600],late:[600,900],last:[900,Math.min(1200,d)]})[mode]}
-function selectedRows(){const [a,b]=windowBounds(),o=rows[0].time,full=$('windowMode').value==='full'||$('windowMode').value==='last';return rows.filter(r=>r.time-o>=a&&(full||r.time-o<b))}
+function windowBounds(){const mode=$('windowMode').value,d=rows.length?rows[rows.length-1].time-rows[0].time:1200;return mode==='full'?[0,d]:({baseline:[0,300],stable:[300,600],late:[600,900],last:[900,1200]})[mode]}
+function selectedRows(){const [a,b]=windowBounds(),o=rows[0].time,full=$('windowMode').value==='full';return rows.filter(r=>r.time-o>=a&&(full||r.time-o<b))}
 
 const GROUPS=[
  ['Intervalo de pulso · tempo',[['meanIP','IP médio','ms','ip',0],['fc','FC média','bpm','fc',1],['sdnn','SDNN','ms','ip',1],['rmssd','RMSSD','ms','ip',1],['varIP','Variância do IP','ms²','ip',0]]],
@@ -641,11 +641,11 @@ function showStats(){
   $('ipdLabel').textContent=$('minIpd').value==='0'?'sem limiar':$('minIpd').value+' ms';
   // fórmulas ao vivo
   $('fFc').textContent=`60 000 ÷ ${fmt(x.meanIP,0)} ms = ${fmt(x.fc,1)} bpm`;
-  $('fNu').textContent=Number.isFinite(x.bfNu)?`${fmt(x.bfIP,0)} ÷ (${fmt(x.bfIP,0)} + ${fmt(x.afIP,0)}) × 100 = ${fmt(x.bfNu,1)} nu`:'Janela curta demais para o espectro.';
+  $('fNu').textContent=Number.isFinite(x.bfNu)?`${fmt(x.bfIP,0)} ÷ (${fmt(x.bfIP,0)} + ${fmt(x.afIP,0)}) × 100 = ${fmt(x.bfNu,1)} nu`:'Espectro insuficiente ou potência do denominador nula.';
   $('fRmssd').textContent=`RMSSD = ${fmt(x.rmssd,1)} ms · SDNN = ${fmt(x.sdnn,1)} ms`;
   const fr=meta.source==='gerado'?(windowMeanFr()):NaN;
   $('fResp').textContent=Number.isFinite(fr)?`${fmt(fr,1)} ÷ 60 = ${fmt(fr/60,3)} Hz → ${fr/60>=.15&&fr/60<=.4?'dentro da AF':fr/60<.15?'dentro da BF':'acima da AF'}`:'Série importada: sem canal respiratório.';
-  $('fAlfa').textContent=Number.isFinite(x.alfaRatio)?`√(${fmt(x.bfIP,0)} ÷ ${fmt(x.bfPAS,1)}) = ${fmt(x.alfaRatio,1)} ms/mmHg`:'Janela curta demais para o espectro.';
+  $('fAlfa').textContent=Number.isFinite(x.alfaRatio)?`√(${fmt(x.bfIP,0)} ÷ ${fmt(x.bfPAS,1)}) = ${fmt(x.alfaRatio,1)} ms/mmHg`:'Espectro insuficiente ou potência do denominador nula.';
   $('fGain').textContent=`Ganho total ${fmt(b.all,1)} ms/mmHg · BEI ${fmt(b.beiAll,1)} % (${b.nUp+b.nDn} de ${b.nTotal} rampas)`;
 }
 function windowMeanFr(){const s=selectedRows().filter(r=>Number.isFinite(r.fr));return s.length?mean(s.map(r=>r.fr)):NaN}
@@ -653,7 +653,18 @@ function windowMeanFr(){const s=selectedRows().filter(r=>Number.isFinite(r.fr));
 function analyze(){
   if(rows.length<10)return;
   const sel=selectedRows();
-  if(sel.length<50){$('qualityText').textContent='Janela sem dados suficientes para análise.';return}
+  $('report').disabled=sel.length<50;
+  plotState.hover=null;
+  $('graphTooltip').textContent='Passe o cursor (ou o dedo) sobre os gráficos para ler os valores.';
+  if(sel.length<50){
+    results={};spectra=null;seqs=[];
+    $('segmentLabel').textContent=$('windowMode').selectedOptions[0].text+' · '+sel.length+' batimentos';
+    $('qualityText').textContent='Janela sem dados suficientes para análise. Selecione um trecho com pelo menos 50 batimentos.';
+    for(const [,items] of GROUPS)for(const [key] of items)$('m-'+key).textContent='—';
+    $('barotable').replaceChildren();
+    for(const id of ['fFc','fNu','fRmssd','fResp','fAlfa','fGain','ipChartSummary','pasChartSummary','ipSpecSummary','pasSpecSummary','cohSummary','seqSummary'])$(id).textContent='—';
+    drawGraphs();return
+  }
   const times=sel.map(r=>r.time),ip=sel.map(r=>r.ip),pas=sel.map(r=>r.pas);
   const lfLo=+$('profile').value;
   const sp=welch(times,pas,ip);
@@ -664,11 +675,16 @@ function analyze(){
   let K=0,cohSig=NaN;
   if(sp){
     K=sp.K;const df=sp.df;
+    // Uma janela de Welch produz coerência unitária artificial. Séries constantes também não permitem estimá-la.
+    if(R.varIP<1e-12)sp.pip.fill(0);
+    if(R.varPAS<1e-12)sp.ppas.fill(0);
+    sp.coherenceValid=K>1&&R.varIP>=1e-12&&R.varPAS>=1e-12;
+    if(!sp.coherenceValid)sp.coh.fill(NaN);
     R.bfIP=bandPower(sp.pip,lfLo,.15,df);R.afIP=bandPower(sp.pip,.15,.40000001,df);R.bfPAS=bandPower(sp.ppas,lfLo,.15,df);
     const den=R.bfIP+R.afIP;R.bfNu=den>0?R.bfIP/den*100:NaN;R.afNu=den>0?R.afIP/den*100:NaN;R.ratio=R.afIP>0?R.bfIP/R.afIP:NaN;
     R.alfaRatio=R.bfPAS>0?Math.sqrt(R.bfIP/R.bfPAS):NaN;
     const ks=[];for(let k=0;k<sp.freq.length;k++)if(sp.freq[k]>=lfLo&&sp.freq[k]<.15)ks.push(k);
-    R.cohBF=mean(ks.map(k=>sp.coh[k]));
+    R.cohBF=sp.coherenceValid?mean(ks.map(k=>sp.coh[k])):NaN;
     const good=ks.filter(k=>sp.coh[k]>=.5&&sp.ppas[k]>0);
     R.alfaCoh=good.length?mean(good.map(k=>Math.sqrt(sp.pip[k]/sp.ppas[k]))):NaN;
     const gl=good.filter(k=>sp.freq[k]>=.04);let sw=0,st=0;for(const k of gl){const wt=sp.coh[k]*sp.ppas[k];sw+=wt;st+=wt*(-sp.phase[k]/(TAU*sp.freq[k]))}R.lagBF=sw>0?st/sw:NaN;
@@ -677,7 +693,7 @@ function analyze(){
   results=R;spectra=sp;seqs=b.list;
   const duration=times[times.length-1]-times[0],cv=sd(ip)/mean(ip);
   $('segmentLabel').textContent=`${$('windowMode').selectedOptions[0].text} · ${sel.length} batimentos`;
-  $('qualityText').innerHTML=`${K} janelas de Welch · ${fmt(duration/60,1)} min selecionados · coeficiente de variação do IP ${fmt(cv*100,1)} %.`+(K>1?` Coerência significativa (95 %) acima de ${fmt(cohSig,2)}; o α BF usa o critério 0,5.`:'')+(duration<240?' ⚠ Janela curta para interpretar o espectro.':'')+($('condition').value!=='repouso'&&meta.source==='gerado'?' ⚠ Confira a estacionariedade antes de interpretar.':'');
+  $('qualityText').innerHTML=`${K} ${K===1?'janela':'janelas'} de Welch · ${fmt(duration/60,1)} min selecionados · coeficiente de variação do IP ${fmt(cv*100,1)} %.`+(sp?.coherenceValid?` Limiar nominal de 95 % para a coerência ≈ ${fmt(cohSig,2)}. A sobreposição das janelas limita essa aproximação. O critério descritivo do α BF é 0,5.`:' A estimativa de coerência exige duas ou mais janelas de Welch e variação em ambas as séries.')+(duration<240?' ⚠ Janela curta para interpretar o espectro.':'')+($('condition').value!=='repouso'&&meta.source==='gerado'?' ⚠ Confira a estacionariedade antes de interpretar.':'');
   showStats();
   $('ipChartSummary').textContent=`média ${fmt(mean(ip),1)} · DP ${fmt(sd(ip),1)} ms`;
   $('pasChartSummary').textContent=`média ${fmt(mean(pas),1)} · DP ${fmt(sd(pas),1)} mmHg`;
@@ -756,7 +772,7 @@ function drawGraphs(){
   if(sp){
     plot('specip',{x:[0,.5],series:[{x:Array.from(sp.freq),y:Array.from(sp.pip),color:C('ip'),width:2}],bands,vlines:vl,log:L,nonneg:true,xfmt:v=>fmt(v,2)});
     plot('specpas',{x:[0,.5],series:[{x:Array.from(sp.freq),y:Array.from(sp.ppas),color:C('pas'),width:2}],bands,vlines:vl,log:L,nonneg:true,xfmt:v=>fmt(v,2)});
-    plot('coh',{x:[0,.5],y:[0,1],series:[{x:Array.from(sp.freq),y:Array.from(sp.coh),color:C('coh'),width:2}],bands,hlines:[{y:.5,color:'#ffffff99',dash:[5,4]}],xfmt:v=>fmt(v,2),yfmt:v=>fmt(v,1)});
+    if(!sp.coherenceValid)plot('coh',{x:[0,.5],series:[],nonneg:true});else plot('coh',{x:[0,.5],y:[0,1],series:[{x:Array.from(sp.freq),y:Array.from(sp.coh),color:C('coh'),width:2}],bands,hlines:[{y:.5,color:'#ffffff99',dash:[5,4]}],xfmt:v=>fmt(v,2),yfmt:v=>fmt(v,1)});
   }else for(const id of['specip','specpas','coh'])plot(id,{x:[0,.5],series:[],nonneg:true});
   const sel=selectedRows(),dots=sel.map(r=>({x:r.pas,y:r.ip,color:'#8fa3b366',r:1.6}));
   const polys=seqs.map(s=>({pts:s.x.map((x,i)=>[x,s.y[i]]),color:C('gain'),width:s.dir>0?2.2:1.6,dash:s.dir>0?[]:[5,3]}));
@@ -787,7 +803,13 @@ function bindPlots(){
 function applyConvention(list){
   if($('ipConv').value==='segue'||list.length<2)return list.map(r=>({time:r.time,ip:r.ip,pas:r.pas}));
   // o IP da linha k termina no batimento k: o intervalo que começa no batimento k está na linha k+1
-  const out=[];for(let i=0;i<list.length-1;i++)out.push({time:list[i].time,ip:list[i+1].ip,pas:list[i].pas});return out;
+  const out=[];let t=0;
+  for(let i=0;i<list.length-1;i++){
+    const ip=list[i+1].ip;
+    out.push({time:list.timeProvided?list[i].time:t,ip,pas:list[i].pas});
+    t+=ip/1000;
+  }
+  return out;
 }
 function csvParse(text){
   const lines=text.trim().split(/\r?\n/).filter(Boolean);
@@ -797,7 +819,7 @@ function csvParse(text){
   if(ipCol<0||pasCol<0)throw Error('Cabeçalhos obrigatórios: ip_ms,pas_mmhg (opcional: time_s).');
   const out=[];let t=0;
   for(const line of lines.slice(1)){
-    const arr=line.split(delim),v=k=>Number((arr[k]||'').trim().replace(',','.'));
+    const arr=line.split(delim),v=k=>arr[k]?.trim()?Number(arr[k].trim().replace(',','.')):NaN;
     const ip=v(ipCol),pas=v(pasCol);
     if(!Number.isFinite(ip)||!Number.isFinite(pas)||ip<250||ip>2500||pas<50||pas>300)continue;
     let time=timeCol>=0?v(timeCol):t;if(!Number.isFinite(time))continue;
@@ -806,13 +828,14 @@ function csvParse(text){
   }
   if(timeCol>=0&&out.length>3){const d=out.slice(1).map((r,i)=>r.time-out[i].time).sort((a,b)=>a-b),med=d[d.length>>1];if(med>100)for(const r of out)r.time/=1000}
   if(out.length<256)throw Error('São necessários ao menos 256 batimentos válidos.');
+  out.timeProvided=timeCol>=0;out.omitted=lines.length-1-out.length;
   return out;
 }
 function loadImported(){
   if(!rawImport)return;
   const list=applyConvention(rawImport);
   rows=list;meta={source:'importado',frMean:NaN};setImportedUI(true);
-  $('source').textContent=`Arquivo local carregado: ${rows.length} batimentos válidos. Confira se a linha do batimento traz o intervalo que segue ou que precede o pulso (campo "IP importado", em Análise). Os controles de geração ficam desativados enquanto houver uma série importada.`;
+  $('source').textContent=`Arquivo local carregado: ${rows.length} batimentos analisáveis. ${rawImport.omitted} linhas inválidas descartadas. Verifique artefatos e lacunas antes de interpretar a série. Confira se a linha do batimento traz o intervalo que segue ou que precede o pulso (campo "IP importado", em Análise). Os controles de geração ficam desativados enquanto houver uma série importada.`;
   analyze();monitorReload();
 }
 function setImportedUI(on){for(const id of['sFc','sVagal','sSym','sBaro','sFr'])$(id).disabled=on;document.querySelectorAll('.state-btn').forEach(b=>b.disabled=on);$('condition').disabled=on;$('respRate').disabled=on;$('seed').disabled=on;$('ipConv').disabled=!on}
@@ -822,6 +845,7 @@ function exportSeries(){
   download('serie_ip_pas.csv',(gen?'time_s,ip_ms,pas_mmhg,pad_mmhg,fr_cpm\n':'time_s,ip_ms,pas_mmhg\n')+rows.map(z=>(gen?[z.time.toFixed(4),z.ip.toFixed(4),z.pas.toFixed(4),z.pad.toFixed(4),z.fr.toFixed(3)]:[z.time.toFixed(4),z.ip.toFixed(4),z.pas.toFixed(4)]).join(',')).join('\n'));
 }
 function exportResults(){
+  if(!results.baro)return;
   let s='indicador,valor,unidade\n';
   for(const [title,items] of GROUPS)for(const [k,label,unit] of items)s+=`"${title} · ${label}",${Number.isFinite(results[k])?results[k]:''},${unit}\n`;
   s+=`"Barorreflexo · sequências ascendentes aceitas",${results.baro.nUp},n\n"Barorreflexo · sequências descendentes aceitas",${results.baro.nDn},n\n"Barorreflexo · total de rampas elegíveis",${results.baro.nTotal},n\n`;
@@ -925,9 +949,9 @@ function monitorReload(keep){
 
 /* ================= Interface ================= */
 const PRESET_TEXT={
- repouso:'<strong>Repouso sentado.</strong> Nada muda ao longo do registro, então qualquer trecho de 5 min serve. A respiração cai na AF e a onda de Mayer, na BF.',
+ repouso:'<strong>Repouso sentado.</strong> Nada muda ao longo do registro, então qualquer trecho de 5 min serve. Nas configurações iniciais, a respiração fica na AF e a onda de Mayer na BF.',
  ortostatismo:'<strong>Ortostatismo (aos 5 min).</strong> A FC sobe, a PAS cai por instantes e volta, o tônus vagal diminui (AF e RMSSD caem), a oscilação simpática da PAS aumenta e o ganho barorreflexo diminui. Analise o trecho 5–10 min.',
- respiracao:'<strong>Respiração controlada (a partir de 5 min).</strong> A respiração segue o ritmo guiado. A 6 ciclos/min ela cai em 0,1 Hz: a oscilação do IP cresce muito e vai para a BF, enquanto a AF some. Troque a respiração guiada e compare.',
+ respiracao:'<strong>Respiração controlada (a partir de 5 min).</strong> O ritmo se ajusta aos poucos. Use o trecho de 10–15 min para observar a frequência estabilizada. A 6 ciclos/min ela cai em 0,1 Hz: a oscilação do IP cresce muito e vai para a BF, enquanto a AF tende a diminuir. Troque a respiração guiada e compare.',
  exercicio:'<strong>Exercício (5–8 min) e recuperação.</strong> No esforço a FC sobe, o tônus vagal e o ganho caem e a respiração acelera. Na recuperação a FC cai rápido no início (reativação vagal) e depois devagar. Nenhum trecho é bem estacionário.',
  estresse:'<strong>Estresse mental (5–10 min).</strong> FC e PAS sobem, o tônus vagal e o ganho barorreflexo diminuem e a BF aumenta. Compare o trecho 5–10 min com o basal.',
  recuperacao:'<strong>Recuperação logo após o exercício.</strong> O registro começa com a FC alta e ela desce até o repouso, enquanto tônus vagal e ganho voltam aos poucos. É a situação menos estacionária; olhe a tendência.'

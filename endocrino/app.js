@@ -3,7 +3,7 @@ import {signalStyle, signalSVG} from './signals.js?v=1';
 import { AXES, PARAM_DEFS, formatParam } from './axes.js?v=20261019-evidence2';
 import { BASELINE_STATE, DEFAULT_PARAMS, advance, waterLimitReached } from './model.js?v=20261019-evidence2';
 import { computeLabs, BASELINE_LABS, LAB_DEFS, formatLab, labStatus } from './labs.js?v=20261019-evidence2';
-import { SCENARIOS } from './scenarios.js?v=20261019-evidence2';
+import { SCENARIOS } from './scenarios.js?v=20261222-fidelidade';
 import { interpret } from './interpret.js?v=20261019-evidence2';
 
 const $ = id => document.getElementById(id);

@@ -1,14 +1,14 @@
-import {renderTissues} from './tissues.js?v=4';
-import {HORMONES,CYCLE_HORMONES,PREGNANCY_HORMONES,snapshotAt,buildSeries,totalDays,formatHormone,formatTime,TERM_DAY} from './model.js';
-import {describePhase,segments} from './phases.js';
-import {applyExercise,EXERCISE} from './exercise.js';
+import {renderTissues} from './tissues.js?v=20261222-fidelidade';
+import {HORMONES,CYCLE_HORMONES,PREGNANCY_HORMONES,snapshotAt,buildSeries,totalDays,formatHormone,formatTime,TERM_DAY} from './model.js?v=20261222-fidelidade';
+import {describePhase,segments} from './phases.js?v=20261222-fidelidade';
+import {applyExercise,EXERCISE} from './exercise.js?v=20261222-fidelidade';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let settings={mode:new URLSearchParams(location.search).get('modo')==='gestacao'?'gestacao':'ciclo',cycleLength:28,breastfeeding:true},day=0,playing=false,exercise='',series=[],hidden=new Set();
 const colors=['#87d29e','#c4a2f6','#70bcff','#f4e76a','#e9a8d4','#ffab73','#80c5af','#ffa1a1'];
 const ids=()=>settings.mode==='ciclo'?CYCLE_HORMONES:PREGNANCY_HORMONES;
 function rebuild(){series=buildSeries(settings);$('day').max=totalDays(settings)-.001;$('day').step=settings.mode==='ciclo'?.25:1;$('length-wrap').hidden=settings.mode!=='ciclo';$('breast-wrap').hidden=settings.mode!=='gestacao';for(const mode of ['ciclo','gestacao'])$(mode).setAttribute('aria-pressed',settings.mode===mode);$('timeline').innerHTML=segments(settings.mode,settings.cycleLength).map(s=>`<button data-day="${s.start}">${esc(s.label)}</button>`).join('');$('legend').innerHTML=ids().map(id=>`<button data-hormone="${id}" style="--c:${colors[PREGNANCY_HORMONES.indexOf(id)]}" aria-pressed="${!hidden.has(id)}">${esc(HORMONES[id].short)}</button>`).join('');render();}
 function render(){const rest=snapshotAt(day,settings),snap=exercise?applyExercise(rest,exercise):rest,phase=describePhase(settings.mode,day,settings.cycleLength,settings.breastfeeding);$('clock').textContent=formatTime(settings.mode,day,settings.cycleLength);$('day').value=day;$('play').disabled=playing;$('pause').disabled=!playing;$('phase-title').textContent=phase.title;$('period').textContent=phase.period;
- const origin=settings.mode==='gestacao'&&day>=63&&day<TERM_DAY?'Placenta / unidade feto-placentária':'Ovário';
+ const origin=settings.mode==='gestacao'&&day>=49&&day<TERM_DAY?(day<63?'Corpo lúteo e placenta':'Placenta / unidade feto-placentária'):'Ovário';
  $('flow').innerHTML=[['hipotalamo','Hipotálamo','GnRH — pulsos que regulam a adeno-hipófise'],['adeno','Adeno-hipófise','FSH e LH → ovários · prolactina → mama'],['ovario',origin,phase.ovary+' · '+phase.gonadSubtitle],['neuro','Hipotálamo → neuro-hipófise','Ocitocina: sintetizada no hipotálamo, transportada e liberada pela neuro-hipófise; atua no útero e na ejeção do leite.']].map(([g,t,s],i)=>`<div class="stage" data-gland="${g}"><h3><span class="stage-number">${i+1}</span>${esc(t)}</h3><p>${esc(s)}</p></div>`).join('');
  renderTissues($('tissues'),settings.mode,day,settings.cycleLength,snap);
  $('feedback').innerHTML=phase.feedback.map(f=>`<p class="${f.type==='positiva'?'positive':''}"><strong>${esc(f.type)}:</strong> ${esc(f.text)}</p>`).join('');

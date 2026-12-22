@@ -26,7 +26,7 @@ export const EXERCISE                                     = {
     mult: { e2: 1.03, p4: 1.03 },
     add: { prl: 1, oxt: 0.2 },
     summary:
-      'Estímulo abaixo do limiar que ativa o eixo do estresse: os hormônios reprodutivos praticamente não se alteram.',
+      'Neste exemplo de esforço leve, as concentrações pouco mudam.',
     mechanisms: [
       'Ativação simpática discreta; cortisol estável ou levemente reduzido',
       'Pequeno aumento de ocitocina, associado a bem-estar e relaxamento',
@@ -45,7 +45,7 @@ export const EXERCISE                                     = {
     mult: { gnrh: 0.92, lh: 0.95, fsh: 1.04, e2: 1.12, p4: 1.15 },
     add: { prl: 6, oxt: 1 },
     summary:
-      'Aumentos modestos de prolactina, estradiol e progesterona, mais por menor depuração e hemoconcentração do que por maior secreção.',
+      'Exemplo de aumento modesto de prolactina, estradiol e progesterona. Alterações na depuração e no volume plasmático podem influenciar as concentrações.',
     mechanisms: [
       'Fluxo sanguíneo hepático cai 20–30% e reduz a depuração de estradiol e progesterona',
       'Perda de volume plasmático (hemoconcentração) eleva as concentrações',
@@ -65,7 +65,7 @@ export const EXERCISE                                     = {
     mult: { gnrh: 0.7, lh: 0.8, fsh: 1.08, e2: 1.25, p4: 1.3 },
     add: { prl: 20, oxt: 3 },
     summary:
-      'Ativa o eixo do estresse: CRH, cortisol e β-endorfina inibem agudamente os pulsos de GnRH e LH, e a prolactina pode dobrar ou triplicar.',
+      'Este cenário explora uma possível redução dos pulsos de GnRH e um aumento de prolactina. A resposta a uma sessão varia e não permite inferir supressão crônica do eixo.',
     mechanisms: [
       'CRH e β-endorfina reduzem a frequência de pulsos de GnRH, e o LH cai',
       'Prolactina sobe 2–3× por estresse, hipertermia e menor tônus dopaminérgico',

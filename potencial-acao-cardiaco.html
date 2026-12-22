@@ -244,7 +244,7 @@ canvas{
   </div>
 
   <div class="legend">
-    <b>Como interpretar:</b> a cena à esquerda mostra a <b>membrana do cardiomiócito ventricular</b> com três grupos de canais: <b><span class="ion-na">Na⁺</span> rápido</b> (INa), <b><span class="ion-ca">Ca²⁺</span> tipo L</b> (ICaL) e <b><span class="ion-k">K⁺</span></b> (Ito, IKr, IKs e IK1). O gráfico à direita acompanha as <b>fases 4, 0, 1, 2 e 3</b> em escala real de tempo: repouso em −90 mV (IK1), limiar em torno de −70 mV, fase 0 em ~1–2 ms (INa), entalhe da fase 1 (Ito), <b>platô</b> de ~180 ms (ICaL × IKs/IKr) e fase 3 de ~90 ms (IKr/IKs, completada pela IK1); a duração do potencial de ação (DPA₉₀) fica em torno de 260 ms. Como a fase 0 é muito breve, a reprodução passa por uma <b>lupa temporal</b> (câmera lenta rotulada) e o quadro ampliado mostra as fases 0–1; o eixo do gráfico permanece em milissegundos reais. <b>Lidocaína</b> (classe IB) bloqueia INa de forma dependente do uso: no tecido normal a fase 0 fica praticamente preservada e a DPA encurta levemente. <b>Flecainida</b> (classe IC) reduz bastante a velocidade e a amplitude da fase 0. <b>Verapamil</b> (classe IV) reduz a ICaL: platô mais baixo e mais curto, com DPA menor; no ventrículo o efeito é modesto, e o principal alvo clínico são os nós sinoatrial e atrioventricular. <b>Amiodarona</b> (classe III) bloqueia sobretudo a IKr e prolonga a DPA (e o QT) em cerca de 15–25%. A linha tracejada mostra o traçado normal para comparação. Os gradientes iônicos são restaurados por mecanismos como <b><span class="ion-na">Na⁺</span>/<span class="ion-k">K⁺</span>-<span class="ion-atp">ATP</span>ase</b>, <b>NCX</b> e <b>SERCA</b>. Aberturas de canais são esquemáticas.
+    <b>Como interpretar:</b> a cena à esquerda mostra a <b>membrana do cardiomiócito ventricular</b> com três grupos de canais: <b><span class="ion-na">Na⁺</span> rápido</b> (INa), <b><span class="ion-ca">Ca²⁺</span> tipo L</b> (ICaL) e <b><span class="ion-k">K⁺</span></b> (Ito, IKr, IKs e IK1). O gráfico à direita acompanha as <b>fases 4, 0, 1, 2 e 3</b> no traçado basal em milissegundos. Ele mostra repouso em −90 mV (IK1), limiar em torno de −70 mV, fase 0 em ~1–2 ms (INa), entalhe da fase 1 (Ito), <b>platô</b> de ~180 ms (ICaL × IKs/IKr) e fase 3 de ~90 ms (IKr/IKs, completada pela IK1); a duração do potencial de ação (DPA₉₀) fica em torno de 260 ms. Como a fase 0 é muito breve, a reprodução passa por uma <b>lupa temporal</b> (câmera lenta rotulada) e o quadro ampliado mostra as fases 0–1; o eixo do gráfico permanece em milissegundos reais. <b>Lidocaína</b> (classe IB) bloqueia INa de forma dependente do uso: no tecido normal a fase 0 fica praticamente preservada e a DPA encurta levemente. <b>Flecainida</b> (classe IC) reduz bastante a velocidade e a amplitude da fase 0. <b>Verapamil</b> (classe IV) reduz a ICaL: platô mais baixo e mais curto, com DPA menor; no ventrículo o efeito é modesto, e o principal alvo clínico são os nós sinoatrial e atrioventricular. <b>Amiodarona</b> (classe III) atua em vários canais. Neste exemplo, a redução de IKr prolonga a DPA. A duração celular não fornece uma medida direta do intervalo QT no eletrocardiograma ou do período refratário. A linha tracejada mostra o traçado normal para comparação. Os gradientes iônicos são restaurados por mecanismos como <b><span class="ion-na">Na⁺</span>/<span class="ion-k">K⁺</span>-<span class="ion-atp">ATP</span>ase</b>, <b>NCX</b> e <b>SERCA</b>. Aberturas de canais são esquemáticas.
     <span class="pill">eletrofisiologia cardíaca</span>
     <span class="pill">cardiomiócito ventricular</span>
     <span class="pill">potencial com platô</span>
@@ -306,7 +306,7 @@ let pharmMode='normal';
     lido:'Lidocaína (IB): fase 0 quase preservada; DPA levemente menor',
     flec:'Flecainida (IC): fase 0 lenta e de menor amplitude',
     vera:'Verapamil (IV): platô mais baixo e curto; efeito maior nos nós SA/AV',
-    amio:'Amiodarona (III): bloqueio de IKr; DPA/QT prolongados'
+    amio:'Amiodarona (III) · menor IKr e DPA prolongada no modelo'
   };
 
 const pharmInputs = [...document.querySelectorAll('input[name="pharm"]')];
@@ -321,15 +321,15 @@ function isAmio(){ return pharmMode === 'amio'; }
   const phaseTimes = (mode=pharmMode) => { const p = drug(mode); const t1 = T0 + p.up, t2 = t1 + 8, t3 = t2 + 26; return {t1, t2, t3, t4:p.platEnd, t5:p.platEnd + p.p3}; };
 
   function buildStages(mode=pharmMode){
-    const t = phaseTimes(mode);
+    const t = phaseTimes(mode), p = drug(mode);
     return [
       { name:'Fase 4. Repouso', short:'Fase 4', start:0, end:T0 - 3, color:'#70bcff', desc:'Potencial de repouso estável em torno de -90 mV, sustentado pela IK1.', event:'IK1 (K⁺) mantém -90 mV', eventDesc:'A IK1 (retificador de influxo) mantém o potencial próximo do equilíbrio do K⁺.' },
       { name:'Fase 4. Despolarização eletrotônica até o limiar', short:'Até o limiar', start:T0 - 3, end:T0, color:'#8fd0ff', desc:'A corrente vinda das células vizinhas (junções comunicantes) leva a membrana de -90 mV ao limiar, ~-70 mV.', event:'Corrente das células vizinhas', eventDesc:'Ao atingir ~-70 mV, os canais rápidos de Na⁺ começam a abrir.' },
-      { name:'Fase 0. Despolarização rápida', short:'Fase 0', start:T0, end:t.t1, color:'#ff8990', desc:'Abertura abrupta dos canais rápidos de Na⁺ (INa): ascensão em ~1–2 ms.', event:'Entrada rápida de Na⁺ (INa)', eventDesc:'A fase 0 do cardiomiócito ventricular depende do influxo rápido de Na⁺; a IK1 se fecha por retificação.' },
+      { name:'Fase 0. Despolarização rápida', short:'Fase 0', start:T0, end:t.t1, color:'#ff8990', desc:`A entrada de Na⁺ (INa) eleva o potencial até +${p.peak} mV em ${fmt(p.up,1)} ms neste cenário.`, event:'Entrada rápida de Na⁺ (INa)', eventDesc:'A fase 0 do cardiomiócito ventricular depende do influxo rápido de Na⁺; a IK1 se fecha por retificação.' },
       { name:'Fase 1. Repolarização inicial', short:'Fase 1', start:t.t1, end:t.t2, color:'#f97316', desc:'Pequena queda após o pico (entalhe).', event:'Ito (saída transitória de K⁺)', eventDesc:'Os canais rápidos de Na⁺ inativam e a corrente transitória de saída de K⁺ (Ito) produz o entalhe.' },
-      { name:'Fase 2. Platô', short:'Fase 2', start:t.t2, end:t.t4, color:'#f4e76a', desc:'Equilíbrio entre a entrada de Ca²⁺ (ICaL) e a saída de K⁺ (IKs/IKr) sustenta o platô por ~180 ms.', event:'ICaL × IKs/IKr', eventDesc:'A entrada de Ca²⁺ pelos canais tipo L equilibra a saída de K⁺ pelos retificadores tardios.' },
-      { name:'Fase 3. Repolarização', short:'Fase 3', start:t.t4, end:t.t5, color:'#5fd4bf', desc:'A ICaL inativa; IKr e IKs predominam e a IK1 completa a repolarização.', event:'Saída de K⁺ (IKr/IKs → IK1)', eventDesc:'A saída de K⁺ domina e leva o potencial de volta a -90 mV em ~90 ms.' },
-      { name:'Fase 4. Repouso restabelecido', short:'Fase 4', start:t.t5, end:TOTAL, color:'#70bcff', desc:'De volta a -90 mV; a célula recupera a excitabilidade.', event:'IK1 restabelece o repouso', eventDesc:'Os gradientes são mantidos pela Na⁺/K⁺-ATPase e pelo NCX; o período refratário termina com a repolarização.' }
+      { name:'Fase 2. Platô', short:'Fase 2', start:t.t2, end:t.t4, color:'#f4e76a', desc:`O balanço entre entrada de Ca²⁺ e saída de K⁺ sustenta o platô por ${fmt(t.t4-t.t2,1)} ms neste cenário.`, event:'ICaL × IKs/IKr', eventDesc:'A entrada de Ca²⁺ pelos canais tipo L equilibra a saída de K⁺ pelos retificadores tardios.' },
+      { name:'Fase 3. Repolarização', short:'Fase 3', start:t.t4, end:t.t5, color:'#5fd4bf', desc:'A ICaL inativa; IKr e IKs predominam e a IK1 completa a repolarização.', event:'Saída de K⁺ (IKr/IKs → IK1)', eventDesc:`A saída de K⁺ domina e leva o potencial de volta a −90 mV em ${p.p3} ms neste cenário.` },
+      { name:'Fase 4. Repouso restabelecido', short:'Fase 4', start:t.t5, end:TOTAL, color:'#70bcff', desc:'De volta a -90 mV; a célula recupera a excitabilidade.', event:'IK1 restabelece o repouso', eventDesc:'Os canais de Na⁺ recuperam a disponibilidade. A excitabilidade pode demorar a se restabelecer mesmo após a repolarização.' }
     ];
   }
 
@@ -366,7 +366,11 @@ function isAmio(){ return pharmMode === 'amio'; }
   const lerp = (a,b,t)=>a+(b-a)*t;
   const ease = t => { t = clamp(t,0,1); return 0.5 - 0.5*Math.cos(Math.PI*t); };
   const getSpeed = ()=>parseFloat(speedRange.value);
-  const getStages = ()=> buildStages();
+  const stageCache = new Map();
+  const getStages = ()=>{
+    if(!stageCache.has(pharmMode)) stageCache.set(pharmMode,buildStages());
+    return stageCache.get(pharmMode);
+  };
   const getStage = f => { const st = getStages(); return st.find(s => f >= s.start && f <= s.end) || st[st.length-1]; };
   const getPauseFrames = ()=> getStages().map(s => s.end);
   const setCardsColor = color => { phaseCard.style.setProperty('--phase', color); valueCard.style.setProperty('--phase', color); flowCard.style.setProperty('--phase', color); };
@@ -432,9 +436,9 @@ function isAmio(){ return pharmMode === 'amio'; }
   }
   function kCurrentName(t){
     const s = phaseTimes();
-    if (t < T0 || t >= s.t5) return 'IK1';
-    if (t < s.t2) return 'Ito';
-    if (t < s.t4) return 'IKs/IKr';
+    if (t <= T0 || t > s.t5) return 'IK1';
+    if (t <= s.t2) return 'Ito';
+    if (t <= s.t4) return 'IKs/IKr';
     return 'IKr/IKs → IK1';
   }
 
@@ -443,7 +447,7 @@ function isAmio(){ return pharmMode === 'amio'; }
     semanticLead(phaseText,st.name);
     phaseDesc.textContent = st.desc;
     semanticLead(valueText,`${Math.round(vm)} mV`);
-    valueDesc.textContent = `${polarity}; repouso -90 mV; limiar ≈ -70 mV.`;
+    valueDesc.textContent = `${polarity}. DPA₉₀ ≈ ${fmt(apd90().apd,1)} ms neste cenário.`;
     semanticLead(flowText,st.event);
     flowDesc.textContent = st.eventDesc;
     setCardsColor(st.color);
@@ -454,12 +458,12 @@ function isAmio(){ return pharmMode === 'amio'; }
 
   function renderStageMap(){
     const stages = getStages();
-    const currentStageIndex = stages.indexOf(getStage(frame));
+    const currentStageIndex = stages.findIndex(s => frame >= s.start && frame <= s.end);
     stageTrack.style.gridTemplateColumns = `repeat(${matchMedia('(max-width:1180px)').matches ? 2 : stages.length},minmax(0,1fr))`;
     stageTrack.innerHTML = stages.map((s, idx) => {
       const active = idx === currentStageIndex;
       return `
-      <div class="stage-node" style="border-color:${s.color};box-shadow:${active ? '0 0 0 2px ' + s.color + '55, 0 10px 24px ' + s.color + '22, inset 0 0 0 1px ' + s.color + '30' : 'inset 0 0 0 1px ' + s.color + '20'};background:${active ? s.color + '22' : '#142c3c'}">
+      <div class="stage-node" aria-current="${active ? 'step' : 'false'}" style="border-color:${s.color};box-shadow:${active ? '0 0 0 2px ' + s.color + '55, 0 10px 24px ' + s.color + '22, inset 0 0 0 1px ' + s.color + '30' : 'inset 0 0 0 1px ' + s.color + '20'};background:${active ? s.color + '22' : '#142c3c'}">
         <div class="stage-num" style="background:${active ? s.color : '#223b4d'};color:${active ? '#0a1722' : '#c4d8e6'}">${idx+1}</div>
         <div class="stage-name" style="color:${s.color}">${s.short}</div>
         <div class="stage-mini" style="font-weight:${active ? '700' : '400'};color:${active ? '#e5f2fa' : '#a9c4d7'}">${semanticHTML(s.event)}</div>

@@ -33,7 +33,9 @@ function advance(s,p,t,reference=null){
  const pulse=1+.45*Math.cos(2*Math.PI*t/90);
  const awakening=sleepHours(p)>0&&!asleep&&wakeAgo<2?22*p.car/100*Math.exp(-(((wakeAgo-.3)/.18)**2)):0;
  const exerciseAge=mod(h-p.exerciseHour,24)*60;
- const exercise=exerciseAge<p.duration?p.intensity/100:0;
+ // Basal anterior ao dia 1 sem sessão. Daí em diante, um esforço pode
+ // atravessar a meia-noite e continuar no dia seguinte.
+ const exercise=t>=p.exerciseHour*60&&exerciseAge<p.duration?p.intensity/100:0;
  const stress=mod(h-p.stressHour,24)<1?p.stress/100:0;
  const debtTarget=Math.max(0,8-sleepHours(p))+p.fragmentation/40;
  s.debt=approach(s.debt,debtTarget,2*1440);

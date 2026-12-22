@@ -623,6 +623,8 @@
   function passoInterno(s, dt) {
     const a = s.a, v = derivar(s);
     s.t += dt; s.tSeg += dt;
+    // Não perder o instante de registro por erro de soma dos subpassos de 0,1 min.
+    if (Math.abs(s.t - Math.round(s.t)) < 1e-9) s.t = Math.round(s.t);
 
     // ---------- progresso, paradas e sono
     if (s.parada > 0) { s.parada -= dt; if (s.parada <= 0) { s.parada = 0; s.sombra = false; } }

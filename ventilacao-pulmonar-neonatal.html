@@ -191,7 +191,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
   </nav>
 </div>
 <header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> FISIOLOGIA INTERATIVA</div><span class="edition">LABORATÓRIO NEONATAL</span></header>
-<section class="hero"><div><div class="eyebrow">Explore / Observe / Compreenda</div><h1>Ventilação <span>Neonatal</span></h1><p class="subtitle">Explore a respiração do recém-nascido. Relacione maturidade pulmonar, idade gestacional e suporte ventilatório em uma simulação integrada.</p></div><div class="hero-note"><strong>Da pressão ao movimento.</strong>Do nascimento ao desenvolvimento.<br>Simulação didática interativa.</div></section>
+<section class="hero"><div><div class="eyebrow">Explore / Observe / Compreenda</div><h1>Ventilação <span>Neonatal</span></h1><p class="subtitle">Explore a respiração do recém-nascido. Relacione maturidade pulmonar, idade gestacional e suporte ventilatório em uma simulação integrada.</p></div><div class="hero-note"><strong>Da pressão ao movimento.</strong>Do nascimento ao desenvolvimento.<br>Modelo didático sem finalidade clínica.</div></section>
 
   <div class="controls" data-tab="controles">
     <button id="btnStart" class="primary">▶ Iniciar</button>
@@ -237,7 +237,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     <div class="card" id="pplCard"><div class="card-title">Ppl · pressão pleural</div><div class="phase">-2,0<small>cmH₂O</small></div></div>
     <div class="card" id="pawCard"><div class="card-title" id="pawTitle">CPAP / PEEP intrínseca</div><div class="phase">0/0<small>cmH₂O</small></div></div>
     <div class="card" id="compCard"><div class="card-title">Crs · complacência do sistema respiratório</div><div class="phase">1,20<small>mL/cmH₂O/kg</small></div></div>
-    <div class="card" id="resCard"><div class="card-title">R · resistência</div><div class="phase">35<small>cmH₂O/L/s</small></div></div>
+    <div class="card" id="resCard"><div class="card-title">R · resistência</div><div class="phase">35<small>cmH₂O·s/L</small></div></div>
     <div class="card" id="sao2Card"><div class="card-title">SaO₂ estimada</div><div class="phase">97%<small>oxigenação</small></div></div>
     <div class="card" id="paco2Card"><div class="card-title">PaCO₂ estimada</div><div class="phase">38<small>mmHg</small></div></div>
     <div class="card" id="rvCard"><div class="card-title">Trabalho respiratório estimado</div><div class="phase">1,0×<small>índice</small></div></div>
@@ -295,7 +295,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
       </label>
       <label><span class="setting-name">Resistência das vias aéreas</span>
         <input id="resistanceRange" type="range" min="15" max="250" step="5" value="35">
-        <span class="setting-value" id="resistanceLabel">35 cmH₂O/L/s</span>
+        <span class="setting-value" id="resistanceLabel">35 cmH₂O·s/L</span>
       </label>
       <label><span class="setting-name">Fração inspirada de O₂ (FiO₂)</span>
         <input id="fio2Range" type="range" min="21" max="100" step="1" value="21">
@@ -347,7 +347,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
   <div class="legend" data-tab="graficos">
     <b>Como interpretar:</b> a <span class="var-ig">idade gestacional ao nascimento</span> determina o grau de maturação pulmonar com que o bebê nasceu. A <span class="var-postnatal">idade pós-natal</span> mostra por quanto tempo esse pulmão continua se desenvolvendo fora do útero. A combinação das duas resulta na <span class="var-ipm">idade pós-menstrual</span>:
     <span class="interpret-equation"><span class="var-ipm">Idade pós-menstrual</span> = <span class="var-ig">idade gestacional ao nascimento</span> + <span class="var-postnatal">idade pós-natal</span></span>
-    Dois bebês com a mesma <span class="var-ipm">idade pós-menstrual</span> não apresentam necessariamente a mesma maturidade pulmonar: parte do desenvolvimento pode ter ocorrido dentro do útero ou após um nascimento prematuro. A maturidade modifica a <span class="var-comp">complacência</span>, a <span class="var-res">resistência</span> e a caixa torácica, que no prematuro é muito complacente e se retrai durante o esforço. <span class="var-fr">FR</span> e <span class="var-vt">Vt</span> determinam a <span class="var-ve">ventilação minuto</span>; o <span class="var-vt">Vt</span> também é apresentado em <span class="var-vt">mL/kg</span>. A <span class="var-mass">massa corporal</span> define a escala do <span class="var-vd">espaço morto anatômico (VDa)</span>, cerca de 2 mL/kg, correspondente às vias condutoras, inclusive traqueia e brônquios; na ventilação mecânica, a cânula desvia a via aérea superior (essa parte do VDa deixa de contar), mas acrescenta o espaço morto instrumental da própria cânula, do conector e do sensor de fluxo; por isso o total pode subir ou descer conforme o tamanho do bebê. O calibre reduzido eleva principalmente a <span class="var-res">resistência das vias aéreas</span>; já o <span class="var-vd">espaço morto fisiológico (VDf)</span> soma VDa ao componente alveolar ventilado com pouca ou nenhuma perfusão: <span class="interpret-equation">VDf = VDa + VDalv &nbsp;·&nbsp; VA = (Vt − VDf) × FR &nbsp;·&nbsp; VD/VT = (PaCO₂ − PĒCO₂) / PaCO₂</span> A <span class="var-va">ventilação alveolar</span> determina a PaCO₂ (PaCO₂ = 0,863 × VCO₂ / VA). Recrutar unidades perfundidas pode reduzir VDalv, enquanto sobredistensão e compressão capilar podem aumentá-lo. Alvéolos fechados e perfundidos produzem shunt, e não espaço morto: <span class="var-peep">PEEP/CPAP</span> e surfactante podem reabri-los, enquanto o aumento da <span class="var-sao2">FiO₂</span> corrige bem as áreas de baixa relação V/Q, mas pouco o shunt verdadeiro. Na ventilação mecânica, a <span class="var-pinsp">pressão inspiratória</span> é ajustada como ΔP acima da <span class="var-peep">PEEP</span> (PIP = PEEP + ΔP); na pressão controlada, o <span class="var-vt">Vt</span> resulta de ΔP, complacência, resistência e tempo inspiratório, pois a constante de tempo τ = R × C define quanto do enchimento se completa.
+    Dois bebês com a mesma <span class="var-ipm">idade pós-menstrual</span> não apresentam necessariamente a mesma maturidade pulmonar: parte do desenvolvimento pode ter ocorrido dentro do útero ou após um nascimento prematuro. A maturidade modifica a <span class="var-comp">complacência</span>, a <span class="var-res">resistência</span> e a caixa torácica, que no prematuro é muito complacente e se retrai durante o esforço. <span class="var-fr">FR</span> e <span class="var-vt">Vt</span> determinam a <span class="var-ve">ventilação minuto</span>; o <span class="var-vt">Vt</span> também é apresentado em <span class="var-vt">mL/kg</span>. A <span class="var-mass">massa corporal</span> define a escala do <span class="var-vd">espaço morto anatômico (VDa)</span>, cerca de 2 mL/kg, correspondente às vias condutoras, inclusive traqueia e brônquios; na ventilação mecânica, a cânula desvia a via aérea superior (essa parte do VDa deixa de contar), mas acrescenta o espaço morto instrumental da própria cânula, do conector e do sensor de fluxo; por isso o total pode subir ou descer conforme o tamanho do bebê. O calibre reduzido eleva principalmente a <span class="var-res">resistência das vias aéreas</span>; já o <span class="var-vd">espaço morto fisiológico (VDf)</span> soma VDa ao componente alveolar ventilado com pouca ou nenhuma perfusão: <span class="interpret-equation">VDf = VDa + VDalv &nbsp;·&nbsp; VD total = VDf + VD instrumental &nbsp;·&nbsp; VA = máx(0, Vt − VD total) × FR</span> Na respiração regular, a fração desperdiçada por ciclo é 1 − VA/VE. A expressão de Enghoff (PaCO₂ − PĒCO₂) / PaCO₂ também reflete desigualdades de ventilação e perfusão. Aqui a PĒCO₂ é inferida, sem capnografia independente. A <span class="var-va">ventilação alveolar</span> determina a PaCO₂ em equilíbrio, para produção constante de CO₂ (PaCO₂ em mmHg = 0,863 × VCO₂ em mL/min ÷ VA em L/min). Sem VA, essa estimativa perde a validade. Recrutar unidades perfundidas pode reduzir VDalv, enquanto sobredistensão e compressão capilar podem aumentá-lo. Alvéolos fechados e perfundidos produzem shunt, e não espaço morto: <span class="var-peep">PEEP/CPAP</span> e surfactante podem reabri-los, enquanto o aumento da <span class="var-sao2">FiO₂</span> corrige bem as áreas de baixa relação V/Q, mas pouco o shunt verdadeiro. Na ventilação mecânica, a <span class="var-pinsp">pressão inspiratória</span> é ajustada como ΔP acima da <span class="var-peep">PEEP</span> (PIP = PEEP + ΔP); na pressão controlada, o <span class="var-vt">Vt</span> resulta de ΔP, complacência, resistência e tempo inspiratório, pois a constante de tempo τ = R × C define quanto do enchimento se completa.
     <span class="pill">ventilação</span>
     <span class="pill">mecânica respiratória</span>
     <span class="pill">pressões</span>
@@ -471,7 +471,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
 
   function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
   function getSpeed(){ return parseFloat(speedRange.value); }
-  function getStage(f){ return stages.find(s => f >= s.start && f <= s.end) || stages[0]; }
+  function getStage(f){ return stages.find(s => f <= s.end) || stages[stages.length - 1]; }
   const nf = (v, d = 1) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d});
 
   const STATE_LABELS = {
@@ -551,7 +551,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
   const VCO2_KG = 6.5;   // mL/kg/min (STPD)
   const VO2_KG = 7.5;    // mL/kg/min
   const Q_KG = 0.18;     // débito cardíaco, L/kg/min
-  const PB = 760, PH2O = 47, RQ = 0.85;
+  const PB = 760, PH2O = 47, RQ = VCO2_KG / VO2_KG;
   const PACO2_CAP = 120; // acima disso: hipoventilação grave (valor exibido como > 120)
   const PMUS_MAX = 25;   // esforço inspiratório máximo sustentável (cmH2O)
 
@@ -754,11 +754,11 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     const VT = vMax - vMin;
     const i0 = Math.round(run.t0 / run.dt);
     const vEE = arr.V[i0];
-    let intrinsicPEEP = Math.max(0, vEE / d.Crs - run.baseP);
+    let intrinsicPEEP = Math.max(0, elasticP(vEE, d) - run.baseP);
     if(run.starts.length > 2){
       // Empilhamento: o próximo disparo começa antes do fim da expiração; volume retido = auto-PEEP.
       const iS = Math.round(run.starts[run.starts.length - 1] / run.dt);
-      intrinsicPEEP = Math.max(intrinsicPEEP, arr.V[iS] / d.Crs - run.baseP);
+      intrinsicPEEP = Math.max(intrinsicPEEP, elasticP(arr.V[iS], d) - run.baseP);
     }
     let wMus = 0, peakExp = 0;
     for(let i = 0; i < N_SAMPLES; i++){
@@ -861,7 +861,6 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     const vdAlvOver = mass * Math.min(1.2, 0.08 * overP + 1.0 * sim.overFrac);
     const vdAlv = Math.max(0, vdAlvDisease + vdAlvOver + (Number(s.vdAddML) || 0));
     const vdPhys = vdAnat + vdInstr + vdAlv;
-    const vdvt = vdPhys / Math.max(1e-6, VT);
     // Em disparos múltiplos (duplo disparo/empilhamento), cada ciclo exibido tem uma única expiração do volume total.
     const multi = mech && sim.run.starts.length > 1;
     const veBurst = multi ? sim.exhaled.reduce((a, v) => a + v, 0) * fr : VT * fr;
@@ -871,15 +870,21 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     const duty = (!mech && ap.pauseSec) ? ap.burstSec / (ap.burstSec + ap.pauseSec) : 1;
     const ve = veBurst * duty;
     const va = vaBurst * duty;
+    // Fração de VE desperdiçada. O volume do espaço morto pode exceder o volume do ciclo.
+    const vdvt = ve > 0 ? clamp(1 - va / ve, 0, 1) : 1;
     const vco2 = VCO2_KG * mass;
     const paco2Raw = va > 0 ? 0.863 * vco2 / (va / 1000) : Infinity;
     const paco2 = Math.min(PACO2_CAP, paco2Raw);
-    const petco2 = paco2 * (1 - Math.min(1, vdvt));
+    // Os limites do solucionador não devem produzir saturações clínicas fictícias.
+    const fio2 = s.fio2 / 100;
+    const gasValid = va > 0 && paco2Raw <= PACO2_CAP &&
+      fio2 * (PB - PH2O) - paco2Raw * (fio2 + (1 - fio2) / RQ) >= 20;
+    const petco2 = paco2 * (1 - vdvt);
     // Shunt verdadeiro: componente fixo + componente recrutável (surfactante e pressão expiratória).
     const surfS = SURF[s.surf].s / SURF[p.surf].s;
     const fsRec = p.fsRec * surfS;
     const fs = clamp(p.fsFixed + fsRec * (1 - rec) + 0.005 * overP + 0.05 * sim.overFrac, 0, 0.8);
-    const fl = clamp(p.fl * (1 - 0.30 * rec), 0, 0.8);
+    const fl = clamp(p.fl * (1 - 0.30 * rec), 0, Math.min(0.8, 1 - fs));
     const pnaW = s.postnatalHours / 168;
     const p50 = 19.5 + 4 * clamp(pnaW / 10, 0, 1);
     // Pressão intratorácica média alta reduz o retorno venoso e o débito cardíaco (efeito moderado).
@@ -892,7 +897,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     const retr = sim.vDistortion / Math.max(1e-6, VT);
     return {
       VT, vtKg, fr, ve, va, veBurst, vaBurst, duty, vdAnat, vdInstr, vdAlv, vdPhys, vdvt, paco2, paco2Raw, petco2,
-      fs, fl, rec, eep, p50, oxy, oxy100, sao2: oxy.sao2, sao2At100: oxy100.sao2, qFactor, wob, retr,
+      gasValid, fs, fl, rec, eep, p50, oxy, oxy100, sao2: oxy.sao2, sao2At100: oxy100.sao2, qFactor, wob, retr,
       tau: d.Crs * d.Rin / 1000, tauExp: d.Crs * d.Rex / 1000
     };
   }
@@ -1037,21 +1042,21 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     mechPeepLabel.textContent = `${nf(model.peep, 1)} cmH₂O`;
     if(model.strategy === 'vcv'){
       mechPinspName.textContent = 'Limite de PIP (pressão absoluta)';
-      mechPinspRange.min = 10; mechPinspRange.max = 40; mechPinspRange.value = model.pipLimit;
+      mechPinspRange.min = Math.max(10, Math.floor(model.peep) + 1); mechPinspRange.max = 40; mechPinspRange.value = model.pipLimit;
       mechPinspLabel.textContent = `${model.pipLimit} cmH₂O`;
     } else {
       mechPinspName.textContent = 'ΔP acima da PEEP (pressão inspiratória)';
       mechPinspRange.min = 3; mechPinspRange.max = 30; mechPinspRange.value = model.dp;
       mechPinspLabel.textContent = `${model.dp} cmH₂O → PIP ${nf(model.peep + model.dp, 0)} cmH₂O`;
     }
-    tiLabel.textContent = c.sim.run.tiLimited ? `${nf(model.tiSec, 2)} s → limitado a ${nf(c.sim.run.Ti, 2)} s (80% do ciclo)` : `${nf(model.tiSec, 2)} s`;
+    tiLabel.textContent = mech && c.sim.run.Ti < model.tiSec ? `${nf(model.tiSec, 2)} s → limitado a ${nf(c.sim.run.Ti, 2)} s (${nf(100*c.sim.run.Ti/c.sim.run.Ttot,0)}% do ciclo)` : `${nf(model.tiSec, 2)} s`;
     ventStrategySelect.value = model.strategy;
     asynchronySelect.value = model.asynchrony || 'none';
     surfSelect.value = model.surf;
     apneaSelect.value = model.apnea || 'none';
     const cEff = d.cSpec;
     complianceLabel.textContent = `${nf(model.C, 2)} mL/cmH₂O/kg` + (Math.abs(cEff - model.C) > 0.005 ? ` → ${nf(cEff, 2)} efetiva` : '');
-    resistanceLabel.textContent = `${nf(model.R, 0)} cmH₂O/L/s` + (Math.abs(d.Raw - model.R) > 0.5 ? ` → ${nf(d.Raw, 0)} efetiva` : '');
+    resistanceLabel.textContent = `${nf(model.R, 0)} cmH₂O·s/L` + (Math.abs(d.Raw - model.R) > 0.5 ? ` → ${nf(d.Raw, 0)} efetiva` : '');
   }
 
   function syncRanges(){
@@ -1121,7 +1126,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
   }
   function retractionLabel(r){ return r < 0.2 ? 'retrações ausentes ou discretas' : r < 0.45 ? 'retrações moderadas' : 'retrações intensas'; }
 
-  function paco2Text(v){ return v > PACO2_CAP ? '>120' : Math.round(v) < 15 ? '<15' : nf(v, 0); }
+  function paco2Text(v){ return !Number.isFinite(v) ? '—' : v > PACO2_CAP ? '>120' : Math.round(v) < 15 ? '<15' : nf(v, 0); }
   function sao2Text(v){ return v < 50 ? '<50%' : Math.round(v) + '%'; }
 
   function buildAlerts(c, sao2){
@@ -1129,7 +1134,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     const out = [];
     const pmaWeeks = model.gestWeeks + model.postnatalHours / 168;
     const pc = Math.round(m.paco2Raw);
-    if(m.vdPhys >= m.VT) out.push(['crit', 'VDf ≥ Vt: pela equação clássica, VA = (Vt − VDf) × FR = 0. Com FR muito alta e Vt pequeno ainda há alguma troca por dispersão e difusão do gás (princípio da VAF), mecanismo não representado nesse número.']);
+    if(m.va <= 0) out.push(['crit', 'VA nula. O espaço morto ocupa todo o volume ventilado. Sem renovação alveolar, PaCO₂ e SaO₂ não têm estimativa de equilíbrio neste modelo. A ventilação de alta frequência não é simulada.']);
     else if(m.vdvt >= 0.6) out.push(['warn', `VD/VT ${nf(m.vdvt,2)}: a maior parte de cada Vt não participa das trocas.`]);
     if(m.vdAlv > m.vdAnat + m.vdInstr) out.push(['warn', 'VDalv maior que o espaço morto de condução: predominam unidades ventiladas e pouco perfundidas.']);
     if(!mech && sim.effortLimited) out.push(['crit', 'Esforço inspiratório máximo atingido: a mecânica limita o Vt.']);
@@ -1139,10 +1144,11 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     if(mech && m.vtKg < 4) out.push(['warn', `Vt ${nf(m.vtKg,1)} mL/kg: abaixo de 4 mL/kg favorece hipoventilação e colapso.`]);
     if(sim.overFrac > 0.05) out.push(['warn', `Sobredistensão no fim da inspiração: a complacência dinâmica cai para ${nf(sim.cDyn,2)} mL/cmH₂O/kg e o VDalv aumenta.`]);
     if(sim.intrinsicPEEP >= 1) out.push(['info', mech ? `Auto-PEEP ${nf(sim.intrinsicPEEP,1)} cmH₂O: o tempo expiratório não basta para esvaziar (constante de tempo expiratória ${nf(m.tauExp,2)} s).` : `PEEP intrínseca ${nf(sim.intrinsicPEEP,1)} cmH₂O: frenagem glótica (gemido) e/ou esvaziamento incompleto mantêm volume ao fim da expiração.` + (model.cpap > 0 ? '' : ' A CPAP substitui essa defesa e o gemido diminui.')]);
-    if(m.paco2Raw > PACO2_CAP) out.push(['crit', 'PaCO₂ acima de 120 mmHg: hipoventilação grave.']);
+    if(!Number.isFinite(m.paco2Raw)) { /* VA nula já sinalizada acima. */ }
+    else if(m.paco2Raw > PACO2_CAP) out.push(['crit', 'PaCO₂ acima de 120 mmHg: hipoventilação grave.']);
     else if(pc > 55) out.push(['crit', `PaCO₂ ${pc} mmHg: hipoventilação alveolar.`]);
     else if(pc < 35) out.push(['warn', `PaCO₂ ${paco2Text(m.paco2Raw)} mmHg: hipocapnia por hiperventilação (reduz o fluxo sanguíneo cerebral).`]);
-    if(Math.round(sao2) < 90 && !inPauseNow()){
+    if(m.gasValid && Math.round(sao2) < 90 && !inPauseNow()){
       const gain = m.sao2At100 - sao2;
       let txt = `Hipoxemia (SaO₂ ${sao2Text(sao2)}, shunt ${nf(m.fs*100,0)}%, baixo V/Q ${nf(m.fl*100,0)}%). `;
       if(gain < 5) txt += `Com FiO₂ 100% a SaO₂ iria só a ${sao2Text(m.sao2At100)}: hipoxemia refratária ao O₂, predomínio de shunt verdadeiro. Recrutamento (PEEP/CPAP) ou surfactante atuam sobre o shunt.`;
@@ -1150,9 +1156,9 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
       else txt += `Com FiO₂ 100% a SaO₂ chegaria a ${sao2Text(m.sao2At100)}: hipoxemia responsiva ao O₂ (predomínio de baixo V/Q).`;
       out.push(['crit', txt]);
     }
-    if(pmaWeeks < 37 && model.fio2 > 21 && Math.round(sao2) > 95) out.push(['warn', 'SaO₂ acima de 95% com O₂ suplementar em prematuro: risco de hiperóxia.']);
+    if(m.gasValid && pmaWeeks < 37 && model.fio2 > 21 && Math.round(sao2) > 95) out.push(['warn', 'SaO₂ acima de 95% com O₂ suplementar em prematuro: risco de hiperóxia.']);
     if(m.retr >= 0.45 && !mech) out.push(['warn', 'Retrações intensas: parte do esforço deforma a caixa torácica em vez de expandir o pulmão.']);
-    if(mech && model.state === 'pos_surfactante' && (m.vtKg > 6 || pc < 35)) out.push(['info', 'Após o surfactante a complacência melhora: com a mesma ΔP o Vt aumenta e a PaCO₂ cai. O esperado é reduzir a ΔP progressivamente, num ajuste dinâmico guiado pelo Vt e pela PaCO₂.']);
+    if(mech && model.state === 'pos_surfactante' && (m.vtKg > 6 || pc < 35)) out.push(['info', 'Após o surfactante a complacência melhora: com a mesma ΔP o Vt aumenta e a PaCO₂ cai. Compare os volumes antes e depois da mudança na complacência.']);
     if(mech && model.asynchrony === 'flow_starvation' && model.strategy === 'pcv') out.push(['info', 'Em pressão controlada o fluxo é livre: a “fome de fluxo” aparece com subida lenta da pressão, e o custo é maior esforço do bebê, não maior Vt.']);
     const ap = apneaPattern();
     if(inPauseNow()) out.push(['crit', `Apneia: ${nf(apneaRt.t,0)} s sem fluxo. Pausa ≥ 20 s, ou mais curta com bradicardia ou dessaturação, caracteriza apneia clinicamente significativa.`]);
@@ -1183,11 +1189,13 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
       setCard('pawCard', `${nf(model.cpap,0)}/${nf(sim.intrinsicPEEP,1)}`, model.cpap > 0 ? 'cmH₂O · CPAP ajustada / PEEP intrínseca (frenagem glótica e esvaziamento incompleto)' : 'cmH₂O · sem CPAP / PEEP intrínseca (frenagem glótica e esvaziamento incompleto)');
     }
     setCard('compCard', nf(d.cSpec,2), `mL/cmH₂O/kg · ${nf(d.Crs,2)} mL/cmH₂O · τ ${nf(m.tau,2)} s` + (sim.overFrac > 0.01 ? ` · dinâmica ${nf(sim.cDyn,2)} (sobredistensão)` : ''));
-    setCard('resCard', nf(d.Rin,0), mech ? `cmH₂O/L/s · inclui cânula ${nf(d.tube.id,1)} mm` + (d.Rex > d.Rin * 1.05 ? ` · expiratória ${nf(d.Rex,0)}` : '') : `cmH₂O/L/s · via aérea com nariz` + (d.Rex > d.Rin * 1.05 ? ` · expiratória ${nf(d.Rex,0)}` : ''));
+    setCard('resCard', nf(d.Rin,0), mech ? `cmH₂O·s/L · inclui cânula ${nf(d.tube.id,1)} mm` + (d.Rex > d.Rin * 1.05 ? ` · expiratória ${nf(d.Rex,0)}` : '') : `cmH₂O·s/L · via aérea com nariz` + (d.Rex > d.Rin * 1.05 ? ` · expiratória ${nf(d.Rex,0)}` : ''));
     const sao2 = dynamicSaO2(m.sao2);
     const ap = apneaPattern();
-    setCard('sao2Card', sao2Text(sao2), ap.pauseSec ? `entre pausas ${sao2Text(m.sao2)} · nadir ≈ ${sao2Text(Math.max(40, m.sao2 - desaturationDrop(ap.pauseSec)))} · FiO₂ ${model.fio2}%` : `PaO₂ ≈ ${nf(m.oxy.pao2,0)} mmHg · FiO₂ ${model.fio2}% · shunt ${nf(m.fs*100,0)}%`);
-    setCard('paco2Card', paco2Text(m.paco2Raw), (m.paco2Raw > PACO2_CAP ? 'mmHg · hipoventilação grave' : 'mmHg · 0,863 × VCO₂ / VA') + (m.duty < 1 ? ' (média com pausas)' : ''));
+    if(!m.gasValid) setCard('sao2Card', '—', m.va <= 0 ? 'VA nula · sem equilíbrio gasoso' : 'Fora do intervalo de cálculo da oxigenação');
+    else setCard('sao2Card', sao2Text(sao2), ap.pauseSec ? `entre pausas ${sao2Text(m.sao2)} · nadir ≈ ${sao2Text(Math.max(40, m.sao2 - desaturationDrop(ap.pauseSec)))} · FiO₂ ${model.fio2}%` : `PaO₂ ≈ ${nf(m.oxy.pao2,0)} mmHg · FiO₂ ${model.fio2}% · shunt ${nf(m.fs*100,0)}%`);
+    if(m.va <= 0) setCard('paco2Card', '—', 'VA nula · sem equilíbrio gasoso');
+    else setCard('paco2Card', paco2Text(m.paco2Raw), (m.paco2Raw > PACO2_CAP ? 'mmHg · hipoventilação grave' : 'mmHg · 0,863 × VCO₂ / VA') + (m.duty < 1 ? ' (média com pausas)' : ''));
     const wobIdx = m.wob / WOB_REF;
     setCard('rvCard', nf(wobIdx, 1) + '×', mech ? `trabalho do bebê (RN a termo = 1,0) · o ventilador realiza a maior parte` : `trabalho do bebê (RN a termo = 1,0) · ${retractionLabel(m.retr)}`);
     const multi = mech && sim.run.starts.length > 1;
@@ -1196,10 +1204,11 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     $('vdCard').querySelector('.card-title').textContent = mech ? 'VD anatômico + instrumental' : 'VDa · espaço morto anatômico';
     setCard('vdCard', nf(m.vdAnat + m.vdInstr,1), mech ? `mL · VDa abaixo da cânula ${nf(m.vdAnat,1)} (via aérea superior desviada) + instrumental ${nf(m.vdInstr,1)} (cânula ${nf(d.tube.id,1)} mm, conector e sensor)` : `mL · vias condutoras · ${nf(m.vdAnat/mass,1)} mL/kg`);
     setCard('vdAlvCard', nf(m.vdAlv,1), 'mL · alvéolos ventilados com pouca ou nenhuma perfusão');
+    $('vdPhysCard').querySelector('.card-title').textContent = mech ? 'VD total com instrumental' : 'VDf · espaço morto fisiológico';
     setCard('vdPhysCard', nf(m.vdPhys,1), mech ? 'mL · VDa + instrumental + VDalv' : 'mL · VDa + VDalv');
-    setCard('vdvtCard', nf(m.vdvt,2), m.paco2Raw <= PACO2_CAP ? `Bohr–Enghoff: (PaCO₂ − PĒCO₂)/PaCO₂ · PĒCO₂ ≈ ${nf(m.petco2,0)} mmHg` : 'Bohr–Enghoff: (PaCO₂ − PĒCO₂)/PaCO₂');
+    setCard('vdvtCard', nf(m.vdvt,2), m.paco2Raw <= PACO2_CAP ? `1 − VA/VE · PĒCO₂ inferida ≈ ${nf(m.petco2,0)} mmHg` : 'Fração de VE sem renovação alveolar');
     $('vdvtCard').classList.toggle('card-alert', m.vdvt >= 1);
-    $('sao2Card').classList.toggle('card-alert', Math.round(sao2) < 90);
+    $('sao2Card').classList.toggle('card-alert', !m.gasValid || Math.round(sao2) < 90);
     cards.forEach(card => card.style.setProperty('--phase', st.color));
     const asyncLabel = (mech && model.asynchrony !== 'none') ? (' · ' + asynchronySelect.options[asynchronySelect.selectedIndex].text) : '';
     modeBadge.textContent = (mech ? ('Ventilação mecânica · ' + (model.strategy === 'vcv' ? 'VCV' : 'PCV') + asyncLabel) : ('Ventilação espontânea' + (model.cpap > 0 ? ' · CPAP' : '') + (ap.pauseSec ? ' · pausas de apneia' : ''))) + ' · ' + (stepModeToggle.checked ? (stepAwaitPlay ? 'etapas pausado' : 'etapas') : 'contínuo');
@@ -1207,7 +1216,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     alertsBox.innerHTML = alerts.map(([lvl, txt]) => `<p class="alert-${lvl}">${txt}</p>`).join('');
     alertsBox.hidden = !alerts.length;
     const ro = $('mobileReadout');
-    if(ro) ro.textContent = `${STATE_LABELS[model.state]} · SaO₂ ${sao2Text(sao2)} · PaCO₂ ${paco2Text(m.paco2Raw)} · Vt ${nf(m.vtKg,1)} mL/kg`;
+    if(ro) ro.textContent = `${STATE_LABELS[model.state]} · SaO₂ ${m.gasValid ? sao2Text(sao2) : '—'} · PaCO₂ ${paco2Text(m.paco2Raw)} · Vt ${nf(m.vtKg,1)} mL/kg`;
   }
 
   function roundedBox(ctx, x, y, w, h, r){
@@ -1729,7 +1738,7 @@ function drawVentilator(airwayX,airwayY,flow){
   fio2Range.addEventListener('input', onParam(el => { model.fio2 = parseInt(el.value, 10); }));
   cpapRange.addEventListener('input', onParam(el => { model.cpap = parseFloat(el.value); }));
   apneaSelect.addEventListener('change', onParam(el => { model.apnea = el.value; resetApnea(); }));
-  mechPeepRange.addEventListener('input', onParam(el => { model.peep = parseFloat(el.value); }));
+  mechPeepRange.addEventListener('input', onParam(el => { model.peep = parseFloat(el.value); model.pipLimit = Math.max(model.pipLimit, Math.floor(model.peep) + 1); }));
   mechPinspRange.addEventListener('input', onParam(el => { if(model.strategy === 'vcv') model.pipLimit = parseInt(el.value, 10); else model.dp = parseInt(el.value, 10); }));
   ventStrategySelect.addEventListener('change', onParam(el => {
     const before = current();
@@ -1737,7 +1746,7 @@ function drawVentilator(airwayX,airwayY,flow){
       // Continuidade: o Vt programado parte do Vt que a PCV estava entregando.
       model.vtML = clamp(Math.round(before.met.VT * 2) / 2, 1, 40);
       vtRange.value = model.vtML;
-      model.pipLimit = Math.max(model.pipLimit, Math.ceil(before.sim.pip + 5));
+      model.pipLimit = Math.min(40, Math.max(model.pipLimit, Math.ceil(before.sim.pip + 5)));
     }
     model.strategy = el.value;
   }));

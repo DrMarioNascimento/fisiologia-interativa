@@ -39,7 +39,7 @@
 
   // Severinghaus (1979): saturação a partir da PO₂ "virtual" já corrigida por pH e temperatura
   function satO2(po2, ph, temp) {
-    const pv = Math.max(0.1, po2 * Math.pow(10, 0.48 * (ph - 7.4) - 0.024 * (temp - 37)));
+    const pv = Math.max(0, po2 * Math.pow(10, 0.48 * (ph - 7.4) - 0.024 * (temp - 37)));
     return 1 / (23400 / (pv * pv * pv + 150 * pv) + 1);
   }
 
@@ -265,39 +265,46 @@
     v.vdvt = v.vd / vtL;
     v.va = c.fr * Math.max(0.02, vtL - v.vd);
     v.paco2Alvo = clamp(0.863 * vco2 / v.va, 12, 160);
-    v.pao2alv = Math.max(0, c.fio2 * 713 - s.paco2 / 0.8);
+    // Equação alveolar completa. PB = 760, PH₂O = 47 mmHg, R = 0,8 e PACO₂ ≈ PaCO₂.
+    v.pao2alv = Math.max(0, c.fio2 * 713 - s.paco2 * (c.fio2 + (1 - c.fio2) / 0.8));
     // água pulmonar: pressão capilar alta (POAP) e interstício encharcado com capilar permeável
     v.isfExcesso = Math.max(0, v.isf - 13);
     const edema = clamp(0.02 * Math.max(0, v.poap - (20 - 8 * dz.leak)) + 0.012 * v.isfExcesso * (0.4 + dz.leak), 0, 0.3);
     const atelect = 0.04 * Math.max(0, 5 - c.peep) / 5 + (c.vt < 350 ? 0.04 : 0);
     v.shunt = clamp(0.03 + colapso * (1 - 0.7 * recrut) + edema + atelect, 0.02, 0.8);
     v.edema = edema;
-    const cc = 1.34 * v.hb * satO2(v.pao2alv, v.ph, s.temp) + 0.003 * v.pao2alv;
-    const dcSeguro = Math.max(0.3, v.dc);
-    let cao2 = cc - v.shunt / (1 - v.shunt) * s.vo2 / (10 * dcSeguro);
-    cao2 = Math.max(0.5, cao2);
-    let plo = 1, phi = Math.max(2, v.pao2alv);
-    for (let i = 0; i < 40; i++) {
-      const m = (plo + phi) / 2;
-      if (1.34 * v.hb * satO2(m, v.ph, s.temp) + 0.003 * m > cao2) phi = m; else plo = m;
-    }
-    v.pao2 = (plo + phi) / 2;
-    v.sao2 = satO2(v.pao2, v.ph, s.temp);
-    v.cao2 = 1.34 * v.hb * v.sao2 + 0.003 * v.pao2;
-    v.do2 = v.dc * v.cao2 * 10;
-    v.pf = v.pao2 / c.fio2;
-
+    const conteudo = po2 => 1.34 * v.hb * satO2(po2, v.ph, s.temp) + 0.003 * po2;
+    const cc = conteudo(v.pao2alv);
     const metab = 1 + 0.1 * (s.temp - 37) + dz.metab;
     v.vo2dem = 200 * metab;
-    // abaixo de ~65 mmHg a perfusão dos tecidos cai mesmo com débito alto (autorregulação perdida)
     v.perfTec = clamp((v.pam - 30) / 35, 0.05, 1);
-    const x = dz.extr * v.perfTec * v.do2 / v.vo2dem;
-    const frac = x < 0.8 ? x : 1 - 0.2 * Math.exp(-(x - 0.8) / 0.2);
-    v.vo2 = v.vo2dem * frac;
+    const consumo = ca => {
+      const x = dz.extr * v.perfTec * ca * (10 * v.dc) / v.vo2dem;
+      return v.vo2dem * (x < 0.8 ? x : 1 - 0.2 * Math.exp(-(x - 0.8) / 0.2));
+    };
+    // Mesma curva para sangue arterial e venoso misto. Resolva shunt e Fick
+    // no mesmo instante: Ca = (1 − shunt) Cc + shunt Cv, Cv = Ca − VO₂/(10 DC).
+    function inverter(limite, teste) {
+      let lo = 0, hi = limite;
+      for (let i = 0; i < 36; i++) {
+        const p = (lo + hi) / 2;
+        if (teste(conteudo(p))) hi = p; else lo = p;
+      }
+      return (lo + hi) / 2;
+    }
+    const comFluxo = v.dc > 1e-9;
+    const fator = comFluxo ? v.shunt / ((1 - v.shunt) * 10 * v.dc) : 0;
+    v.pao2 = comFluxo ? inverter(v.pao2alv, ca => ca + fator * consumo(ca) > cc) : 0;
+    v.sao2 = satO2(v.pao2, v.ph, s.temp);
+    v.cao2 = conteudo(v.pao2);
+    v.do2 = v.dc * v.cao2 * 10;
+    v.pf = v.pao2 / c.fio2;
+    v.vo2 = consumo(v.cao2);
     v.deficit = Math.max(0, v.vo2dem - v.vo2);
-    v.cvo2 = Math.max(0, v.cao2 - v.vo2 / (10 * dcSeguro));
-    v.svo2 = clamp(v.cvo2 / (1.34 * v.hb), 0, 1);
-    v.tex = v.vo2 / Math.max(1, v.do2);
+    v.cvo2 = comFluxo ? Math.max(0, v.cao2 - v.vo2 / (10 * v.dc)) : null;
+    v.pvo2 = comFluxo ? inverter(v.pao2, cv => cv > v.cvo2) : null;
+    v.svo2 = comFluxo ? satO2(v.pvo2, v.ph, s.temp) : null;
+    v.tex = v.do2 > 0 ? v.vo2 / v.do2 : null;
     v.etco2 = v.dc < 0.5 ? s.paco2 * v.dc * 0.3 : s.paco2 * Math.max(0, vtL - v.vd) / Math.max(0.01, vtL - vdAnat);
 
     // --- rim
@@ -371,13 +378,13 @@
     s.bal.entrada += ml;
   }
 
-  // retirar líquido plasmático com a composição do plasma (sangramento, ultrafiltração)
-  function retirarPlasma(s, L) {
+  // Hemorragia perde albumina plasmática. Na UF convencional a perda é desprezada.
+  function retirarPlasma(s, L, reterAlbumina = false) {
     L = Math.min(L, s.pv * 0.5);
     const conc = L / s.ecf;
     s.naM -= s.naM * conc; s.clM -= s.clM * conc; s.hco3M -= s.hco3M * conc;
     s.lacM -= s.lacM * L / volLac(s); s.glicM -= s.glicM * conc; s.kM -= s.kM * conc * 0.15;
-    s.albM -= s.albM * (L / s.pv);
+    if (!reterAlbumina) s.albM -= s.albM * (L / s.pv);
     s.tbw -= L; s.ecf -= L; s.pv -= L;
     return L;
   }
@@ -450,7 +457,7 @@
       s.lacM -= 0.08 * v.lac * dt;
       s.glicM += 0.03 * (6 - v.glic) * dt;
       if (c.ufTaxa > 0) {
-        const L = retirarPlasma(s, c.ufTaxa / 60 * dt / 1000);
+        const L = retirarPlasma(s, c.ufTaxa / 60 * dt / 1000, true);
         s.bal.uf += L * 1000;
       }
       void ecf;
@@ -639,7 +646,7 @@
   }
 
   function darAlta(s) {
-    const lista = criterios(s.v).map(([nome, ok]) => ({ nome, ok: ok || (nome.startsWith('Diurese') && !!s.dialise) }));
+    const lista = criterios(s.v).map(([nome, ok]) => ({ nome, ok: ok || (nome.startsWith('Diurese') && !!s.dialise && s.t >= s.dialise.inicio) }));
     const n = lista.filter(x => x.ok).length;
     s.alta = { t: s.t, lista, estabilizado: n === lista.length, n, total: lista.length, retrato: retrato(s) };
     registrar(s, s.alta.estabilizado ? 'Fim do plantão: paciente vivo e estabilizado.' : 'Fim do plantão: paciente vivo, ainda instável (' + n + '/' + lista.length + ').', 'alta');

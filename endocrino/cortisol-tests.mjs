@@ -67,3 +67,10 @@ test('Retirada mantém supressão prévia e interrompe apenas sinal exógeno',()
 test('Validação e execução são determinísticas',()=>{
  assert.throws(()=>simulate({days:365}));assert.throws(()=>simulate({stress:NaN}));assert.deepEqual(simulate({stress:50}),simulate({stress:50}));
 });
+
+test('A sessão que cruza meia-noite não é antecipada ao início do primeiro dia',()=>{
+ const series=simulate({days:7,exerciseHour:23,intensity:80,duration:120});
+ assert.equal(series.find(r=>r.t===30).exercise,false);
+ assert.equal(series.find(r=>r.t===1470).exercise,true);
+ assert.equal(series.find(r=>r.t===1500).exercise,false);
+});

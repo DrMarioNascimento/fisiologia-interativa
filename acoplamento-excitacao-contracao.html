@@ -91,7 +91,7 @@ canvas{border:1px solid #d7e1ec;border-radius:16px;box-shadow:inset 0 1px 0 rgba
     <button class="qbtn" data-preset="curare">Curare</button>
     <button class="qbtn" data-preset="botulismo">Botulismo</button>
     <button class="qbtn" data-preset="tetano">Toxina tetânica (C. tetani)</button>
-    <button class="qbtn" data-preset="semca">Bloqueio do RyR1 (dantroleno)</button>
+    <button class="qbtn" data-preset="semca">Inibição parcial do RyR1 (dantroleno)</button>
   </div>
 
   
@@ -131,11 +131,11 @@ canvas{border:1px solid #d7e1ec;border-radius:16px;box-shadow:inset 0 1px 0 rgba
     <b>Túbulos T:</b> o PA desce pelos túbulos T; o DHPR, sensor de voltagem, abre mecanicamente o RyR1 do retículo sarcoplasmático.
     <b>Ca²⁺ e troponina C:</b> o Ca²⁺ liberado liga-se à troponina C, que desloca a tropomiosina e expõe os sítios da actina.
     <b>Ciclo das pontes cruzadas:</b> a cabeça engatilhada (ADP + Pi) liga-se à actina; a liberação do Pi produz o golpe de força; o ADP sai; um novo ATP desliga a cabeça e sua hidrólise a reengatilha. Os filamentos deslizam sem mudar de comprimento e a banda A permanece constante.
-    <b>Relaxamento:</b> a SERCA recapta o Ca²⁺ gastando ATP; a tropomiosina volta a cobrir os sítios e o sarcômero retorna ao repouso. Um único PA produz um abalo breve (≈ 15% da força tetânica); o encurtamento mantido exige disparos repetidos, cujas respostas se somam (tétano fisiológico, usado em toda contração voluntária).
-    <b>Curare:</b> antagonista competitivo dos receptores nicotínicos; a ACh é liberada, mas o potencial de placa fica abaixo do limiar: sem PA muscular, sem Ca²⁺ e sem força (paralisia flácida).
-    <b>Toxina botulínica:</b> cliva proteínas SNARE e impede a exocitose de ACh; o resultado na fibra é o mesmo: sem PA, sem Ca²⁺ e sem força.
+    <b>Relaxamento:</b> a SERCA recapta o Ca²⁺ gastando ATP; a tropomiosina volta a cobrir os sítios e o sarcômero retorna ao repouso. No modelo, um PA produz um abalo breve. Com disparos repetidos, as respostas mecânicas podem somar-se. A fusão depende da frequência e do tipo de unidade motora.
+    <b>Curare:</b> antagonista competitivo dos receptores nicotínicos; a ACh é liberada, mas o potencial de placa fica abaixo do limiar: sem PA muscular, com Ca²⁺ basal e sem força ativa (paralisia flácida).
+    <b>Toxina botulínica:</b> cliva proteínas SNARE e reduz a exocitose de ACh abaixo do necessário para disparar o PA muscular. O resultado na fibra é o mesmo: sem PA, com Ca²⁺ basal e sem força ativa.
     <b>Toxina tetânica (C. tetani):</b> não age na placa motora; bloqueia a liberação de GABA e glicina dos interneurônios inibitórios da medula. O motoneurônio dispara em excesso, os PAs repetidos mantêm o Ca²⁺ elevado e a contração tetânica persiste de forma involuntária (espasmo). A doença tétano não é o mesmo que o tétano fisiológico, que é a somação controlada das contrações.
-    <b>Bloqueio do RyR1 (dantroleno):</b> o PA e os túbulos T funcionam, mas pouco Ca²⁺ sai do retículo; poucas pontes cruzadas se formam e a força cai muito.
+    <b>Inibição parcial do RyR1 (dantroleno):</b> o PA e os túbulos T funcionam, mas pouco Ca²⁺ sai do retículo; poucas pontes cruzadas se formam e a força cai muito.
     <br><small>Escala do sarcômero: filamento grosso 1,6 µm; fino ≈ 1,27 µm; repouso ≈ 2,7 µm. Tempo ampliado para visualização.</small>
     
     <div class="signature">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</div>
@@ -220,7 +220,7 @@ canvas{border:1px solid #d7e1ec;border-radius:16px;box-shadow:inset 0 1px 0 rgba
   const lerp = (a,b,t) => a + (b-a)*t;
   const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
   const smooth = t => { t=clamp(t,0,1); return t*t*(3-2*t); };
-  const getStage = f => stages.find(s => f >= s.start && f <= s.end) || stages[0];
+  const getStage = f => stages.find(s => f <= s.end) || stages[stages.length-1];
 
   // Modelo esquemático (tempo didático, sem escala em ms).
   // O potencial de placa é graduado. O potencial de ação muscular segue a lei do tudo ou nada.
@@ -247,16 +247,17 @@ canvas{border:1px solid #d7e1ec;border-radius:16px;box-shadow:inset 0 1px 0 rgba
     if(tetanusToxin() && f>PA_FIRST){ const t=((f-PA_FIRST)%PA_PERIOD)/PA_PERIOD; return 100*t; }
     return 100;
   }
-  function getTerminalCa(f){ if(f<=170) return 5; if(f<=250) return lerp(5,100,(f-170)/80); if(tetanusToxin()) return 85; return lerp(100,15,clamp((f-250)/510,0,1)); }
+  function getTerminalCa(f){ if(f<=170) return 5; if(f<=250) return lerp(5,100,(f-170)/80); if(tetanusToxin()) return 85; return lerp(100,5,clamp((f-250)/180,0,1)); }
   function getACh(f){
-    let base; if(f<=250) base=0; else if(f<=340) base=lerp(0,100,(f-250)/90); else if(f<=430) base=lerp(100,55,(f-340)/90); else base=lerp(55,5,clamp((f-430)/330,0,1));
+    let base; if(f<=250) base=0; else if(f<=340) base=lerp(0,100,(f-250)/90); else base=100*(1-smooth((f-340)/130));
     if(activePreset==="botulismo") base*=0.12;          // toxina botulínica: exocitose de ACh bloqueada
     if(tetanusToxin() && f>250) base=Math.max(base,78); // liberação repetida a cada disparo
     return clamp(base,0,100);
   }
   // Potencial de placa (local, graduado). Curare e botulismo: abaixo do limiar.
   function getNaPlate(f){
-    let base; if(f<=340) base=0; else if(f<=430) base=lerp(0,100,(f-340)/90); else base=100;
+    // Resposta local transitória. A despolarização precede o PA e desaparece com a remoção da ACh.
+    let base=100*smooth((f-320)/40)*(1-smooth((f-360)/115));
     if(activePreset==="curare") base*=0.08;
     if(activePreset==="botulismo") base*=0.12;
     if(tetanusToxin() && f>340) base=Math.max(base,90);
@@ -362,10 +363,10 @@ ctx.save();const g=ctx.createRadialGradient(x-r*.35,y-r*.4,.5,x,y,r);g.addColorS
     if(plateBlocked()){
       const curare=activePreset==="curare";
       if(curare && i===3){ v.effectDesc="A ACh é liberada normalmente, mas o curare ocupa os receptores nicotínicos."; }
-      if(!curare && i>=2 && i<=3){ v.name=i===2?"Entrada de Ca²⁺ terminal":"ACh não é liberada"; v.desc="A toxina botulínica cliva proteínas SNARE do terminal motor e impede a exocitose das vesículas de ACh."; v.signal="Exocitose bloqueada"; v.signalDesc="Quase não há ACh na fenda sináptica."; v.effect="Sem ativação da placa"; v.effectDesc="Os receptores nicotínicos permanecem fechados."; }
+      if(!curare && i>=2 && i<=3){ v.name=i===2?"Entrada de Ca²⁺ terminal":"Liberação mínima de ACh"; v.desc="A toxina botulínica cliva proteínas SNARE do terminal motor e reduz muito a exocitose de ACh."; v.signal="Exocitose bloqueada"; v.signalDesc="Quase não há ACh na fenda sináptica."; v.effect="Sem ativação da placa"; v.effectDesc="Poucos receptores nicotínicos se abrem e a despolarização é insuficiente."; }
       if(i>=4){
         v.name=["Potencial de placa abaixo do limiar","Túbulos T sem despolarização","RyR1 fechado: sem liberação de Ca²⁺","Sem pontes cruzadas","Músculo em repouso"][i-4];
-        v.desc=curare?"O curare é antagonista competitivo dos receptores nicotínicos: a ACh chega, mas o potencial de placa não atinge o limiar.":"A toxina botulínica impede a liberação de ACh: o potencial de placa é mínimo e não atinge o limiar.";
+        v.desc=curare?"O curare é antagonista competitivo dos receptores nicotínicos: a ACh chega, mas o potencial de placa não atinge o limiar.":"No exemplo, a liberação residual de ACh gera um potencial de placa pequeno, abaixo do limiar.";
         v.signal="Sem PA muscular"; v.signalDesc="O potencial de placa é graduado. Se a despolarização não atinge o limiar, não há PA muscular. O RyR1 não se abre e o Ca²⁺ permanece basal.";
         v.effect="Paralisia flácida"; v.effectDesc="A maquinaria contrátil está íntegra, mas não recebe o comando: sem Ca²⁺ na troponina C, sem força.";
       }
@@ -379,6 +380,13 @@ ctx.save();const g=ctx.createRadialGradient(x-r*.35,y-r*.4,.5,x,y,r);g.addColorS
       if(i>=4 && i<=5){ v.effectDesc="A excitação elétrica é normal; o bloqueio está no RyR1."; }
       if(i>=6){ v.name=["Liberação de Ca²⁺ reduzida","Poucas pontes cruzadas","Recaptação de Ca²⁺ (SERCA) / relaxamento"][i-6]; v.desc="O dantroleno inibe o RyR1: o PA e os túbulos T funcionam, mas pouco Ca²⁺ sai do retículo."; v.signal="Pouco Ca²⁺ na troponina C"; v.signalDesc="A tropomiosina continua cobrindo a maior parte dos sítios da actina."; v.effect="Força muito reduzida"; v.effectDesc="Poucas pontes cruzadas se formam; o encurtamento é mínimo."; }
     }
+    if(ryrBlocked() && i===8){
+      v.desc='O Ca²⁺ retorna ao basal por ação da SERCA após a liberação reduzida.';
+      v.signal='Ca²⁺ em queda até o basal';
+      v.signalDesc='A SERCA continua ativa e consome ATP.';
+      v.effect='Relaxamento';
+      v.effectDesc='Cessa o encurtamento após um abalo pequeno.';
+    }
     return {st,v};
   }
   function updateStatus(){
@@ -391,10 +399,10 @@ ctx.save();const g=ctx.createRadialGradient(x-r*.35,y-r*.4,.5,x,y,r);g.addColorS
     effectDesc.textContent = v.effectDesc;
     setCardsColor(st.color);
     let badge = stepModeToggle.checked ? (stepAwaitPlay ? "Modo: etapas (pausado)" : "Modo: etapas") : "Modo: contínuo";
-    if(activePreset!=="normal") badge += " · " + {curare:"curare",botulismo:"toxina botulínica",tetano:"toxina tetânica",semca:"RyR1 bloqueado"}[activePreset];
+    if(activePreset!=="normal") badge += " · " + {curare:"curare",botulismo:"toxina botulínica",tetano:"toxina tetânica",semca:"RyR1 parcialmente inibido"}[activePreset];
     modeBadge.textContent = badge;
     // Valores do modelo expostos para leitura (sem efeito visual).
-    graphCanvas.dataset.pa = (getMuscleElectrical(frame)*100).toFixed(1);
+    graphCanvas.dataset.pa = (plateBlocked()?0:getMuscleElectrical(frame)*100).toFixed(1);
     graphCanvas.dataset.placa = getNaPlate(frame).toFixed(1);
     graphCanvas.dataset.ca = getFiberCa(frame).toFixed(1);
     graphCanvas.dataset.encurtamento = getShortening(frame).toFixed(1);
@@ -407,7 +415,7 @@ ctx.save();const g=ctx.createRadialGradient(x-r*.35,y-r*.4,.5,x,y,r);g.addColorS
     if(plateBlocked()) return frame>430 ? "Sem PA muscular: DHPR e RyR1 em repouso · Ca²⁺ basal · sem pontes cruzadas" : "Tropomiosina cobre os sítios da actina · cabeças engatilhadas (ADP + Pi)";
     if(frame<431) return "Repouso: tropomiosina cobre os sítios da actina · cabeças engatilhadas (ADP + Pi)";
     if(frame<521) return "Túbulo T: o DHPR (sensor de voltagem) abre mecanicamente o RyR1 do retículo";
-    if(ryrBlocked()) return "RyR1 inibido: pouco Ca²⁺ na troponina C · poucos sítios expostos · poucas pontes";
+    if(ryrBlocked() && frame<761) return "RyR1 inibido: pouco Ca²⁺ na troponina C · poucos sítios expostos · poucas pontes";
     if(frame<611) return "Ca²⁺ liga-se à troponina C · a tropomiosina desloca-se e expõe os sítios da actina";
     if(frame<761 || tetanusToxin()){
       const k=Math.floor((frame-611)/40)%3;
@@ -542,10 +550,10 @@ function drawMotorNeuronAnatomy(c,showLabels){
     // nicotinic receptors opening
     for(let i=0;i<8;i++){
       const rx=651+i*22;
-      sctx.strokeStyle= ach > 18 ? "#87d29e" : "#9ca3af";
+      sctx.strokeStyle= naPlate > 18 ? "#87d29e" : "#9ca3af";
       sctx.lineWidth=3;
       sctx.beginPath(); sctx.moveTo(rx-5,111); sctx.lineTo(rx,123); sctx.lineTo(rx+5,111); sctx.stroke();
-      if (ach > 28) {
+      if (naPlate > 28) {
         sctx.strokeStyle="#87d29e";
         sctx.beginPath(); sctx.moveTo(rx,118); sctx.lineTo(rx,132); sctx.stroke();
       }
@@ -553,7 +561,7 @@ function drawMotorNeuronAnatomy(c,showLabels){
 
     // ACh in cleft
     if(ionToggle.checked && ach>0){
-      for(let i=0;i<12;i++){
+      for(let i=0;i<Math.ceil(12*ach/100);i++){
         const t=((pulse+i*16)%100)/100;
         const sourceX=[682*.78+10,714*.78+12,687*.78+10][i%3];const x=sourceX+t*(666-sourceX);
         const sourceY=[126,178,230][i%3];const y=sourceY+t*((138+(i%3)*26)-sourceY)+Math.sin((pulse+i*11)/18)*2;
@@ -731,8 +739,7 @@ function drawMotorNeuronAnatomy(c,showLabels){
   }
   function getMuscleElectrical(f){
     if(plateBlocked()){
-      const t=(f-PA_FIRST)/89, amp=THRESHOLD*getNaPlate(430)/100*2.2; // potencial de placa local, subliminar
-      return t<=0||t>=1?0:amp*Math.sin(Math.PI*Math.min(1,t/.35))*(t<.35?1:1-smooth((t-.35)/.65));
+      return THRESHOLD*getNaPlate(f)/100*2.2; // potencial local subliminar, sem PA
     }
     let v=0; for(const s of muscleSpikes()) v+=paShape((f-s)/PA_WIDTH);
     return v;
@@ -760,7 +767,7 @@ function drawMotorNeuronAnatomy(c,showLabels){
     text('Mesmo tempo da animação · representação esquemática',18,53,'#a9c2d2',14);
     text('Resposta elétrica da fibra',x0,91,electrical,17);
     text(plateBlocked()?'Potencial de placa abaixo do limiar: sem PA muscular':tetanusToxin()?'PAs repetidos (disparos do motoneurônio)':'Um PA (tudo ou nada) a partir da placa motora',x0,113,'#a9c2d2',13);
-    text('Encurtamento do sarcômero',x0,272,mechanical,17);text(plateBlocked()?'Sem Ca²⁺: sem encurtamento':tetanusToxin()?'Contração tetânica mantida':ryrBlocked()?'Pouco Ca²⁺: encurtamento mínimo':'Abalo: encurtamento breve e parcial',x0,294,'#a9c2d2',13);
+    text('Encurtamento do sarcômero',x0,272,mechanical,17);text(plateBlocked()?'Ca²⁺ basal · sem encurtamento':tetanusToxin()?'Contração tetânica mantida':ryrBlocked()?'Pouco Ca²⁺: encurtamento mínimo':'Abalo: encurtamento breve e parcial',x0,294,'#a9c2d2',13);
     // Duas faixas separadas, uma curva por faixa e apenas suas linhas de repouso.
     for(const y of [210,420]){
       ctx.strokeStyle='#486474';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+w,y);ctx.stroke();
@@ -789,6 +796,7 @@ function drawMotorNeuronAnatomy(c,showLabels){
     ctx.strokeStyle='#a9c2d299';ctx.lineWidth=1;ctx.setLineDash([4,5]);
     ctx.beginPath();ctx.moveTo(x(frame),125);ctx.lineTo(x(frame),bandY);ctx.stroke();ctx.setLineDash([]);
     const names=['Repouso','Impulso','Ca²⁺ terminal','ACh','Na⁺ / placa','DHPR → RyR1','Ca²⁺ / troponina C','Pontes cruzadas',tetanusToxin()?'Novos PAs: sem relaxamento':'SERCA / relaxamento'];
+    if(plateBlocked()) names.splice(3,6,activePreset==='curare'?'ACh':'Pouca ACh','Placa subliminar','Sem PA','Ca²⁺ basal','Sem pontes','Repouso');
     const rows=[0,1,2,1,0,1,2,0,1],stageBoxes=[];
     stages.forEach((st,i)=>{
       const sx=x(st.start),ex=x(st.end);
@@ -804,7 +812,7 @@ const labelColors={"Dendritos":"#65c9a0","Corpo celular":"#65c9a0","Axônio":"#d
 
   function pauseNow(markAwait=true){ running=false; if(raf) cancelAnimationFrame(raf); if(markAwait) stepAwaitPlay=true; render(); }
   function play(){ if(running) return; running=true; stepAwaitPlay=false; lastTs=0; raf=requestAnimationFrame(loop); render(); }
-  function nextStage(){ if(frame>=TOTAL){ if(loopToggle.checked) frame=0; else { render(); return; } } const next=pauseFrames.find(p=>p>frame); if(next==null){ frame=loopToggle.checked?0:TOTAL; render(); return; } frame=next; stepAwaitPlay=true; render(); }
+  function nextStage(){ running=false; if(raf) cancelAnimationFrame(raf); if(frame>=TOTAL){ if(loopToggle.checked) frame=0; else { render(); return; } } const next=pauseFrames.find(p=>p>frame); if(next==null){ frame=loopToggle.checked?0:TOTAL; render(); return; } frame=next; stepAwaitPlay=true; render(); }
   function resetAll(){ running=false; if(raf) cancelAnimationFrame(raf); frame=0; pulse=0; stepAwaitPlay=false; render(); }
 
   function loop(ts){
@@ -847,7 +855,7 @@ const labelColors={"Dendritos":"#65c9a0","Corpo celular":"#65c9a0","Axônio":"#d
   quickButtons.forEach(btn=>btn.addEventListener("click",()=>{
     activePreset=btn.dataset.preset;
     quickButtons.forEach(b=>b.classList.toggle("active", b===btn));
-    frame=0; pulse=0; render();
+    resetAll();
   }));
 
   speedLabel.textContent=parseFloat(speedRange.value).toFixed(1).replace(".",",")+"×";

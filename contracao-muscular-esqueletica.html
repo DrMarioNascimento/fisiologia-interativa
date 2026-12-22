@@ -394,10 +394,10 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
     <strong>Estados rápidos:</strong>
     <button type="button" class="state-btn active" id="stateNormal" data-state="normal" style="--state-color:#2f80ed">Normal</button>
     <button type="button" class="state-btn" id="stateRigor" data-state="rigor" style="--state-color:#991b1b">Sem ATP (rigor)</button>
-    <button type="button" class="state-btn" id="stateRyrBlock" data-state="ryrblock" style="--state-color:#ff9b42">Bloqueio do RyR1 (dantroleno)</button>
+    <button type="button" class="state-btn" id="stateRyrBlock" data-state="ryrblock" style="--state-color:#ff9b42">Inibição parcial do RyR1 (dantroleno)</button>
     <button type="button" class="state-btn" id="stateMyasthenia" data-state="myasthenia" style="--state-color:#70bcff">Miastenia gravis</button>
-    <button type="button" class="state-btn" id="stateBotulismo" data-state="botulismo" style="--state-color:#c4a2f6">Infecção por <em>Clostridium botulinum</em></button>
-    <button type="button" class="state-btn" id="stateTetano" data-state="tetano" style="--state-color:#ff8990">Infecção por <em>Clostridium tetani</em></button>
+    <button type="button" class="state-btn" id="stateBotulismo" data-state="botulismo" style="--state-color:#c4a2f6">Toxina botulínica</button>
+    <button type="button" class="state-btn" id="stateTetano" data-state="tetano" style="--state-color:#ff8990">Toxina tetânica</button>
     <button type="button" class="state-btn" id="stateCurare" data-state="curare" style="--state-color:#ff9b42">Bloqueio neuromuscular por Curare</button>
   </div>
 
@@ -465,7 +465,7 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
 
   <div class="legend">
     <div class="legend-text">
-      <p><b>Leitura do gráfico:</b> as linhas são construídas durante a reprodução. O <span style="color:var(--c-ca)">Ca²⁺</span> sobe antes das <span style="color:var(--c-pontes)">pontes cruzadas</span>, que o acompanham com atraso; a força surge por último. A força medida fora da fibra depende do estiramento do <b>elemento elástico em série</b> (tendão, discos Z, filamentos e as próprias pontes): as pontes precisam primeiro estirá-lo. Em um abalo isolado o <span style="color:var(--c-ca)">Ca²⁺</span> é recaptado antes que esse estiramento se complete — as pontes chegam a ser bastante recrutadas, mas a força atinge só ≈ 15–20% da tetânica. No tétano, estímulos repetidos mantêm o <span style="color:var(--c-ca)">Ca²⁺</span> alto por tempo suficiente para estirar o elemento elástico e a força soma-se até ~5–7× o pico do abalo (abalo ≈ 15–20% da força tetânica); a relação força–frequência é sigmoide. A contração tetânica fisiológica (voluntária) é essa mesma somação de PAs de alta frequência; o estado “Infecção por <em>Clostridium tetani</em>” mostra a somação desencadeada de forma patológica, pela perda da inibição sobre o motoneurônio α. Força e pontes usam 100 = máximo tetânico; o encurtamento do sarcômero mostrado é o de uma contração com extremidades fixas (isométrica): os sarcômeros encurtam internamente à custa do estiramento do elemento elástico em série e, por isso, acompanham a força da fibra; com carga menor o encurtamento seria maior.</p>
+      <p><b>Leitura do gráfico:</b> as linhas são construídas durante a reprodução. O <span style="color:var(--c-ca)">Ca²⁺</span> sobe antes das <span style="color:var(--c-pontes)">pontes cruzadas</span>, que o acompanham com atraso; a força surge por último. A força medida fora da fibra depende do estiramento do <b>elemento elástico em série</b> (tendão, discos Z, filamentos e as próprias pontes): as pontes precisam primeiro estirá-lo. Em um abalo isolado o <span style="color:var(--c-ca)">Ca²⁺</span> é recaptado antes que esse estiramento se complete — as pontes chegam a ser bastante recrutadas, mas a força atinge só ≈ 15–20% da tetânica. No tétano, estímulos repetidos mantêm o <span style="color:var(--c-ca)">Ca²⁺</span> alto por tempo suficiente para estirar o elemento elástico e a força soma-se até ~5–7× o pico do abalo (abalo ≈ 15–20% da força tetânica); a relação força–frequência é sigmoide. A contração tetânica fisiológica (voluntária) é essa mesma somação de PAs de alta frequência; o estado “Toxina tetânica” mostra a somação desencadeada de forma patológica, pela perda da inibição sobre o motoneurônio α. Força e pontes usam 100 = máximo tetânico; o encurtamento do sarcômero mostrado é o de uma contração com extremidades fixas (isométrica): os sarcômeros encurtam internamente à custa do estiramento do elemento elástico em série e, por isso, acompanham a força da fibra; com carga menor o encurtamento seria maior.</p>
       <p>Modelo esquemático em tempo relativo, com etapas ampliadas para ensino. Em um músculo real as etapas se sobrepõem e milhares de cabeças de miosina ciclam de forma assíncrona; o detalhe molecular acompanha um ciclo representativo. O sarcômero está em escala (músculo esquelético humano): filamento grosso 1,6 µm, filamento fino ≈ 1,27 µm de cada lado da linha Z, repouso ≈ 2,7 µm, dentro do platô de sobreposição ótima (≈ 2,64–2,81 µm). Zona H = sarcômero − 2 × filamento fino; banda I = sarcômero − 1,6 µm.</p>
       <b>Repouso:</b> <span style="color:var(--c-tropomiosina)">tropomiosina</span> cobre os sítios da <span style="color:var(--c-actina)">actina</span>; a cabeça de <span style="color:var(--c-miosina)">miosina</span> está engatilhada (ADP + Pi).
       <b>Excitação:</b> a ACh ativa receptores nicotínicos da placa motora; o potencial de placa dispara o PA no sarcolema, que entra nos túbulos T. O DHPR abre mecanicamente o RyR1 e o retículo sarcoplasmático libera <span style="color:var(--c-ca)">Ca²⁺</span>.
@@ -474,10 +474,10 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
       <b>Relaxamento:</b> a SERCA recapta o <span style="color:var(--c-ca)">Ca²⁺</span> gastando <span style="color:var(--c-atp)">ATP</span>; o <span style="color:var(--c-ca)">Ca²⁺</span> deixa a troponina C, a <span style="color:var(--c-tropomiosina)">tropomiosina</span> volta a cobrir os sítios e novas pontes não se formam.
       <b>Bandas:</b> a <b>banda A</b> (comprimento do filamento grosso) permanece constante; a <b>banda I</b> e a <b>zona H</b> encurtam porque os filamentos deslizam, sem mudar de comprimento.
       <b>Sem <span style="color:var(--c-atp)">ATP</span> (rigor):</b> a <span style="color:var(--c-miosina)">miosina</span> completa o golpe e fica presa à <span style="color:var(--c-actina)">actina</span>; sem <span style="color:var(--c-atp)">ATP</span> a SERCA também não recapta o <span style="color:var(--c-ca)">Ca²⁺</span>: rigidez sem relaxamento.
-      <b>Bloqueio do RyR1 (dantroleno):</b> PA e túbulos T normais, mas a liberação de <span style="color:var(--c-ca)">Ca²⁺</span> do retículo fica reduzida; poucas <span style="color:var(--c-pontes)">pontes</span> se formam e a força cai.
+      <b>Inibição parcial do RyR1 (dantroleno):</b> PA e túbulos T normais, mas a liberação de <span style="color:var(--c-ca)">Ca²⁺</span> do retículo fica reduzida; poucas <span style="color:var(--c-pontes)">pontes</span> se formam e a força cai.
       <b>Miastenia gravis:</b> anticorpos reduzem os receptores de ACh da placa; o potencial de placa diminui e parte das fibras não atinge o limiar. Nas fibras que disparam, <span style="color:var(--c-ca)">Ca²⁺</span> e pontes são normais, mas a força do músculo é menor e cai com estímulos repetidos (fadiga).
-      <b>Infecção por <em>Clostridium botulinum</em>:</b> a toxina botulínica impede a liberação de acetilcolina: sem PA na fibra, paralisia flácida.
-      <b>Infecção por <em>Clostridium tetani</em>:</b> a toxina tetânica bloqueia a inibição (GABA e glicina) sobre o motoneurônio α; disparos repetidos mantêm o <span style="color:var(--c-ca)">Ca²⁺</span> alto e a força soma-se (contração tetânica, espasmo e rigidez).
+      <b>Toxina botulínica:</b> a toxina botulínica impede a liberação de acetilcolina: sem PA na fibra, paralisia flácida.
+      <b>Toxina tetânica:</b> a toxina tetânica bloqueia a inibição (GABA e glicina) sobre o motoneurônio α; disparos repetidos mantêm o <span style="color:var(--c-ca)">Ca²⁺</span> alto e a força soma-se (contração tetânica, espasmo e rigidez).
       <b>Bloqueio neuromuscular por Curare:</b> antagonista competitivo dos receptores nicotínicos: a ACh é liberada, mas a placa não despolariza até o limiar e a fibra não contrai.
     </div>
     <div class="signature">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</div>
@@ -519,6 +519,8 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
     8: {text:'SERCA inativa, sem relaxamento', short:'Rigor mantido'}
   };
   function graphStageLabel(st){
+    if (tetanoMode() && st.timeline === 8) return 'Somação mantida';
+    if (noExcitation() && st.timeline) return st.timeline === 1 ? 'Sem PA' : '';
     return rigorMode() && rigorLabels[st.timeline] ? rigorLabels[st.timeline].short : st.short;
   }
 
@@ -685,7 +687,7 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
 
   function pathologyText(){
     if (rigorMode()) return ' · sem ATP (rigor)';
-    if (ryrBlockMode()) return ' · RyR1 bloqueado';
+    if (ryrBlockMode()) return ' · RyR1 parcialmente inibido';
     if (myastheniaMode()) return ' · miastenia gravis';
     if (botulismoMode()) return ' · toxina botulínica';
     if (tetanoMode()) return ' · toxina tetânica';
@@ -697,7 +699,7 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
   function skippedStages(){
     if (noExcitation()) return [1,2,3,4,5,6,7,8];
     // No rigor, as etapas finais descrevem o bloqueio em vez dos eventos normais.
-    if (tetanoMode()) return [8];
+    if (tetanoMode()) return [];
     return [];
   }
 
@@ -724,9 +726,15 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
         v.name = [0,0,0,'Liberação de Ca²⁺ reduzida','Troponina C parcialmente ocupada','Poucas pontes cruzadas','Golpe de força em poucas pontes','Ciclo em poucas pontes','Recaptação de Ca²⁺ e relaxamento'][i];
         v.desc = 'O dantroleno inibe o RyR1: o PA e os túbulos T funcionam normalmente, mas pouco Ca²⁺ sai do retículo e poucos sítios da actina são expostos.';
         v.ca = 'Ca²⁺ pouco elevado · ATP disponível';
-        v.caDesc = 'Liberação de Ca²⁺ do retículo reduzida a cerca de 28% do normal, com PA normal.';
+        v.caDesc = 'Neste exemplo, a elevação de Ca²⁺ chega a 28% da normal, com PA preservado.';
         v.event = 'Força muito reduzida';
         v.eventDesc = 'Poucas pontes cruzadas se formam.';
+        if (i === 8) {
+          v.desc = 'Após a pequena liberação de Ca²⁺, a SERCA continua ativa e o Ca²⁺ retorna ao basal.';
+          v.ca = 'Ca²⁺ em queda · ATP usado pela SERCA';
+          v.event = 'Relaxamento';
+          v.eventDesc = 'Com a queda do Ca²⁺, cessa a formação de novas pontes.';
+        }
       } else if (i >= 1){
         v.eventDesc = 'A excitação elétrica é normal; o bloqueio está no RyR1.';
       }
@@ -763,7 +771,9 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
   function updateTimeline(idx){
     const skipped = skippedStages();
     timelineSteps.forEach((el, i) => {
-      const text = rigorMode() && rigorLabels[i] ? rigorLabels[i].text : baselineLabels[i];
+      const text = tetanoMode() && i === 8 ? 'Novos disparos mantêm o Ca²⁺ elevado'
+                 : ryrBlockMode() && i === 3 ? 'Liberação reduzida de Ca²⁺'
+                 : rigorMode() && rigorLabels[i] ? rigorLabels[i].text : baselineLabels[i];
       if (el.textContent !== text) el.textContent = text;
       el.classList.toggle('active', i === idx);
       el.classList.toggle('skipped', skipped.includes(i));
@@ -785,7 +795,7 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
     updateTimeline(idx);
     modeBadge.textContent = stepModeToggle.checked ? (stepAwaitPlay ? 'Modo: etapas (pausado)' : 'Modo: etapas') : 'Modo: contínuo';
     if (rigorMode()) modeBadge.textContent += ' · sem ATP';
-    else if (ryrBlockMode()) modeBadge.textContent += ' · RyR1 bloqueado';
+    else if (ryrBlockMode()) modeBadge.textContent += ' · RyR1 parcialmente inibido';
     else if (myastheniaMode()) modeBadge.textContent += ` · miastenia (estímulo ${stimulusCount+1})`;
     else if (botulismoMode()) modeBadge.textContent += ' · Clostridium botulinum';
     else if (tetanoMode()) modeBadge.textContent += ' · Clostridium tetani';
@@ -1090,9 +1100,9 @@ h1{color:#e1eff7}.subtitle,.signature{color:#aec3d2}
     else if (ryrBlockMode()) note('Dantroleno: PA normal, liberação de Ca²⁺ ≈ 28% do normal → poucas pontes e força muito baixa.', '#ff9b42');
     else if (myastheniaMode()) note(`Miastenia: Ca²⁺ e pontes normais nas fibras que disparam; só ~${Math.round(myastheniaFraction()*100)}% disparam → força menor.`, '#70bcff');
     else if (botulismoMode()) note('Toxina botulínica: sem liberação de ACh → sem PA, Ca²⁺ basal e força nula.', '#c4a2f6');
-    else if (tetanoMode()) note('Tétano: Ca²⁺ sustentado estira o elemento elástico em série → força ~5–7× a de um abalo.', '#ff8990');
+    else if (tetanoMode()) note('Tétano no modelo · Ca²⁺ sustentado mantém as pontes ativas e favorece a somação da força.', '#ff8990');
     else if (curareMode()) note('Curare: receptores nicotínicos bloqueados → sem PA, Ca²⁺ basal e força nula.', '#ff9b42');
-    else note('Abalo: Ca²⁺ recaptado antes de estirar o elemento elástico em série → força ≈ 15–20% da tetânica.', '#a9c3d4');
+    else note('Abalo no modelo · a elevação breve do Ca²⁺ limita a força a cerca de 15–20% da tetânica.', '#a9c3d4');
   }
 
   function render(){ updateStatus(); drawScene(); drawGraph(); }

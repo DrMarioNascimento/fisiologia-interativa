@@ -149,7 +149,7 @@ footer{font-size:.84rem;color:var(--muted);margin-top:15px}
       <button id="reset" disabled>Reiniciar</button>
     </div>
     <label class="review-select muted" id="review" hidden>Rever fase <select id="review-phase"></select></label>
-    <small>Traçado eletrocardiográfico esquemático · Janela de 1,5 s · Coleta animada com tempo acelerado</small>
+    <small>ECG esquemático em janela de 1,5 s. As fases da coleta foram abreviadas. No camundongo, a onda J segue a S e a onda T pequena se sobrepõe à parte final do complexo. Compare com o exemplo humano.</small>
   </section>
 </div>
 <section class="panel results" aria-labelledby="results-title">
@@ -212,6 +212,7 @@ footer{font-size:.84rem;color:var(--muted);margin-top:15px}
   <div class="block summary">
     <h3>Médias do trecho de 120 s</h3>
     <div id="rat-means"></div>
+    <small>FC média = 60 000 ÷ RR médio em ms. O cálculo usa o valor antes do arredondamento.</small>
   </div>
   <div class="block summary">
     <h3>Faça uma previsão</h3>
@@ -342,11 +343,14 @@ function drawTrace(group, bpm, seconds) {
   ctx.stroke();
   const wave = (position, center, width) => Math.exp(-((position-center)**2)/(2*width**2));
   ctx.beginPath();
-  for (let x=0;x<=w;x++) {
+  for (let x=0;x<=w;x+=.35) {
     const time = seconds + x/w*1.5;
     const cycle = time*bpm/60;
     const p = cycle - Math.floor(cycle);
-    const voltage = bpm ? .12*wave(p,.16,.04)-.15*wave(p,.33,.015)+.88*wave(p,.37,.022)-.27*wave(p,.42,.022)+.24*wave(p,.65,.075) : 0;
+    // Forma ilustrativa por espécie. Camundongo com J após S e T baixa (PMCID PMC10290603).
+    const voltage = !bpm ? 0 : group==='H'
+      ? .12*wave(p,.16,.04)-.15*wave(p,.33,.015)+.88*wave(p,.37,.022)-.27*wave(p,.42,.022)+.24*wave(p,.65,.075)
+      : .10*wave(p,.10,.035)-.12*wave(p,.32,.013)+.92*wave(p,.363,.019)-.36*wave(p,.411,.019)+.18*wave(p,.476,.034)+.09*wave(p,.572,.077);
     const y = h*.62 - voltage*h*.53;
     if (x === 0) ctx.moveTo(x,y);
     else ctx.lineTo(x,y);
@@ -362,13 +366,13 @@ function frame(now) {
     if (state.elapsed >= 3*phaseDuration) complete();
     if (state.mode === 'running') updateMonitor();
   }
-  const seconds = motionReduced.matches ? phaseIndex()*.1 : state.elapsed/1100;
+  const seconds = motionReduced.matches ? phaseIndex()*.1 : state.elapsed/1000;
   for (const group of activeGroups()) {
     const rate = state.mode === 'idle' ? 0 : record(group,Number($('animal').value))[phaseIndex()];
     drawTrace(group,rate,seconds);
   }
   const humanRate = human[Number($('human-phase').value)];
-  drawTrace('H',humanRate,motionReduced.matches ? 0 : now/1300);
+  drawTrace('H',humanRate,motionReduced.matches ? 0 : now/1000);
   requestAnimationFrame(frame);
 }
 
@@ -512,9 +516,9 @@ requestAnimationFrame(frame);
         {label:'WKY/NCrl', pas:128, rr:162, pressureSwing:6.4, coupling:.62, rrSwing:3.8}
       ],
       background:'SHR é um modelo de hipertensão espontânea. WKY é seu comparador histórico. Compare a altura da pressão e a dispersão dos valores separadamente.',
-      question:'Se o SHR tiver pressão média mais alta, você espera que a pressão também oscile mais a cada batimento?',
+      question:'Se o SHR tiver PAS média mais alta, você espera que a pressão também oscile mais a cada batimento?',
       observation:'Neste cenário, o SHR mantém PAS média mais alta e o DP da PAS fica próximo ao do WKY. A associação entre PAS e o RR seguinte é menor no SHR nesta simulação. Compare o nível, a dispersão e o acoplamento como resultados distintos.',
-      translation:'Como você compararia a pressão média e a variabilidade batimento a batimento em pessoas com e sem hipertensão? Defina a postura, a duração do registro, as condições de medida e como considerar medicação e idade.',
+      translation:'Como você compararia a PAS média e a variabilidade batimento a batimento em pessoas com e sem hipertensão? Defina a postura, a duração do registro, as condições de medida e como considerar medicação e idade.',
       sources:[['Ricksten et al. · PA e FC em SHR e WKY','https://pubmed.ncbi.nlm.nih.gov/6485830/'],['Controle autonômico em SHR e WKY','https://pubmed.ncbi.nlm.nih.gov/38956283/']]
     },
     obesity: {
@@ -574,7 +578,7 @@ requestAnimationFrame(frame);
     const covariance=beats.slice(0,-1).reduce((sum,b,i)=>sum+(b.pressure-lagPressureMean)*(rr[i+1]-nextIntervalMean),0);
     const variance=pressures.slice(0,-1).reduce((sum,value)=>sum+(value-lagPressureMean)**2,0);
     return {
-      hr:60000/average(rr),
+      hr:60000/average(rr),rr:average(rr),
       pas:averagePressure,
       rmssd:Math.sqrt(average(differences)),
       sd:Math.sqrt(pressures.reduce((sum,value)=>sum+(value-averagePressure)**2,0)/(pressures.length-1)),
@@ -620,8 +624,8 @@ requestAnimationFrame(frame);
     put('rat-question',scenario.question);
     put('rat-observation',scenario.observation);
     put('rat-translation',scenario.translation);
-    document.getElementById('rat-means').innerHTML=table('Animal',['FC (bpm)','PAS (mmHg)'],
-      groups.map(g=>[g.label,number.format(g.stats.hr),number.format(g.stats.pas)]));
+    document.getElementById('rat-means').innerHTML=table('Animal',['FC (bpm)','PAS (mmHg)','RR médio (ms)'],
+      groups.map(g=>[g.label,number.format(g.stats.hr),number.format(g.stats.pas),number.format(g.stats.rr)]));
     document.getElementById('rat-indicators').innerHTML=table('Animal',['RMSSD (ms)','DP da PAS (mmHg)','Associação (ms/mmHg)'],
       groups.map(g=>[g.label,...['rmssd','sd','slope'].map(key=>number.format(g.stats[key]))]));
     document.getElementById('rat-legend').innerHTML=groups.map((g,i)=>

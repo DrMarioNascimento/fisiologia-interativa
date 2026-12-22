@@ -661,7 +661,7 @@ html.fi-mf-active .tend canvas{height:24px!important}
         <div class="ctl" style="margin-top:10px">
           <div class="t">Ultrafiltração <output id="oUf">0 mL/h</output></div>
           <input type="range" id="ufTaxa" min="0" max="600" step="25" value="0">
-          <div class="dica">Tira plasma isotônico durante a diálise. Rápido demais esvazia o vaso antes de o interstício repor.</div>
+          <div class="dica">Retira água e solutos pequenos na diálise. Se a remoção superar a reposição pelo interstício, a volemia cai.</div>
         </div>
       </div>
     </div>
@@ -742,7 +742,7 @@ html.fi-mf-active .tend canvas{height:24px!important}
           <dt class="c-pa">RVS</dt><dd>Resistência vascular sistêmica (mmHg·min/L). Oposição das arteríolas.</dd>
           <dt class="c-sat">DO₂</dt><dd>Oferta de oxigênio (mL/min): <span class="c-sat">DO₂</span> = <span class="c-dc">DC</span> × CaO₂ × 10.</dd>
           <dt class="c-sat">SaO₂</dt><dd>Saturação arterial (sangue que sai do pulmão).</dd>
-          <dt class="c-pvc">SvO₂</dt><dd>Saturação venosa central. O que sobrou depois do consumo.</dd>
+          <dt class="c-pvc">SvO₂</dt><dd>Saturação venosa mista estimada pelo balanço global de O₂. A saturação venosa central é a ScvO₂.</dd>
           <dt class="c-sat">CaO₂</dt><dd>Conteúdo arterial de O₂: 1,34 × Hb × SaO₂ + 0,003 × PaO₂.</dd>
           <dt class="c-sat">VO₂</dt><dd>Consumo de oxigênio. Se DO₂ &lt; VO₂, nasce dívida e lactato.</dd>
           <dt class="c-pa">PMSF</dt><dd>Pressão média de enchimento sistêmico. Volume estressado ÷ complacência venosa.</dd>
@@ -780,7 +780,7 @@ html.fi-mf-active .tend canvas{height:24px!important}
           <dt>PV</dt><dd>Volume plasmático.</dd>
           <dt class="c-diur">TFG</dt><dd>Taxa de filtração glomerular. Cai com PAM baixa ou rim lesado.</dd>
           <dt>ADH</dt><dd>Hormônio antidiurético. Segura água quando o volume ou o Na⁺ caem.</dd>
-          <dt>UF</dt><dd>Ultrafiltração da diálise. Tira plasma isotônico.</dd>
+          <dt>UF</dt><dd>Ultrafiltração da diálise. Remove água e solutos pequenos. Aqui a perda de albumina pela membrana é desprezada.</dd>
         </dl>
       </div>
     </div>
@@ -807,7 +807,7 @@ html.fi-mf-active .tend canvas{height:24px!important}
   <div class="cartao fim" id="fimConteudo"></div>
 </div>
 
-<script src="uti-motor.js"></script>
+<script src="uti-motor.js?v=20261222-fisiologia"></script>
 <script>
 (() => {
 'use strict';
@@ -953,7 +953,7 @@ const LABS = [
     ['Hematócrito', v => v.hct * 100, 0, 36, 48, 21, 60, '%'],
     ['Albumina', v => v.alb / 10, 1, 3.5, 5, 2.5, 6, 'g/dL'],
     ['Glicose', v => v.glic * 18, 0, 70, 140, 50, 300, 'mg/dL'],
-    ['SvO₂ central', v => v.svo2 * 100, 0, 65, 80, 50, 90, '%'],
+    ['SvO₂ mista', v => v.svo2 == null ? null : v.svo2 * 100, 0, 65, 80, 50, 90, '%'],
     ['PaO₂/FiO₂', v => v.pf, 0, 300, 600, 150, 700, '']
   ]]
 ];
@@ -965,18 +965,19 @@ function montarLabs() {
 function atualizarWinter() {
   const v = s.v, el = $('labWinter'), txt = $('labWinterTxt');
   if (!el) return;
-  if (v.hco3 >= 22) { el.textContent = '—'; el.className = ''; txt.textContent = 'sem acidose metabólica'; return; }
+  if (v.hco3 >= 22 || v.hco3met >= 22) { el.textContent = '—'; el.className = ''; txt.textContent = 'Fórmula reservada à acidose metabólica no modelo'; return; }
   const esp = v.paco2Winter, pa = s.paco2;
   el.textContent = fmt(esp, 0) + ' ± 2';
-  if (pa > esp + 2) { el.className = 'alto'; txt.textContent = `PaCO₂ ${fmt(pa, 0)} acima: acidose respiratória associada (distúrbio misto) · ↑ volume-minuto`; }
-  else if (pa < esp - 2) { el.className = 'baixo'; txt.textContent = `PaCO₂ ${fmt(pa, 0)} abaixo: alcalose respiratória associada (distúrbio misto)`; }
-  else { el.className = ''; txt.textContent = `PaCO₂ ${fmt(pa, 0)}: compensação respiratória adequada`; }
+  if (pa > esp + 2) { el.className = 'alto'; txt.textContent = `PaCO₂ ${fmt(pa, 0)} acima da faixa de Winter · componente respiratório acidificante`; }
+  else if (pa < esp - 2) { el.className = 'baixo'; txt.textContent = `PaCO₂ ${fmt(pa, 0)} abaixo da faixa de Winter · componente respiratório alcalinizante`; }
+  else { el.className = ''; txt.textContent = `PaCO₂ ${fmt(pa, 0)} dentro da faixa de Winter · ventilação controlada`; }
 }
 function atualizarLabs() {
   const v = s.v;
   LABS.forEach(([g, itens], gi) => itens.forEach((it, i) => {
     const x = it[1](v, s);
     const el = $(`lab${gi}_${i}`);
+    if (x == null) { el.textContent = '—'; el.className = ''; return; }
     let seta = '';
     let cls = '';
     if (x < it[3]) { seta = ' ↓'; cls = 'baixo'; }
@@ -1021,13 +1022,14 @@ function atualizarPaineis() {
     par('Tônus simpático', fmt(s.S * 100, 0) + ' %', 'barorreflexo');
   $('pO2').innerHTML =
     par('<span class="c-sat">SaO₂</span>', fmt(v.sao2 * 100, 0) + ' %', 'saturação arterial') +
-    par('<span class="c-pvc">SvO₂</span>', fmt((v.svo2 || 0) * 100, 0) + ' %', 'o que restou depois do consumo') +
+    par('<span class="c-pvc">SvO₂</span>', v.svo2 == null ? '—' : fmt(v.svo2 * 100, 0) + ' %', v.svo2 == null ? 'sem fluxo' : 'venosa mista · PvO₂ ≈ ' + fmt(v.pvo2, 0) + ' mmHg') +
     par('CaO₂', fmt(v.cao2, 1) + ' mL/dL', '1,34 × Hb × SaO₂ + 0,003 × PaO₂') +
     par('<span class="c-sat">DO₂</span> oferta', fmt(v.do2, 0) + ' mL/min', 'DC × CaO₂ × 10') +
     par('Demanda', fmt(v.vo2dem, 0) + ' mL/min', 'febre e sepse aumentam') +
     par('Consumo VO₂', fmt(v.vo2, 0) + ' mL/min') +
-    par('Extração', fmt(v.tex * 100, 0) + ' %') +
+    par('Extração', v.tex == null ? '—' : fmt(v.tex * 100, 0) + ' %') +
     par('Perfusão tecidual', fmt(v.perfTec * 100, 0) + ' %', 'cai com PAM < 65') +
+    par('PAO₂ alveolar', fmt(v.pao2alv, 0) + ' mmHg', 'nível do mar · R = 0,8') +
     par('Shunt', fmt(v.shunt * 100, 0) + ' %');
   $('dividaTxt').textContent = fmt(s.divida, 0) + ' / 120 mL/kg';
   $('dividaBar').style.width = clamp(s.divida / 120 * 100, 0, 100) + '%';

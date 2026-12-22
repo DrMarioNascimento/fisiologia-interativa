@@ -94,7 +94,10 @@ footer{max-width:1500px;margin:auto;padding:20px 5% 40px;color:#627b90;font-size
 .slider-card .range-label output{color:var(--vc);background:#fff;border:1px solid #d7e1ec;border-radius:8px;padding:3px 9px;font-weight:800;font-size:.9rem;box-shadow:inset 0 2px 3px rgba(18,42,66,.10)}
 .slider-card .range-label label{display:flex;align-items:center}
 input[type=range]{--vc:#2f80ed;--p:50%;appearance:none;-webkit-appearance:none;height:11px;border-radius:9px;border:1px solid #b9cddd;background:linear-gradient(90deg,var(--vc) var(--p),#e3ecf5 var(--p));box-shadow:inset 0 3px 5px rgba(18,42,66,.22),0 1px 0 #fff;cursor:pointer;margin:12px 0 6px}
-.slider-card input[type=range]{--vc:inherit}
+.slider-card input[type=range]{--vc:inherit;height:44px!important;margin:0;border:0;box-shadow:none;background:linear-gradient(90deg,var(--vc) var(--p),#e3ecf5 var(--p)) center/100% 11px no-repeat}
+.slider-card input[type=range]::-webkit-slider-runnable-track{height:11px;border-radius:9px;box-shadow:inset 0 2px 4px rgba(18,42,66,.22)}
+.slider-card input[type=range]::-webkit-slider-thumb{margin-top:-8.5px}
+label.check{min-height:44px;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(255,255,255,0) 40%),radial-gradient(circle at 50% 60%,var(--vc) 55%,rgba(0,0,0,.42) 130%);box-shadow:inset 0 -3px 4px rgba(0,0,0,.25),0 4px 0 rgba(18,42,66,.35),0 8px 10px rgba(18,42,66,.28)}
 input[type=range]::-moz-range-thumb{width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(255,255,255,0) 40%),radial-gradient(circle at 50% 60%,var(--vc) 55%,rgba(0,0,0,.42) 130%);box-shadow:0 4px 0 rgba(18,42,66,.35),0 8px 10px rgba(18,42,66,.28)}
 input[type=range]::-moz-range-track{background:transparent}
@@ -122,7 +125,7 @@ input[type=range]::-moz-range-track{background:transparent}
 .pgrid button{text-align:left;font-size:.8rem;line-height:1.25;padding:9px 11px}
 .pgrid button.on{background:linear-gradient(145deg,#57a7ff,#2f80ed);border-color:#90c5ff;box-shadow:0 4px 0 #1c5fb1,inset 0 1px 0 #ffffff65}
 .qcard{border:1px solid #d7e1ec;border-radius:14px;margin-top:2px}
-#results{grid-template-columns:repeat(5,minmax(0,1fr))}#results .metric strong{font-size:22px}#ageSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#ageSeg button{padding:8px 1px;font-size:.72rem;white-space:nowrap;letter-spacing:-.01em}
+#results{grid-template-columns:repeat(5,minmax(0,1fr))}#results .metric strong{font-size:22px}#ageSeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#ageSeg button{padding:8px 1px;font-size:.72rem;white-space:nowrap;letter-spacing:-.01em}
 @media(max-width:1250px){#results{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){#results{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.metric-grid.sens{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.pgrid{grid-template-columns:1fr}.metric strong{font-size:23px}}
@@ -175,7 +178,7 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
 <div id="profileInfo" class="profile-info" aria-live="polite"></div>
 <div class="fieldset"><span class="small-label">FAIXA ETÁRIA</span><div class="seg" id="ageSeg" role="group" aria-label="Faixa etária" style="margin-top:8px"><button type="button" data-grp="crianca" aria-pressed="false">Criança</button><button type="button" data-grp="adolescente" aria-pressed="false">Adolescente</button><button type="button" data-grp="adulto" class="on" aria-pressed="true">Adulto</button><button type="button" data-grp="idoso" aria-pressed="false">Idoso</button></div>
 <div style="margin-top:14px"><span class="small-label">SEXO</span><div class="seg" id="sexSeg" role="group" aria-label="Sexo" style="margin-top:8px"><button type="button" data-sex="M" class="on" aria-pressed="true">Masculino</button><button type="button" data-sex="F" aria-pressed="false">Feminino</button></div></div>
-<div class="slider-card" style="--vc:var(--c-age)"><div class="range-label"><label for="age"><span class="dot" style="background:var(--c-age)"></span>Idade</label><output id="ageV">40 anos</output></div><input id="age" type="range" min="3" max="100" step="1" value="40" style="--vc:var(--c-age)"><div class="range-ends"><span>3</span><span>100</span></div></div>
+<div class="slider-card" style="--vc:var(--c-age)"><div class="range-label"><label for="age"><span class="dot" style="background:var(--c-age)"></span>Idade</label><output id="ageV">40 anos</output></div><input id="age" type="range" min="3" max="85" step="1" value="40" style="--vc:var(--c-age)"><div class="range-ends"><span>3</span><span>85</span></div></div>
 <div class="slider-card" style="--vc:var(--c-height)"><div class="range-label"><label for="height"><span class="dot" style="background:var(--c-height)"></span>Altura</label><output id="heightV">175 cm</output></div><input id="height" type="range" min="85" max="200" step="1" value="175" style="--vc:var(--c-height)"><div class="range-ends"><span>85 cm</span><span>200 cm</span></div><p id="rangeHint" class="hint hide-focus"></p></div></div>
 <div class="fieldset"><span class="small-label">FISIOPATOLOGIA</span>
 <div class="slider-card" style="--vc:var(--c-obs)"><div class="range-label"><label for="obs"><span class="dot" style="background:var(--c-obs)"></span>Obstrução ao fluxo</label><output id="obsV">0%</output></div><input id="obs" type="range" min="0" max="100" step="5" value="0" style="--vc:var(--c-obs)"><div class="range-ends"><span>vias normais</span><span>obstrução máxima</span></div><p class="hint hide-focus">Aumenta a resistência e o colapso das vias aéreas durante a expiração forçada (asma, DPOC, bronquiectasia, fibrose cística).</p></div>
@@ -197,10 +200,10 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
 <div data-tab="resultados"><section class="section-title"><div><span class="kicker">RESULTADOS DO EXAME</span><h2>Melhores valores e interpretação</h2><p>Como no exame real: pelo menos três manobras aceitáveis, duas reprodutíveis; vale o maior VEF₁ e a maior CVF.</p></div><span class="badge" id="trialCount">0 manobras</span></section>
 <div class="panel"><span class="kicker">MANOBRAS REALIZADAS</span><div id="trials" class="trials"></div><p id="repro" class="hint"></p>
 <div style="overflow-x:auto;margin-top:16px"><table id="summary"></table></div><div id="verdict"></div></div>
-<section class="panel" style="margin-top:18px"><span class="kicker">COMO AS MEDIDAS SE RELACIONAM</span><div class="relationship"><div class="formula-card"><h3>Relação VEF₁/CVF</h3><code><span class="c-ratio">VEF₁/CVF</span> = <span class="c-fev1">VEF₁</span> ÷ <span class="c-fvc">CVF</span> × 100</code><small class="live" id="fRatio"></small></div><div class="formula-card"><h3>Fluxo médio da parte média</h3><code><span class="c-fef">FEF₂₅₋₇₅%</span> ≈ 0,5 × <span class="c-fvc">CVF</span> ÷ (<span class="c-time">t₇₅</span> − <span class="c-time">t₂₅</span>)</code><small class="live" id="fFef"></small></div><div class="formula-card"><h3>Pico de fluxo</h3><code><span class="c-pef">PFE</span> = maior fluxo da alça, logo no início da expiração</code><small class="live" id="fPef"></small></div><div class="formula-card"><h3>Prova broncodilatadora</h3><code>Δ<span class="c-fev1">VEF₁</span> = <span class="c-bd">pós-BD</span> − pré-BD</code><small class="live" id="fBd"></small></div></div></section>
+<section class="panel" style="margin-top:18px"><span class="kicker">COMO AS MEDIDAS SE RELACIONAM</span><div class="relationship"><div class="formula-card"><h3>Relação VEF₁/CVF</h3><code><span class="c-ratio">VEF₁/CVF</span> = <span class="c-fev1">VEF₁</span> ÷ <span class="c-fvc">CVF</span> × 100</code><small class="live" id="fRatio"></small></div><div class="formula-card"><h3>Fluxo médio da parte média</h3><code><span class="c-fef">FEF₂₅₋₇₅%</span> ≈ 0,5 × <span class="c-fvc">CVF</span> ÷ (<span class="c-time">t₇₅</span> − <span class="c-time">t₂₅</span>)</code><small class="live" id="fFef"></small></div><div class="formula-card"><h3>Pico de fluxo</h3><code><span class="c-pef">PFE</span> = maior fluxo da alça, logo no início da expiração</code><small class="live" id="fPef"></small></div><div class="formula-card"><h3>Prova broncodilatadora</h3><code>Δ% do previsto = 100 × (<span class="c-bd">pós-BD</span> − pré-BD) ÷ previsto</code><small class="live" id="fBd"></small></div></div></section>
 <section class="learn"><div class="panel"><span class="kicker">COMO INTERPRETAR</span><h2>Duas formas de ver o mesmo sopro</h2><div class="note"><p><b>Volume–tempo:</b> mostra quanto ar saiu e quando. O <span class="c-fev1">VEF₁</span> é o volume do primeiro segundo; a <span class="c-fvc">CVF</span> é o total, quando a curva faz um platô.</p><p><b>Fluxo–volume:</b> mostra a velocidade do ar a cada volume. O <span class="c-pef">PFE</span> aparece logo no início e depois o fluxo cai à medida que o pulmão esvazia; o <span class="c-fef">FEF₂₅₋₇₅%</span> resume a parte média.</p><p><span class="c-obs">Obstrução:</span> a curva fica “escavada” (côncava) e o pulmão demora a esvaziar: <span class="c-ratio">VEF₁/CVF</span> baixa.</p><p><span class="c-res">Restrição:</span> a alça fica pequena, mas com formato preservado: volumes reduzidos e relação normal ou alta.</p><p><b>Idade:</b> em crianças a relação VEF₁/CVF é mais alta e o platô vem mais cedo; no idoso a retração elástica diminui e a relação cai, mesmo sem doença.</p></div></div>
-<div class="panel"><span class="kicker">IDEIA CENTRAL</span><h2>O esforço só manda no começo.</h2><p>No início da expiração, quanto mais força o paciente faz, maior o pico de fluxo. Depois, as vias aéreas comprimem e o fluxo passa a depender da mecânica pulmonar — da retração elástica e da resistência das vias — e não mais do esforço. Por isso a espirometria exige colaboração, mas a parte final da curva revela o pulmão.</p></div></section>
-<details class="references"><summary>Saiba mais sobre o modelo e as referências</summary><p>O pulmão é representado por um compartimento que se esvazia com fluxo limitado pela mecânica (constante de tempo e resistência dependentes do volume). A obstrução aumenta a constante de tempo e a concavidade da curva; a restrição reduz os volumes e a constante de tempo; o esforço modula o pico e o início da manobra. O modelo é didático: não reproduz toda a variabilidade biológica, não inclui tosse, vazamento nem artefatos, e os padrões não estabelecem diagnóstico.</p><p>Valores previstos e limites inferiores da normalidade (LLN): adultos de 20 a 85 anos, equações para brasileiros brancos de Pereira CAC, Sato T, Rodrigues SC (J Bras Pneumol 2007;33(4):397-406). Crianças de 3 a 12 anos: equações do percentil 50 de Jones MH et al. (J Bras Pneumol 2020;46(3):e20190138), para crianças brancas; nelas, o LLN foi aproximado (80% do previsto para a CVF, 78% para o VEF₁ e 60% para o FEF₂₅₋₇₅%; a relação VEF₁/CVF usa a equação do percentil 5 do estudo) e o PFE foi estimado em 2,75 × VEF₁, pois o estudo não traz equação própria. Entre 13 e 19 anos não há equação brasileira contínua: o previsto é uma interpolação linear entre os valores de 12 e de 20 anos. No idoso a queda da relação VEF₁/CVF já está embutida nas equações de adultos. Os fluxos (PFE e FEF₂₅₋₇₅%) usam as equações logarítmicas do mesmo estudo. Fora da faixa de altura do estudo (homens 152–192 cm; mulheres 137–182 cm) os previstos são extrapolados. O mesmo vale acima de 90 anos (limite do estudo de referência); o simulador vai até 100 anos. Equações específicas para adultos negros brasileiros (Prata et al., J Bras Pneumol 2018) e as equações globais do GLI não estão incluídas.</p><p>Critérios de qualidade e interpretação: início satisfatório (volume extrapolado ≤ 5% da CVF ou 0,15 L), expiração com platô ou duração mínima de 6 s (3 s em menores de 10 anos), reprodutibilidade (diferença ≤ 0,15 L entre as duas maiores CVF e entre os dois maiores VEF₁), gravidade pelo VEF₁ % do previsto e resposta ao broncodilatador (aumento ≥ 12% e ≥ 200 mL no VEF₁ ou na CVF), conforme ATS/ERS 2005. As diretrizes ATS/ERS de 2022 recomendam classificar a gravidade por escore z e definem resposta significativa como aumento &gt; 10% do valor previsto.</p><p>Referências: <a href="https://jornaldepneumologia.com.br/details/370/en-US" target="_blank" rel="noopener">Pereira et al., 2007 — valores de referência brasileiros</a> · Miller MR et al. Standardisation of spirometry. Eur Respir J 2005;26:319-38 · Pellegrino R et al. Interpretative strategies for lung function tests. Eur Respir J 2005;26:948-68 · Graham BL et al. Standardization of spirometry 2019 update. Am J Respir Crit Care Med 2019;200:e70-e88 · Stanojevic S et al. ERS/ATS technical standard on interpretive strategies for routine lung function tests. Eur Respir J 2022;60:2101499.</p></details></div></main>
+<div class="panel"><span class="kicker">IDEIA CENTRAL</span><h2>Como o esforço afeta a curva?</h2><p>No início da expiração, quanto mais força o paciente faz, maior o pico de fluxo. Quando a expiração é máxima, a compressão dinâmica das vias aéreas limita o fluxo. A retração elástica e a resistência das vias passam a ter maior influência. Por isso a espirometria exige colaboração, mas a parte final da curva revela o pulmão.</p></div></section>
+<details class="references"><summary>Saiba mais sobre o modelo e as referências</summary><p>O pulmão é representado por um compartimento que se esvazia com fluxo limitado pela mecânica (constante de tempo e resistência dependentes do volume). A obstrução aumenta a constante de tempo e a concavidade da curva; a restrição reduz os volumes e a constante de tempo; o esforço modula o pico e o início da manobra. O modelo é didático: não reproduz toda a variabilidade biológica, não inclui tosse, vazamento nem artefatos, e os padrões não estabelecem diagnóstico.</p><p>Valores previstos e limites inferiores da normalidade (LLN): adultos (amostra masculina de 26 a 86 anos e feminina de 20 a 85 anos), equações para brasileiros brancos de Pereira CAC, Sato T, Rodrigues SC (J Bras Pneumol 2007;33(4):397-406). Crianças de 3 a 12 anos: equações dos percentis 50 e 5 de Jones MH et al. (J Bras Pneumol 2020;46(3):e20190138) para crianças brancas. O PFE infantil é uma aproximação de 2,75 × VEF₁, com limite inferior de 75% dessa estimativa. A faixa de altura disponível é uma proteção didática, sem finalidade de avaliar o crescimento. Dos 13 aos 19 anos o simulador interpola os valores de 12 e 20 anos. As referências masculinas de 20 a 25 anos são extrapolações. Equações específicas para adultos negros brasileiros (Prata et al., J Bras Pneumol 2018) e as equações globais do GLI não estão incluídas.</p><p>O simulador aplica parte dos critérios ATS/ERS 2019. O volume retroextrapolado integra o VEF₁ e a CVF e deve ser no máximo o maior entre 100 mL e 5% da CVF. Para aceitar a manobra completa, verifica o platô (até 25 mL no último segundo) ou 15 s de expiração. Não simula a exceção para quem não consegue sustentar a expiração nem a aceitação isolada do VEF₁. A meta em cada fase é ter três manobras aceitáveis, com as duas maiores CVF e os dois maiores VEF₁ a até 150 mL de diferença. Até 6 anos, vale o maior entre 100 mL e 10% do melhor valor de cada medida. Colaboração abaixo de 50% é um erro intencional do cenário. Esse limite não é um critério clínico. O simulador adapta a regra ERS/ATS 2022 de aumento superior a 10% do previsto no VEF₁ ou na CVF. Mantém as equações brasileiras no denominador. A norma recomenda as equações GLI. A gravidade por escore z não é calculada.</p><p>Referências: <a href="https://jornaldepneumologia.com.br/details/370/en-US" target="_blank" rel="noopener">Pereira et al., 2007 — valores de referência brasileiros</a> · Miller MR et al. Standardisation of spirometry. Eur Respir J 2005;26:319-38 · Pellegrino R et al. Interpretative strategies for lung function tests. Eur Respir J 2005;26:948-68 · Graham BL et al. Standardization of spirometry 2019 update. Am J Respir Crit Care Med 2019;200:e70-e88 · Stanojevic S et al. ERS/ATS technical standard on interpretive strategies for routine lung function tests. Eur Respir J 2022;60:2101499.</p></details></div></main>
 <footer>© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</footer>
 <script>window.addEventListener('error',function(e){var b=document.getElementById('espError');if(b){b.hidden=false;b.textContent='O simulador encontrou um erro e pode parar de responder: '+(e.message||'erro desconhecido')+'. Informe esta mensagem para que possamos corrigir.';}});</script>
 <script>(() => {
@@ -208,7 +211,7 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
 const $=id=>document.getElementById(id);
 /* ===== Motor: modelo mecânico de um compartimento com limitação ao fluxo ===== */
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const DT=0.0025,TMAX_EXP=15,A_OBS=.8,C_OBS=12,BETA=2.0,BW=.25;
+const DT=0.0025,TMAX_EXP=15.2,A_OBS=.8,C_OBS=12,BETA=2.0,BW=.25;
 function adultPred(sex,age,h){
   const M=sex==='M',ln=Math.log;
   const fvc=M?.0517*h-.0207*age-3.18:.0441*h-.0189*age-2.848;
@@ -218,13 +221,13 @@ function adultPred(sex,age,h){
   const fef=Math.exp(M?3.93-.687*ln(age):.998*ln(h)-.588*ln(age)-1.852);
   return {fvc,fev1,ratio,pef,fef,lln:{fvc:fvc-(M?.90:.64),fev1:fev1-(M?.76:.61),ratio:ratio-(M?7.6:8.5),pef:pef*(M?.76:.75),fef:fef*(M?.59:.57)}};
 }
-/* Crianças de 3 a 12 anos: equações de Jones et al. 2020 (percentil 50, crianças brancas); LLN e PFE aproximados */
+/* Crianças de 3 a 12 anos: equações de Jones et al. 2020 (percentil 50, crianças brancas); PFE aproximado */
 function kidPred(sex,age,h){
   const M=sex==='M',a=clamp(age,3,12.9),lh=Math.log(clamp(h,85,176)),la=Math.log(a);
-  const c=M?{fvc:[-11.358191,2.419817,.115477],fev1:[-10.434226,2.207609,.114001],fef:[-6.957857,1.527303,.138649],rl:[1.942780,-.231255]}
-           :{fvc:[-10.741935,2.261976,.156836],fev1:[-9.967740,2.088950,.150386],fef:[-7.385469,1.594033,.203576],rl:[1.313149,-.100805]};
+  const c=M?{fvc:[-11.358191,2.419817,.115477],fev1:[-10.434226,2.207609,.114001],fef:[-6.957857,1.527303,.138649],rl:[1.942780,-.231255],ratio:[1.760961,-.176748],cvfl:[-9.327490,1.890179,.268924],vefl:[-8.960184,1.820202,.208981],fefl:[-5.356269,1.085145,.211021]}
+           :{fvc:[-10.741935,2.261976,.156836],fev1:[-9.967740,2.088950,.150386],fef:[-7.385469,1.594033,.203576],rl:[1.313149,-.100805],ratio:[1.437685,-.106215],cvfl:[-10.325884,2.098703,.230220],vefl:[-8.934018,1.768038,.290733],fefl:[-7.855190,1.673427,.056126]};
   const ev=k=>Math.exp(c[k][0]+c[k][1]*lh+c[k][2]*la),fvc=ev('fvc'),fev1=ev('fev1'),fef=ev('fef'),pef=2.75*fev1;
-  return {fvc,fev1,ratio:100*fev1/fvc,pef,fef,lln:{fvc:.8*fvc,fev1:.78*fev1,ratio:100*(c.rl[0]+c.rl[1]*lh),pef:.75*pef,fef:.6*fef}};
+  return {fvc,fev1,ratio:100*(c.ratio[0]+c.ratio[1]*lh),pef,fef,lln:{fvc:ev('cvfl'),fev1:ev('vefl'),ratio:100*(c.rl[0]+c.rl[1]*lh),pef:.75*pef,fef:ev('fefl')}};
 }
 function predicted(sex,age,h){
   if(age>=20)return adultPred(sex,age,h);
@@ -245,17 +248,17 @@ function forcedExp(p){
   return out;
 }
 function metrics(c){
-  const n=c.t.length,w=Math.round(.08/DT);let best=-1,bi=0;
-  for(let i=0;i+w<n;i++){const s=(c.v[i+w]-c.v[i])/(w*DT);if(s>best){best=s;bi=i;}}
+  const n=c.t.length;
+  let pef=0,ip=0;for(let i=0;i<n;i++)if(c.f[i]>pef){pef=c.f[i];ip=i;}
+  const best=pef,bi=ip;
   const t0=Math.max(0,c.t[bi]-c.v[bi]/best);
   const vAt=tt=>{const k=tt/DT,i=Math.floor(k);if(i>=n-1)return c.v[n-1];return c.v[i]+(k-i)*(c.v[i+1]-c.v[i]);};
-  const ev=vAt(t0),tend=c.t[n-1],fvc=c.v[n-1]-ev,fev1=(t0+1<=tend)?vAt(t0+1)-ev:fvc;
-  let pef=0,ip=0;for(let i=0;i<n;i++)if(c.f[i]>pef){pef=c.f[i];ip=i;}
-  const tAtV=vv=>{for(let i=0;i<n;i++)if(c.v[i]-ev>=vv)return c.t[i];return tend;};
-  const fAtV=fr=>{const vv=fr*fvc+ev;for(let i=0;i<n;i++)if(c.v[i]>=vv)return c.f[i];return 0;};
+  const ev=vAt(t0),tend=c.t[n-1],fvc=c.v[n-1],fev1=vAt(t0+1);
+  const tAtV=vv=>{for(let i=0;i<n;i++)if(c.v[i]>=vv)return c.t[i];return tend;};
+  const fAtV=fr=>{const vv=fr*fvc;for(let i=0;i<n;i++)if(c.v[i]>=vv)return c.f[i];return 0;};
   const t25=tAtV(.25*fvc),t50=tAtV(.5*fvc),t75=tAtV(.75*fvc);
   const lastSec=vAt(tend)-vAt(Math.max(0,tend-1));
-  return {t0,ev,fvc,fev1,ratio:100*fev1/fvc,pef,tpef:c.t[ip],fef2575:.5*fvc/Math.max(.001,t75-t25),fef25:fAtV(.25),fef50:fAtV(.5),fef75:fAtV(.75),texp:tend-t0,tend,plateau:lastSec<.025,t25,t50,t75,evPct:100*ev/fvc,slope:best,tslope:c.t[bi],vslope:c.v[bi]};
+  return {t0,ev,fvc,fev1,ratio:100*fev1/fvc,pef,tpef:c.t[ip],fef2575:.5*fvc/Math.max(.001,t75-t25),fef25:fAtV(.25),fef50:fAtV(.5),fef75:fAtV(.75),texp:tend-t0,tend,plateau:lastSec<=.025,t25,t50,t75,evPct:100*ev/fvc,slope:best,tslope:c.t[bi],vslope:c.v[bi]};
 }
 function calibrateTau0(sex,age,h){
   const P=predicted(sex,age,h),target=P.fev1/P.fvc;let lo=.1,hi=3;
@@ -275,7 +278,7 @@ const profiles=[
  {g:'adolescente',id:'a-obes',t:'Obesidade (restrição leve)',sex:'M',age:17,h:175,obs:0,res:25,eff:100,bd:0,info:'O excesso de peso limita a expansão da caixa torácica e reduz os volumes.'},
  {g:'adolescente',id:'a-escol',t:'Escoliose grave',sex:'F',age:14,h:160,obs:0,res:45,eff:100,bd:0,info:'Deformidade da coluna que restringe a parede torácica: volumes reduzidos e relação preservada.'},
  {g:'adulto',id:'normal',t:'Adulto saudável',sex:'M',age:40,h:175,obs:0,res:0,eff:100,bd:60,info:'Sem doença: a relação VEF₁/CVF e os volumes ficam próximos do previsto.'},
- {g:'adulto',id:'asma',t:'Asma leve (reversível)',sex:'F',age:28,h:164,obs:15,res:0,eff:100,bd:90,info:'Obstrução leve que melhora bastante após o broncodilatador.'},
+ {g:'adulto',id:'asma',t:'Asma leve (reversível)',sex:'F',age:28,h:164,obs:15,res:0,eff:100,bd:90,info:'Obstrução leve com melhora após o broncodilatador. Compare a variação com o previsto para avaliar a resposta.'},
  {g:'adulto',id:'asma-g',t:'Asma grave não controlada',sex:'F',age:35,h:165,obs:50,res:0,eff:100,bd:70,info:'Obstrução importante, ainda com resposta ao broncodilatador.'},
  {g:'adulto',id:'tabag',t:'Tabagista (DPOC inicial)',sex:'M',age:45,h:175,obs:12,res:0,eff:100,bd:10,info:'Obstrução leve com pouca reversibilidade: a relação VEF₁/CVF já está reduzida.'},
  {g:'adulto',id:'bronq',t:'Bronquiectasia',sex:'F',age:50,h:160,obs:35,res:10,eff:100,bd:20,info:'Vias aéreas dilatadas e com secreção: obstrução com leve redução de volumes.'},
@@ -328,10 +331,11 @@ function buildTrial(){
   let c=forcedExp({x0,tau0:tau0For(),obs:obsEff,res:S.res,eff:effT});
   if(S.eff<.85){const tq=2.2+6*S.eff*(.6+.8*rng());const k=c.t.findIndex(t=>t>tq);if(k>0){c={t:c.t.slice(0,k),v:c.v.slice(0,k),f:c.f.slice(0,k)};}}
   const m=metrics(c),frcShare=.26+.2*obsEff,tl=buildTimeline(x0,c,obsEff,frcShare,tbOf(S.age));
-  const startOk=m.ev<=Math.max(.05*m.fvc,.15),minT=S.age<10?3:6,expOk=m.plateau||m.texp>=minT,reasons=[];
+  const startOk=m.ev<=Math.max(.05*m.fvc,.10),minT=15,expOk=m.plateau||m.texp>=minT,reasons=[];
+  if(S.eff<.5)reasons.push('esforço insuficiente no cenário simulado');
   if(!startOk)reasons.push('início hesitante (volume extrapolado '+fmt(m.ev*1000,0)+' mL)');
   if(!expOk)reasons.push('expiração interrompida antes do platô ou de '+minT+' s');
-  return {id:++S.counter,phase:S.phase,P,x0,c,m,tl,startOk,expOk,accept:startOk&&expOk,reasons,dec:null};
+  return {id:++S.counter,phase:S.phase,P,x0,c,m,tl,startOk,expOk,accept:!reasons.length,reasons,dec:null};
 }
 function decimate(tr){const {tl,x0}=tr,xs=[],ys=[],ts=[],vs=[];
   for(let i=tl.iF;i<tl.L.length;i+=6){xs.push(x0-tl.L[i]);ys.push(tl.Q[i]);}
@@ -397,7 +401,7 @@ function drawStrip(){const cv=$('cvStrip'),{g,w,h}=setup(cv),c=S.cur,P=P0();
   const n=Math.min(tl.L.length,Math.floor(S.tCur/DT)+1),step=Math.max(1,Math.round(n/900)),xs=[],ys=[];for(let i=0;i<n;i+=step){xs.push(i*DT);ys.push(tl.frc-tl.L[i]);}
   poly(g,A.X,A.Y,xs,ys,xs.length,COL.cur,1.8);}
 const mx=(a)=>{let m=-1e9;for(let i=0;i<a.length;i++)if(a[i]>m)m=a[i];return m;};
-function extOf(c){if(!c._ext){c._ext={v:mx(c.c.v)+(c.m.ev||0),f:mx(c.c.f),t:c.c.t[c.c.t.length-1]};}return c._ext;}
+function extOf(c){if(!c._ext){c._ext={v:mx(c.c.v),f:mx(c.c.f),t:c.c.t[c.c.t.length-1]};}return c._ext;}
 function bounds(){const P=P0(),pl=predLoop();let vmax=Math.max(P.fvc,mx(pl.vs),mx(pl.xs)),fmax=Math.max(P.pef,mx(pl.ys)),qm=-pl.qmin,tmax=7;
   const all=S.trials.concat(S.cur&&!S.trials.includes(S.cur)?[S.cur]:[]);
   for(const t of all){const e=extOf(t);vmax=Math.max(vmax,e.v);fmax=Math.max(fmax,e.f);qm=Math.max(qm,-t.tl.qmin);tmax=Math.max(tmax,Math.ceil(t.m.tend+.5));}
@@ -406,13 +410,13 @@ function drawVT(){const cv=$('cvVT'),{g,w,h}=setup(cv),c=S.cur,P=P0(),pl=predLoo
   const B=bounds(),Tview=B.tmax,ymax=Math.ceil(B.vmax+.6),A=axes(g,w,h,[0,Tview],[0,ymax],{l:40,xl:'s',yl:'L',xstep:Tview>10?2:1,ystep:1});
   if(S.showPred)poly(g,A.X,A.Y,pl.ts,pl.vs,pl.ts.length,COL.pred,1.6,[5,4]);
   for(const tr of S.trials){if(tr!==c&&tr.dec)poly(g,A.X,A.Y,tr.dec.ts,tr.dec.vs,tr.dec.ts.length,tr.phase==='post'?COL.post:COL.pre,1.4);}
-  g.fillStyle=COL.text;g.font='600 9.5px Inter,sans-serif';g.strokeStyle='#c7d6e4';g.setLineDash([2,4]);g.beginPath();g.moveTo(A.X(6),A.t);g.lineTo(A.X(6),h-A.b);g.stroke();g.setLineDash([]);annotate(g,'6 s',A.X(6),A.t,COL.text,4,13);
+  // A qualidade da expiração depende do platô, sem corte fixo em seis segundos.
   if(!c)return;const tl=c.tl,m=c.m,el=S.tCur-tl.tF;if(el<=0)return;
   const n=Math.min(c.c.t.length,Math.floor(el/DT)+1),step=Math.max(1,Math.round(n/700)),xs=[],ys=[];for(let i=0;i<n;i+=step){xs.push(c.c.t[i]);ys.push(c.c.v[i]);}
   poly(g,A.X,A.Y,xs,ys,xs.length,COL.cur,2.6);
   if(el>=m.tslope+.12){g.strokeStyle=V.t;g.lineWidth=1.4;g.setLineDash([4,3]);g.beginPath();g.moveTo(A.X(m.t0),A.Y(0));g.lineTo(A.X(m.t0+Math.min(.45,.5)),A.Y(m.slope*.45));g.stroke();g.setLineDash([]);dot(g,A.X(m.t0),A.Y(0),V.t,'t₀',4,-6);}
-  if(el>=m.t0+1){const vv=m.fev1+m.ev;g.strokeStyle=V.fev1;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(A.X(m.t0+1),h-A.b);g.lineTo(A.X(m.t0+1),A.Y(vv));g.lineTo(A.l,A.Y(vv));g.stroke();g.setLineDash([]);dot(g,A.X(m.t0+1),A.Y(vv),V.fev1,'VEF₁ '+fmt(m.fev1)+' L',6,14);}
-  if(S.tCur>=tl.tE-1e-6){const vv=m.fvc+m.ev;g.strokeStyle=V.fvc;g.setLineDash([6,3]);g.lineWidth=1.2;g.beginPath();g.moveTo(A.l,A.Y(vv));g.lineTo(w-A.r,A.Y(vv));g.stroke();g.setLineDash([]);if(!annotate(g,'CVF '+fmt(m.fvc)+' L'+(m.plateau?' · platô':''),w-A.r,A.Y(vv),V.fvc,-5,-5))annotate(g,'CVF',w-A.r,A.Y(vv),V.fvc,-5,-5);}
+  if(el>=m.t0+1){const vv=m.fev1;g.strokeStyle=V.fev1;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(A.X(m.t0+1),h-A.b);g.lineTo(A.X(m.t0+1),A.Y(vv));g.lineTo(A.l,A.Y(vv));g.stroke();g.setLineDash([]);dot(g,A.X(m.t0+1),A.Y(vv),V.fev1,'VEF₁ '+fmt(m.fev1)+' L',6,14);}
+  if(S.tCur>=tl.tE-1e-6){const vv=m.fvc;g.strokeStyle=V.fvc;g.setLineDash([6,3]);g.lineWidth=1.2;g.beginPath();g.moveTo(A.l,A.Y(vv));g.lineTo(w-A.r,A.Y(vv));g.stroke();g.setLineDash([]);if(!annotate(g,'CVF '+fmt(m.fvc)+' L'+(m.plateau?' · platô':''),w-A.r,A.Y(vv),V.fvc,-5,-5))annotate(g,'CVF',w-A.r,A.Y(vv),V.fvc,-5,-5);}
 }
 function drawFV(){const cv=$('cvFV'),{g,w,h}=setup(cv),c=S.cur,P=P0(),pl=predLoop();
   const B=bounds(),xmax=Math.ceil(B.vmax+.4),ymax=Math.ceil(B.fmax+.6),ymin=-Math.ceil(B.qm+.4),A=axes(g,w,h,[0,xmax],[ymin,ymax],{l:40,xl:'L',yl:'L/s',xstep:1,ystep:niceStep(ymax-ymin,6)});
@@ -458,27 +462,33 @@ function accOf(phase){return S.trials.filter(t=>t.phase===phase&&t.accept);}
 function best(phase){const a=accOf(phase);if(!a.length)return null;
   const fvc=Math.max(...a.map(t=>t.m.fvc)),fev1=Math.max(...a.map(t=>t.m.fev1)),pef=Math.max(...a.map(t=>t.m.pef)),bt=a.reduce((p,t)=>t.m.fvc+t.m.fev1>p.m.fvc+p.m.fev1?t:p);
   return {fvc,fev1,ratio:100*fev1/fvc,pef,fef:bt.m.fef2575,n:a.length};}
-function repro(phase){const a=accOf(phase);if(a.length<2)return null;const top=k=>a.map(t=>t.m[k]).sort((x,y)=>y-x),f=top('fvc'),e=top('fev1'),lim=f[0]<=1?.1:.15;
-  const df=f[0]-f[1],de=e[0]-e[1];return {df,de,ok:df<=lim&&de<=lim,lim};}
+function repro(phase){const a=accOf(phase);if(a.length<2)return null;const top=k=>a.map(t=>t.m[k]).sort((x,y)=>y-x),f=top('fvc'),e=top('fev1'),lim=v=>S.age<=6?Math.max(.10,.1*v):.15;
+  const df=f[0]-f[1],de=e[0]-e[1];return {df,de,ok:df<=lim(f[0])&&de<=lim(e[0]),limF:lim(f[0]),limE:lim(e[0])};}
+function complete(phase){return accOf(phase).length>=3&&repro(phase).ok;}
+function response(B,Q,P){
+  const change=k=>100*(Q[k]-B[k])/P[k],sig=change('fev1')>10||change('fvc')>10;
+  const label=k=>{const d=Q[k]-B[k];return (d>=0?'+':'')+fmt(d*1000,0)+' mL ('+fmt(change(k),2)+'% do previsto)';};
+  return `VEF₁ ${label('fev1')} e CVF ${label('fvc')}. <b>${sig?'Resposta significativa':'Sem resposta significativa'}</b> (critério adaptado de ERS/ATS 2022, aumento &gt; 10% do previsto no VEF₁ ou na CVF).${complete('pre')&&complete('post')?'':' Resultado provisório.'}`;
+}
 function updateRelations(){const L=S.trials.filter(t=>t.phase===S.phase),t=L[L.length-1],P=P0();
-  if(!t){['fRatio','fFef','fPef','fBd'].forEach(id=>$(id).textContent='Realize uma manobra para ver os valores.');}
+  if(!t||!t.accept){['fRatio','fFef','fPef','fBd'].forEach(id=>$(id).textContent='Realize uma manobra aceitável para ver os valores.');}
   else{const m=t.m;
     $('fRatio').innerHTML=`${fmt(m.fev1)} ÷ ${fmt(m.fvc)} × 100 = <b>${fmt(m.ratio,1)}%</b> (limite inferior ${fmt(P.lln.ratio,1)}%) → ${m.ratio<P.lln.ratio?'abaixo do limite: padrão obstrutivo':'dentro do esperado'}.`;
     $('fFef').innerHTML=`0,5 × ${fmt(m.fvc)} ÷ (${fmt(m.t75-m.t0)} − ${fmt(m.t25-m.t0)}) = <b>${fmt(m.fef2575)} L/s</b> (previsto ${fmt(P.fef)}).`;
     $('fPef').innerHTML=`Pico de <b>${fmt(m.pef,1)} L/s</b> aos ${fmt((m.tpef-m.t0)*1000,0)} ms (previsto ${fmt(P.pef,1)}).`;}
   const B=best('pre'),Q=best('post');
-  if(B&&Q){const dF=Q.fev1-B.fev1,pF=100*dF/B.fev1;$('fBd').innerHTML=`${fmt(Q.fev1)} − ${fmt(B.fev1)} = <b>${dF>=0?'+':''}${fmt(dF*1000,0)} mL (${pF>=0?'+':''}${fmt(pF,0)}%)</b> → resposta ${dF>=.2&&pF>=12?'significativa (≥ 12% e ≥ 200 mL)':'não significativa'}.`;}
+  if(B&&Q)$('fBd').innerHTML=response(B,Q,P);
   else $('fBd').textContent=B?'Administre o broncodilatador e repita as manobras para calcular a variação.':'Faça as manobras pré-broncodilatador primeiro.';}
 function renderResults(){updateRelations();
   const tr=S.trials;$('trialCount').textContent=tr.length+(tr.length===1?' manobra':' manobras');
   $('trials').innerHTML=tr.length?tr.map((t,i)=>`<div class="trial ${t.accept?'ok':'no'}"><b>Manobra ${i+1}</b> · ${t.phase==='post'?'pós-BD':'pré-BD'}<br>CVF ${fmt(t.m.fvc)} L · VEF₁ ${fmt(t.m.fev1)} L<br>${t.accept?'<span style="color:#1f6b4a;font-weight:700">Aceitável</span>':'<span style="color:#b3261e;font-weight:700">Não aceitável</span>: '+t.reasons.join('; ')}</div>`).join(''):'<p class="muted">Nenhuma manobra realizada ainda.</p>';
   const ph=S.phase==='post'?'post':'pre',r=repro(ph),a=accOf(ph);
-  $('repro').textContent=!tr.length?'':a.length<2?`São necessárias ao menos 3 manobras aceitáveis, duas reprodutíveis (${a.length} aceitável${a.length===1?'':'is'} nesta fase).`:`Reprodutibilidade: diferença de ${fmt(r.df*1000,0)} mL na CVF e ${fmt(r.de*1000,0)} mL no VEF₁ entre as duas maiores — ${r.ok?'reprodutível ✓':'acima de '+fmt(r.lim*1000,0)+' mL ✗'}.${a.length<3?' Faltam manobras aceitáveis para completar o exame (mínimo 3).':''}`;
+  $('repro').textContent=!tr.length?'':a.length<2?`São necessárias ao menos 3 manobras aceitáveis, duas reprodutíveis (${a.length} ${a.length===1?'aceitável':'aceitáveis'} nesta fase).`:`Reprodutibilidade: diferença de ${fmt(r.df*1000,0)} mL na CVF e ${fmt(r.de*1000,0)} mL no VEF₁ entre as duas maiores — ${r.ok?'reprodutível ✓':'acima dos limites de '+fmt(r.limF*1000,0)+' mL (CVF) ou '+fmt(r.limE*1000,0)+' mL (VEF₁) ✗'}.${a.length<3?' Faltam manobras aceitáveis para completar o exame (mínimo 3).':''}`;
   const P=P0(),B=best('pre'),Q=best('post');
   if(!B){$('summary').innerHTML='';$('verdict').innerHTML='';return;}
-  const head=`<thead><tr><th>Parâmetro</th><th>Previsto</th><th>Limite inf.</th><th>Pré-BD</th><th>% prev.</th>${Q?'<th>Pós-BD</th><th>% prev.</th><th>Variação</th>':''}</tr></thead>`;
+  const head=`<thead><tr><th>Parâmetro</th><th>Previsto</th><th>Limite inf.</th><th>Pré-BD</th><th>% prev.</th>${Q?'<th>Pós-BD</th><th>% prev.</th><th>Variação (% do previsto)</th>':''}</tr></thead>`;
   const body=rows.map(([k,lb,d])=>{const v=B[k],low=v<P.lln[k];let post='';
-    if(Q){const q=Q[k],dl=q-v,dp=100*dl/v;post=`<td class="${q<P.lln[k]?'low':'ok'}">${fmt(q,d)}</td><td>${fmt(100*q/P[k],0)}%</td><td>${dl>=0?'+':''}${fmt(k==='ratio'?dl:dl*(k==='fvc'||k==='fev1'?1000:1),k==='ratio'?1:(k==='fvc'||k==='fev1'?0:d))}${k==='fvc'||k==='fev1'?' mL':''}${k==='ratio'?' pp':''} (${dp>=0?'+':''}${fmt(dp,0)}%)</td>`;}
+    if(Q){const q=Q[k],dl=q-v,dp=100*dl/P[k];post=`<td class="${q<P.lln[k]?'low':'ok'}">${fmt(q,d)}</td><td>${fmt(100*q/P[k],0)}%</td><td>${dl>=0?'+':''}${fmt(k==='ratio'?dl:dl*(k==='fvc'||k==='fev1'?1000:1),k==='ratio'?1:(k==='fvc'||k==='fev1'?0:d))}${k==='fvc'||k==='fev1'?' mL':''}${k==='ratio'?' pp':''} (${dp>=0?'+':''}${fmt(dp,2)}%)</td>`;}
     return `<tr><td><span class="dot" style="background:${V[k]}"></span>${lb}</td><td>${fmt(P[k],d)}</td><td>${fmt(P.lln[k],d)}</td><td class="${low?'low':'ok'}">${fmt(v,d)}</td><td>${fmt(100*v/P[k],0)}%</td>${post}</tr>`;}).join('');
   $('summary').innerHTML=head+'<tbody>'+body+'</tbody>';
   // interpretação (valores pré-BD)
@@ -487,34 +497,41 @@ function renderResults(){updateRelations();
   else if(!ratioLow&&fvcLow)pattern='Padrão sugestivo de restrição: CVF reduzida com relação VEF₁/CVF preservada. Para confirmar, é preciso medir a capacidade pulmonar total (pletismografia ou diluição de gases). Uma CVF baixa também pode resultar de esforço ou expiração insuficientes.';
   else if(ratioLow&&!fvcLow)pattern='Distúrbio ventilatório obstrutivo: relação VEF₁/CVF abaixo do limite inferior da normalidade.';
   else pattern='Obstrução com CVF reduzida: pode representar aprisionamento de ar ou distúrbio misto. Confirmar com a capacidade pulmonar total.';
-  if(ratioLow||fvcLow)sev=` Gravidade pelo VEF₁ (${fmt(pf,0)}% do previsto): ${pf>=70?'leve':pf>=60?'moderada':pf>=50?'moderadamente grave':pf>=35?'grave':'muito grave'} (critério ATS/ERS 2005).`;
-  let bdTxt='';
-  if(Q){const dF=Q.fev1-B.fev1,dC=Q.fvc-B.fvc,pF=100*dF/B.fev1,pC=100*dC/B.fvc,sig=(dF>=.2&&pF>=12)||(dC>=.2&&pC>=12);
-    bdTxt=`<br><br><b>Prova broncodilatadora:</b> VEF₁ ${dF>=0?'+':''}${fmt(dF*1000,0)} mL (${pF>=0?'+':''}${fmt(pF,0)}%) e CVF ${dC>=0?'+':''}${fmt(dC*1000,0)} mL (${pC>=0?'+':''}${fmt(pC,0)}%). ${sig?'Resposta significativa (aumento ≥ 12% e ≥ 200 mL).':'Sem resposta significativa pelo critério de aumento ≥ 12% e ≥ 200 mL.'}`;}
-  const ok=a.length>=3&&(r&&r.ok);
+  if(ratioLow||fvcLow)sev=` VEF₁ de ${fmt(pf,0)}% do previsto. A gravidade por escore z não é calculada.`;
+  const bdTxt=Q?'<br><br><b>Prova broncodilatadora:</b> '+response(B,Q,P):'';
+  const ok=complete('pre')&&(S.phase==='pre'||complete('post'));
   $('verdict').innerHTML=`<div class="verdict${ratioLow||fvcLow?' alert':''}"><h3>Interpretação (modelo didático)</h3>${pattern}${sev}${bdTxt}<br><br><span style="color:#647b91;font-size:.84rem">${ok?'Exame com qualidade adequada (3 manobras aceitáveis e reprodutíveis).':'Exame ainda sem os critérios completos de qualidade: a interpretação é provisória.'} A interpretação real depende do quadro clínico e de outros exames.</span></div>`;
 }
 function setFill(el){el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');}
+// Faixas didáticas de entrada para evitar combinações incompatíveis com o modelo.
+function syncHeight(){
+  const lo=Math.min(S.sex==='M'?152:137,85+5*(S.age-3));
+  const hi=S.age<=12?Math.min(176,116+7*(S.age-3)):Math.min(S.sex==='M'?192:182,176+3*(S.age-12));
+  const h=$('height'),labels=h.nextElementSibling.children;
+  h.min=lo;h.max=hi;labels[0].textContent=lo+' cm';labels[1].textContent=hi+' cm';
+  S.h=clamp(S.h,lo,hi);
+}
 function updatePatientUI(){
+  syncHeight();
   document.querySelectorAll('[data-sex]').forEach(b=>{const on=b.dataset.sex===S.sex;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   const gr=grpOf(S.age);document.querySelectorAll('[data-grp]').forEach(b=>{const on=b.dataset.grp===gr;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   $('age').value=S.age;$('height').value=S.h;$('obs').value=Math.round(S.obs*100);$('res').value=Math.round(S.res*100);$('eff').value=Math.round(S.eff*100);$('bd').value=Math.round(S.bd*100);
   document.querySelectorAll('input[type=range]').forEach(setFill);
   $('ageV').textContent=S.age+' anos';$('heightV').textContent=S.h+' cm';$('obsV').textContent=Math.round(S.obs*100)+'%';$('resV').textContent=Math.round(S.res*100)+'%';$('effV').textContent=Math.round(S.eff*100)+'%';$('bdV').textContent=Math.round(S.bd*100)+'%';
   let hint=GRP[gr]+'.';
-  if(S.age<=12){if(S.h<85||S.h>176)hint+=` Altura fora da faixa do estudo infantil (85–176 cm): o previsto usa o limite da faixa.`;}
-  else if(S.age<20)hint+=' Entre 13 e 19 anos o previsto é uma transição entre as equações infantil e adulta.';
-  else{const lim=S.sex==='M'?[152,192]:[137,182];if(S.h<lim[0]||S.h>lim[1])hint+=` Altura fora da faixa do estudo de referência (${lim[0]}–${lim[1]} cm): os valores previstos são extrapolados.`;if(S.age>90)hint+=' Idade acima de 90 anos, limite do estudo de referência: os valores previstos são extrapolados.';}
-  $('rangeHint').textContent=hint;
+  if(S.age>12&&S.age<20)hint+=' Entre 13 e 19 anos o previsto é uma transição entre as equações infantil e adulta.';
+  else if(S.sex==='M'&&S.age>=20&&S.age<26)hint+=' Os valores masculinos de 20 a 25 anos são extrapolados.';
+  $('rangeHint').textContent=hint+' A faixa de altura do simulador se ajusta à idade.';
   const pr=profiles.find(p=>p.id===S.profile);$('profileSummary').textContent=pr?pr.t:'Personalizado';$('profileInfo').textContent=pr?pr.info:'Paciente personalizado: combine idade, obstrução, restrição e esforço para investigar o efeito de cada um nas curvas.';
   document.querySelectorAll('#profileButtons button').forEach(b=>{const on=b.dataset.p===S.profile;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   $('phaseBadge').textContent=S.phase==='post'?'Pós-broncodilatador':'Pré-broncodilatador';
 }
+const countPhase=()=>S.trials.filter(t=>t.phase===S.phase).length;
 function updateButtons(){
   const finished=S.cur&&S.tCur>=S.cur.tl.total-1e-6,mid=S.cur&&!finished&&!S.running;
   $('btnStart').textContent=S.running?'Em andamento…':mid?'▶ Continuar':S.cur?'▶ Nova manobra':'▶ Realizar manobra';
-  $('btnStart').disabled=S.running||(S.trials.length>=8&&!mid);$('btnPause').disabled=!S.running;$('btnAuto').disabled=S.running||S.trials.length>5;
-  $('btnBD').disabled=S.phase==='post'||S.running||!S.trials.length;$('btnBD').textContent=S.phase==='post'?'Broncodilatador administrado':'Administrar broncodilatador';
+  $('btnStart').disabled=S.running||(countPhase()>=8&&!mid);$('btnPause').disabled=!S.running;$('btnAuto').disabled=S.running||countPhase()>5;
+  $('btnBD').disabled=S.phase==='post'||S.running||!best('pre');$('btnBD').textContent=S.phase==='post'?'Broncodilatador administrado':'Administrar broncodilatador';
   $('mobilePlayToggle').textContent=S.running?'⏸ Pausar':mid?'▶ Continuar':'▶ Manobra';
   document.querySelectorAll('[data-speed]').forEach(b=>{const on=Number(b.dataset.speed)===S.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
 }
@@ -529,15 +546,15 @@ function reserveAll(){const P=P0();
   rows.forEach(([k,lb,d])=>reserve($('ms_'+k),['<span>Previsto: 99,99</span><span>LLN: 99,99</span>','<span>999% do previsto</span><span>Previsto: 99,99</span><b>abaixo do LLN</b>']));
   reserve($('sPhase'),PH);
   reserve($('profileInfo'),profiles.map(p=>p.info).concat(['Paciente personalizado: combine idade, obstrução, restrição e esforço para investigar o efeito de cada um nas curvas.']));
-  reserve($('rangeHint'),[GRP.adulto+'. Altura fora da faixa do estudo de referência (152–192 cm): os valores previstos são extrapolados. Idade acima de 90 anos, limite do estudo de referência: os valores previstos são extrapolados.',GRP.crianca+'. Altura fora da faixa do estudo infantil (85–176 cm): o previsto usa o limite da faixa.']);}
+  reserve($('rangeHint'),[GRP.adolescente+'. Entre 13 e 19 anos o previsto é uma transição entre as equações infantil e adulta. A faixa de altura do simulador se ajusta à idade.']);}
 function drawAll(){drawStrip();drawVT();drawFV();keep();}
 function refresh(){updatePatientUI();updateButtons();updateStages();updateSensors();updateCapture();renderResults();drawAll();}
 /* ===== Ações ===== */
 function sigKey(){return `${S.sex}|${S.age}|${S.h}|${S.obs}|${S.res}`;}
 let lastSig=sigKey();
-function patientChanged(){const k=sigKey();if(k===lastSig)return;lastSig=k;S.auto=0;S.trials=[];S.cur=null;S.running=false;S.tCur=0;S.phase='pre';}
+function patientChanged(){syncHeight();const k=sigKey();if(k===lastSig)return;lastSig=k;S.auto=0;S.trials=[];S.cur=null;S.running=false;S.tCur=0;S.phase='pre';}
 function startTrial(){if(S.running)return;const mid=S.cur&&S.tCur<S.cur.tl.total-1e-6;
-  if(mid){S.running=true;}else{if(S.trials.length>=8)return;S.cur=buildTrial();S.tCur=0;S.running=true;}
+  if(mid){S.running=true;}else{if(countPhase()>=8)return;S.cur=buildTrial();S.tCur=0;S.running=true;}
   updateButtons();}
 function finishTrial(){const c=S.cur;if(!c||S.trials.includes(c))return;decimate(c);S.trials.push(c);renderResults();updateButtons();}
 $('btnStart').addEventListener('click',startTrial);
@@ -545,7 +562,7 @@ $('btnAuto').addEventListener('click',()=>{if(S.running)return;S.auto=3;startTri
 $('btnPause').addEventListener('click',()=>{S.auto=0;S.running=false;updateButtons();});
 $('mobilePlayToggle').addEventListener('click',()=>{if(S.running){S.running=false;updateButtons();}else startTrial();});
 $('btnReset').addEventListener('click',()=>{S.auto=0;S.trials=[];S.cur=null;S.running=false;S.tCur=0;S.phase='pre';refresh();});
-$('btnBD').addEventListener('click',()=>{if(!S.trials.length)return;S.auto=0;S.phase='post';S.cur=null;S.tCur=0;S.running=false;refresh();});
+$('btnBD').addEventListener('click',()=>{if(!best('pre'))return;S.auto=0;S.phase='post';S.cur=null;S.tCur=0;S.running=false;refresh();});
 document.querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{S.speed=Number(b.dataset.speed);updateButtons();}));
 $('showPred').addEventListener('change',e=>{S.showPred=e.target.checked;drawAll();});
 document.querySelectorAll('[data-sex]').forEach(b=>b.addEventListener('click',()=>{S.sex=b.dataset.sex;S.profile='custom';patientChanged();refresh();}));

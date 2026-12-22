@@ -292,7 +292,7 @@
     <div class="card colorized" id="mvCard">
       <div class="card-title">Potencial de membrana</div>
       <div class="phase" id="mvText">-70 mV
-        <small>Limiar clássico em torno de -55 mV.</small>
+        <small>Limiar deste exemplo em torno de −55 mV.</small>
       </div>
     </div>
     <div class="card colorized" id="flowCard">
@@ -319,8 +319,8 @@
     <b>Repolarização:</b> saída predominante de <span class="ion-k">K⁺</span>.
     <b>Hiperpolarização:</b> canais de <span class="ion-k">K⁺</span> ainda permanecem abertos por algum tempo e fecham lentamente (pós-hiperpolarização, cerca de −85 mV).
     <b>Inativação:</b> no pico, o portão h fecha os canais de <span class="ion-na">Na⁺</span>; eles só se recuperam com a repolarização (períodos refratários absoluto e relativo).
-    <b>Mielina:</b> os fluxos iônicos ocorrem apenas nos nodos de Ranvier; sob a bainha a corrente é local, e o impulso “salta” de nodo em nodo (condução saltatória).
-    <b>Escala temporal esquemática:</b> fase ascendente de ~0,5 ms, repolarização de ~1–1,5 ms e pós-hiperpolarização de alguns milissegundos.
+    <b>Mielina:</b> a corrente local percorre o axônio sob a bainha. Os canais de Na⁺ se concentram nos nodos de Ranvier, onde o impulso é regenerado (condução saltatória).
+    <b>Escala temporal esquemática:</b> fase ascendente de ~0,5 ms, repolarização de ~1–1,5 ms e pós-hiperpolarização de alguns milissegundos. Os valores e períodos refratários são ilustrativos. A duração e a amplitude variam entre células.
     <span class="pill">potencial de ação</span><span class="pill">neurônio</span><span class="pill">membrana excitável</span>
 
     <div class="signature">© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</div>
@@ -446,11 +446,11 @@ function drawNeuronAnatomy(c,showLabels){drawMotorNeuronAnatomy(c,showLabels);}
   const T = Object.freeze({ stim:70, thr:125, peak:160, repol:265, trough:370, end:460 });
   const phases = [
     { name:"Repouso", start:0, end:T.stim, desc:"Membrana em torno de -70 mV.", color:"#6b7280", flow:"Sem fluxo predominante", flowDesc:"Correntes de vazamento em equilíbrio; a Na+/K+-ATPase mantém os gradientes." },
-    { name:"Limiar", start:T.stim+1, end:T.thr, desc:"O estímulo despolariza a membrana até cerca de -55 mV.", color:"#d97706", flow:"Entrada inicial de Na+", flowDesc:"Os primeiros canais rápidos de Na+ começam a abrir à medida que a membrana se aproxima do limiar." },
-    { name:"Despolarização", start:T.thr+1, end:T.peak, desc:"Fase ascendente rápida (~0,5 ms) por entrada de Na+.", color:"#70bcff", flow:"Entrada de Na+", flowDesc:"Abertura regenerativa dos canais de Na+; no pico eles inativam (portão h)." },
-    { name:"Repolarização", start:T.peak+1, end:T.repol, desc:"Saída predominante de K+.", color:"#ff8990", flow:"Saída de K+", flowDesc:"Canais de Na+ inativados (portão h) e canais de K+ abertos." },
-    { name:"Hiperpolarização", start:T.repol+1, end:T.trough, desc:"Canais de K+ ainda abertos; o potencial chega a cerca de -85 mV.", color:"#7c3aed", flow:"Saída residual de K+", flowDesc:"Os canais de K+ fecham lentamente e aproximam o potencial do equilíbrio do K+." },
-    { name:"Retorno ao repouso", start:T.trough+1, end:T.end, desc:"Volta gradual ao potencial basal.", color:"#059669", flow:"Canais de K+ fechados", flowDesc:"Os canais de vazamento restabelecem -70 mV; a Na+/K+-ATPase mantém os gradientes." }
+    { name:"Limiar", start:T.stim, end:T.thr, desc:"O estímulo despolariza a membrana até cerca de -55 mV.", color:"#d97706", flow:"Entrada inicial de Na+", flowDesc:"Os primeiros canais rápidos de Na+ começam a abrir à medida que a membrana se aproxima do limiar." },
+    { name:"Despolarização", start:T.thr, end:T.peak, desc:"Fase ascendente rápida (~0,5 ms) por entrada de Na+.", color:"#70bcff", flow:"Entrada de Na+", flowDesc:"Os canais de Na+ abrem e começam a inativar antes do pico." },
+    { name:"Repolarização", start:T.peak, end:T.repol, desc:"Saída predominante de K+.", color:"#ff8990", flow:"Saída de K+", flowDesc:"Canais de Na+ inativados (portão h) e canais de K+ abertos." },
+    { name:"Hiperpolarização", start:T.repol, end:T.trough, desc:"Canais de K+ ainda abertos; o potencial chega a cerca de -85 mV.", color:"#7c3aed", flow:"Saída residual de K+", flowDesc:"A condutância elevada ao K+ aproxima o potencial do equilíbrio desse íon. Os canais fecham aos poucos." },
+    { name:"Retorno ao repouso", start:T.trough, end:T.end, desc:"Volta gradual ao potencial basal.", color:"#059669", flow:"Retorno da condutância basal", flowDesc:"A corrente de K+ diminui e o potencial retorna a −70 mV. A bomba Na+/K+-ATPase mantém os gradientes." }
   ];
   const pauseFrames = phases.map(p => p.end);
   // Nodos de Ranvier desenhados no axônio (x), do segmento inicial aos terminais.
@@ -511,7 +511,8 @@ function drawNeuronAnatomy(c,showLabels){drawMotorNeuronAnatomy(c,showLabels);}
     if (f <= 140) return 0.08;
     if (f <= 175) return 0.08 + 0.92 * ease((f - 140) / 35);
     if (f <= T.repol) return 1;
-    if (f <= T.trough) return 1 - 0.92 * ease((f - T.repol) / (T.trough - T.repol));
+    if (f <= T.trough) return 1 - 0.68 * ease((f - T.repol) / (T.trough - T.repol));
+    if (f <= T.end) return 0.32 - 0.24 * ease((f - T.trough) / (T.end - T.trough));
     return 0.08;
   }
   function kState(f){
@@ -522,7 +523,7 @@ function drawNeuronAnatomy(c,showLabels){drawMotorNeuronAnatomy(c,showLabels);}
   }
 
   function getPhase(f){
-    return phases.find(p => f >= p.start && f <= p.end) || phases[phases.length - 1];
+    return phases.find(p => f <= p.end) || phases[phases.length - 1];
   }
 
   function mvToY(mv){ return baseY - ((mv + 100) * 2.65); }
@@ -542,8 +543,13 @@ function drawNeuronAnatomy(c,showLabels){drawMotorNeuronAnatomy(c,showLabels);}
     semanticLead(phaseText,p.name);
     phaseDesc.textContent = p.desc;
     semanticLead(mvText,formatMV(mv));
-    semanticLead(flowText,p.flow);
-    flowDesc.textContent = p.flowDesc;
+    if(frame===T.peak){
+      semanticLead(flowText,"Na⁺ inativado e K⁺ em abertura");
+      flowDesc.textContent = "No pico, a entrada de Na⁺ diminui. A saída de K⁺ passa a predominar na repolarização.";
+    } else {
+      semanticLead(flowText,p.flow);
+      flowDesc.textContent = p.flowDesc;
+    }
     setCardsColor(p.color);
 
     modeBadge.textContent = stepModeToggle.checked
@@ -862,8 +868,8 @@ graphCanvas.getContext('2d').fillStyle='#0d2030';graphCanvas.getContext('2d').fi
     // Períodos refratários: absoluto (Na⁺ ativado ou inativado) e relativo (recuperação + K⁺ ainda aberto).
     if (labelsToggle.checked){
       const fx = f => x0 + (f / TOTAL) * xW;
-      const arpEnd = T.repol; // recuperação do portão h começa com a repolarização completa
-      [[T.thr, arpEnd, "#ffb86b", "Refratário absoluto"], [arpEnd, T.trough, "#b69aff", "Refratário relativo"]].forEach(([a, b, color, text]) => {
+      const arpEnd = T.repol; // fronteira esquemática, sem medir a resposta a novo estímulo
+      [[T.thr, arpEnd, "#ffb86b", "Refratário absoluto"], [arpEnd, T.end, "#b69aff", "Refratário relativo"]].forEach(([a, b, color, text]) => {
         gctx.fillStyle = color + "55"; gctx.fillRect(fx(a), 62, fx(b) - fx(a), 7);
         gctx.fillStyle = color; gctx.font = "bold 11px Arial"; gctx.fillText(text, fx(a) + 2, 57);
       });

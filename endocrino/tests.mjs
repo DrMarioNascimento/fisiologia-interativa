@@ -17,9 +17,9 @@ test('Sheehan e haste preservam padrões centrais aos 30 e 90 dias',()=>{for(con
 test('Hashimoto não encosta no teto antigo de TSH e mantém padrão primário',()=>{const c=SCENARIOS.find(s=>s.id==='hashimoto'),p={...DEFAULT_PARAMS,...c.params};let s={...BASELINE_STATE,...c.statePatch},peak=0;for(let i=0;i<180;i++){s=advance(s,p,.5);const l=computeLabs(s,p);peak=Math.max(peak,l.tsh);assert.ok(leaves(s).every(Number.isFinite));if(i>=59)assert.equal(interpret('tireoide',l,p).title,'Hipotireoidismo primário');}assert.ok(peak<159);});
 test('Todos os cenários permanecem finitos e não negativos por 90 dias',()=>{for(const c of SCENARIOS){const {state,l}=run(c.id,90);assert.ok(leaves(state).every(x=>Number.isFinite(x)&&x>=0),c.id);assert.ok(Object.values(l).every(Number.isFinite),c.id);}});
 test('Troca de cenário limpa tempo/histórico e restaurar alcança todos os eixos',()=>{
- const elements=new Map();const document={getElementById(id){if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',value:'',hidden:false,querySelector(selector){assert.ok(this.innerHTML.includes(selector.replaceAll('[','').replaceAll(']','')));return {focus(){}};}});return elements.get(id);}};
+ const elements=new Map();const document={getElementById(id){if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',value:'',hidden:false,setAttribute(k,v){this[k]=v;},querySelector(selector){assert.ok(this.innerHTML.includes(selector.replaceAll('[','').replaceAll(']','')));return {focus(){}};}});return elements.get(id);}};
  const source=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8').replace(/^import .*$/gm,'');
- const env={MODEL_VERSION,signalStyle,signalSVG,AXES,PARAM_DEFS,formatParam,BASELINE_STATE,DEFAULT_PARAMS,advance,waterLimitReached,computeLabs,BASELINE_LABS,LAB_DEFS,formatLab,labStatus,SCENARIOS,interpret,document,setInterval:()=>0};
+ const env={window:{},MODEL_VERSION,signalStyle,signalSVG,AXES,PARAM_DEFS,formatParam,BASELINE_STATE,DEFAULT_PARAMS,advance,waterLimitReached,computeLabs,BASELINE_LABS,LAB_DEFS,formatLab,labStatus,SCENARIOS,interpret,document,setInterval:()=>0};
  const evaluate=new Function(...Object.keys(env),source+'\nreturn {snapshot:()=>({state,params,history,running,scenarioId,axis})};');
  const ui=evaluate(...Object.values(env));const el=id=>document.getElementById(id);
  el('scenario').value='cushing-exo';el('scenario').onchange();for(let i=0;i<30;i++)el('step').onclick();
@@ -67,9 +67,9 @@ test('Navegação separa anatomia de temas e preserva experimento entre vias',()
 
 function interfaceHarness(){
  const elements=new Map();let interval,blob,downloaded=false;
- const document={getElementById(id){if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',value:'',hidden:false,querySelector(selector){assert.ok(this.innerHTML.includes(selector.replaceAll('[','').replaceAll(']','')));return {focus(){}};}});return elements.get(id);},createElement(){return {click(){downloaded=true;}};}};
+ const document={getElementById(id){if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',value:'',hidden:false,setAttribute(k,v){this[k]=v;},querySelector(selector){assert.ok(this.innerHTML.includes(selector.replaceAll('[','').replaceAll(']','')));return {focus(){}};}});return elements.get(id);},createElement(){return {click(){downloaded=true;}};}};
  const source=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8').replace(/^import .*$/gm,'');
- const env={MODEL_VERSION,signalStyle,signalSVG,AXES,PARAM_DEFS,formatParam,BASELINE_STATE,DEFAULT_PARAMS,advance,waterLimitReached,computeLabs,BASELINE_LABS,LAB_DEFS,formatLab,labStatus,SCENARIOS,interpret,document,setInterval:fn=>{interval=fn;},setTimeout:()=>0,URL:{createObjectURL(b){blob=b;return 'blob:teste';},revokeObjectURL(){}}};
+ const env={window:{},MODEL_VERSION,signalStyle,signalSVG,AXES,PARAM_DEFS,formatParam,BASELINE_STATE,DEFAULT_PARAMS,advance,waterLimitReached,computeLabs,BASELINE_LABS,LAB_DEFS,formatLab,labStatus,SCENARIOS,interpret,document,setInterval:fn=>{interval=fn;},setTimeout:()=>0,URL:{createObjectURL(b){blob=b;return 'blob:teste';},revokeObjectURL(){}}};
  const ui=new Function(...Object.keys(env),source+'\nreturn {snapshot:()=>({state,params,history,running,scenarioId,axis})};')(...Object.values(env));
  const el=id=>document.getElementById(id);const axis=id=>el('tabs').onclick({target:{closest:()=>({dataset:{axis:id}})}});
  const input=(key,value)=>el('sliders').oninput({target:{dataset:{param:key},value:String(value),setAttribute(){}}});
@@ -93,3 +93,15 @@ test('Sinais visuais variam com hormônios e distinguem inibição e alvos paral
  h.axis('ocitocina');assert.match(h.el('diagram').innerHTML,/Alvos em paralelo/);assert.match(h.el('diagram').innerHTML,/0% de estímulo/);h.input('labor',1);assert.match(h.el('diagram').innerHTML,/100% de estímulo/);
 });
 
+
+test('Os dois painéis usam os mesmos estímulos tireoidianos nos cenários pareados',async()=>{
+ const {scenarios}=await import('./thyroid-scenarios.js');
+ const {scenarioState,advance:isolado}=await import('./thyroid-model.js');
+ for(const [id,other] of [['normal','normal'],['hashimoto','hashimoto'],['central','central'],['graves','graves'],['levo-excesso','excess']]){
+   const sc=scenarios[other];
+   assert.deepEqual(SCENARIOS.find(s=>s.id===id).params,sc.params);
+   const a=run(id,21).state, b=isolado(scenarioState(sc),sc.params,21);
+   // Os outros eixos podem alterar o resultado. Tolerância em pontos percentuais do basal.
+   for(const key of ['tsh','t4','t3'])assert.ok(100*Math.abs(a[key]-b[key])<5,id+' '+key);
+ }
+});

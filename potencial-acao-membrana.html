@@ -229,7 +229,7 @@ canvas{border-radius:16px;border:1px solid #d7e1ec;box-shadow:inset 0 1px 0 rgba
     <label><input id="loopToggle" type="checkbox" checked> Loop contínuo</label>
     <label><input id="stepModeToggle" type="checkbox"> Executar por etapas</label>
     <label><input id="labelsToggle" type="checkbox" checked> Mostrar rótulos</label>
-    <label><input id="subthresholdToggle" type="checkbox"> Potencial sub-limiar</label>
+    <label><input id="subthresholdToggle" type="checkbox"> Potencial sublimiar</label>
   </div>
 
   <div class="controls" id="pharmControls" style="margin-top:6px">
@@ -267,7 +267,7 @@ canvas{border-radius:16px;border:1px solid #d7e1ec;box-shadow:inset 0 1px 0 rgba
   </div>
 
   <div class="legend">
-    <b>Como interpretar:</b> a cena à esquerda mostra a <b>bicamada lipídica</b> com proteínas integrais, canais e movimento iônico ao longo das <b>etapas didáticas sincronizadas</b>. O gráfico à direita acompanha o <b>potencial de membrana</b> em eixo fixo ao longo do tempo, com contraste reforçado para projeção em sala. Quando <b>Potencial sub-limiar</b> está ativo, o estímulo não alcança o limiar e o gráfico mostra uma despolarização local discreta, sem disparo do potencial de ação. Em <b>Tetrodotoxina (TTX - Baiacu)</b> e <b>Lidocaína</b>, os canais de <span class="ion-na">Na⁺</span> dependentes de voltagem são bloqueados: o estímulo ainda produz a mesma despolarização local passiva, mas sem a abertura regenerativa de <span class="ion-na">Na⁺</span> não há potencial de ação. <b>TEA (tetraetilamônio)</b> é um bloqueador experimental de canais de <span class="ion-k">K⁺</span> usado para estudar a repolarização da membrana. A saída de <span class="ion-k">K⁺</span> fica prejudicada e a repolarização torna-se mais lenta. O eixo usa tempo relativo: a velocidade controla apenas a reprodução. As aberturas dos canais são esquemáticas, sem calibração quantitativa. O limiar e o pico são eventos pontuais. A <b>hiperpolarização</b> corresponde à queda abaixo do repouso até o valor mínimo (−82 mV), enquanto a condutância ao <span class="ion-k">K⁺</span> segue elevada; a subida de volta a −70 mV, com o fechamento gradual desses canais, aparece como etapa separada (<b>Retorno</b>).
+    <b>Como interpretar:</b> a cena à esquerda mostra a <b>bicamada lipídica</b> com proteínas integrais, canais e movimento iônico ao longo das <b>etapas didáticas sincronizadas</b>. O gráfico à direita acompanha o <b>potencial de membrana</b> em eixo fixo ao longo do tempo, com contraste reforçado para projeção em sala. Quando <b>Potencial sublimiar</b> está ativo, o estímulo não alcança o limiar e o gráfico mostra uma despolarização local discreta, sem disparo do potencial de ação. Nas condições simuladas de <b>tetrodotoxina (TTX)</b> e <b>lidocaína</b>, os canais de <span class="ion-na">Na⁺</span> dependentes de voltagem são bloqueados: o estímulo ainda produz uma resposta local passiva, mas sem a abertura regenerativa de <span class="ion-na">Na⁺</span> não há potencial de ação. <b>TEA (tetraetilamônio)</b> é um bloqueador experimental de canais de <span class="ion-k">K⁺</span> usado para estudar a repolarização da membrana. A saída de <span class="ion-k">K⁺</span> diminui e a repolarização se prolonga. Os bloqueios são ilustrativos e dependem do tipo de canal, da concentração e do tecido. O eixo usa tempo relativo: a velocidade controla apenas a reprodução. As aberturas dos canais são esquemáticas, sem calibração quantitativa. O limiar e o pico são eventos pontuais. A <b>hiperpolarização</b> corresponde à queda abaixo do repouso até o valor mínimo (−82 mV), enquanto a condutância ao <span class="ion-k">K⁺</span> segue elevada; a subida de volta a −70 mV, com o fechamento gradual desses canais, aparece como etapa separada (<b>Retorno</b>).
     <span class="pill">eletrofisiologia</span>
     <span class="pill">potencial de ação</span>
     <span class="pill">membrana plasmática</span>
@@ -336,7 +336,7 @@ function isTEA(){ return pharmMode === 'tea'; }
   const GRAPH = Object.freeze({left:75, top:82, right:845, bottom:500});
   const timeToX = f => GRAPH.left + f / TOTAL * (GRAPH.right - GRAPH.left);
   const stage = (name, short, start, end, color, desc, event, eventDesc) => ({name, short, start, end, color, desc, event, eventDesc});
-  const restStage = stage('Repouso','Repouso',0,TIME.stimulus,'#70bcff','Membrana polarizada em torno de -70 mV.','Gradientes mantidos','Canais de vazamento e bomba Na⁺/K⁺ mantêm os gradientes.');
+  const restStage = stage('Repouso','Repouso',0,TIME.stimulus,'#70bcff','Membrana polarizada em torno de -70 mV.','Gradientes mantidos','A bomba Na⁺/K⁺ compensa os vazamentos e mantém os gradientes.');
   const actionStages = [
     restStage,
     stage('Estímulo inicial','Estímulo',TIME.stimulus,TIME.threshold,'#0ea5e9','Despolarização local até o limiar de -55 mV.','Entrada local de cargas','O estímulo aproxima a membrana do limiar.'),
@@ -351,7 +351,9 @@ function isTEA(){ return pharmMode === 'tea'; }
     stage('Resposta local','Resposta local',TIME.stimulus,228,'#0ea5e9','Despolarização sem potencial de ação.','Sem disparo','Não ocorre abertura regenerativa suficiente de canais de Na⁺.'),
     stage('Dissipação','Dissipação',228,TOTAL,'#a0b8c9','O potencial retorna passivamente ao repouso.','Retorno ao repouso','A resposta local se dissipa.')
   ];
-  const teaStages = [...actionStages.slice(0,4), stage('Repolarização prolongada','Repolarização prolongada',TIME.peak,TOTAL,'#b69aff','Retorno lento ao repouso, sem hiperpolarização neste modelo.','Saída reduzida de K⁺','O bloqueio de K⁺ prolonga a repolarização.')];
+  const teaStages = [...actionStages.slice(0,3),
+    {...actionStages[3],event:'Na⁺ inativado e K⁺ reduzido', eventDesc:'Com TEA, a menor corrente de saída de K⁺ prolonga o retorno ao repouso.'},
+    stage('Repolarização prolongada','Repolarização prolongada',TIME.peak,TOTAL,'#b69aff','Retorno lento ao repouso, sem hiperpolarização neste modelo.','Saída reduzida de K⁺','O bloqueio de K⁺ prolonga a repolarização.')];
 
   const sceneCanvas = document.getElementById('sceneCanvas');
   const graphCanvas = document.getElementById('graphCanvas');
@@ -452,11 +454,18 @@ function isTEA(){ return pharmMode === 'tea'; }
   function updateStatus(){
     const st = getStage(frame), vm = getVm(frame), polarity = vm >= 0 ? 'Interior positivo' : 'Interior negativo';
     semanticLead(phaseText,st.name);
-    phaseDesc.textContent = st.desc;
+    const localRise = st===localStages[1];
+    phaseDesc.textContent = localRise
+      ? isTTX() || isLido() ? 'O bloqueio de canais de Na⁺ impede a despolarização regenerativa nesta simulação.' : 'O estímulo sublimiar gera uma resposta local, sem atingir o limiar de disparo.'
+      : st.desc;
     semanticLead(valueText,`${Math.round(vm)} mV`);
-    valueDesc.textContent = `${polarity}; limiar didático em torno de -55 mV.`;
+    valueDesc.textContent = isTTX() || isLido()
+      ? `${polarity}. A linha de −55 mV indica o limiar de referência sem bloqueio.`
+      : `${polarity}. Limiar didático em torno de −55 mV.`;
     semanticLead(flowText,st.event);
-    flowDesc.textContent = st.eventDesc;
+    flowDesc.textContent = localRise && !isTTX() && !isLido()
+      ? 'A entrada local de cargas é pequena. Os canais de Na⁺ continuam disponíveis.'
+      : st.eventDesc;
     setCardsColor(st.color);
     const bits = [stepModeToggle.checked ? (stepAwaitPlay ? 'Modo: etapas (pausado)' : 'Modo: etapas') : 'Modo: contínuo', isLocal() ? 'Sem potencial de ação' : 'PA completo', 'Farmacologia: ' + ({normal:'Normal',ttx:'TTX',lido:'Lidocaína',tea:'TEA'})[pharmMode]];
     modeBadge.textContent = bits.join(' · ');

@@ -535,8 +535,8 @@ input[type=range]{appearance:none;width:100%;height:12px;min-width:0;background:
     <div id="isoResults" class="result-grid dashboard-cards hidden">
       <div class="metric-card metric-blue"><div class="metric-title">Torque pico</div><div id="isoTorquePeak" class="metric-value">0</div><div class="metric-sub">% do isométrico máx. · fase atual</div></div>
       <div class="metric-card metric-navy"><div class="metric-title">Torque médio</div><div id="isoTorqueMean" class="metric-value">0</div><div class="metric-sub">% do isométrico máx. · fase atual</div></div>
-      <div class="metric-card metric-green"><div class="metric-title">Potência pico</div><div id="isoPowerPeak" class="metric-value">0</div><div class="metric-sub">% da máx. concêntrica · fase atual</div></div>
-      <div class="metric-card metric-teal"><div class="metric-title">Potência média</div><div id="isoPowerMean" class="metric-value">0</div><div class="metric-sub">% da máx. concêntrica · fase atual</div></div>
+      <div class="metric-card metric-green"><div class="metric-title">Potência pico</div><div id="isoPowerPeak" class="metric-value">0</div><div class="metric-sub">% da máx. concêntrica · módulo</div></div>
+      <div class="metric-card metric-teal"><div class="metric-title">Potência média</div><div id="isoPowerMean" class="metric-value">0</div><div class="metric-sub">% da máx. concêntrica · módulo</div></div>
       <div class="metric-card metric-orange"><div class="metric-title">Velocidade imposta</div><div id="isoVelocityOut" class="metric-value">0</div><div class="metric-sub">°/s</div></div>
       <div class="metric-card metric-purple"><div class="metric-title">Amplitude</div><div id="isoAmpOut" class="metric-value">0</div><div class="metric-sub">°</div></div>
       <div class="metric-card metric-navy wide"><div class="metric-title">Ação muscular</div><div id="isoConditionType" class="metric-value">—</div><div class="metric-sub">conforme a direção do movimento e a ação do músculo</div></div>
@@ -763,12 +763,12 @@ function setMode(next){
     modeBadge.textContent='Modelo de Hill • Ajuste a carga e leia a velocidade no painel. Toque em “Iniciar” para ver o movimento.';
     eqMain.innerHTML='<span style="color:#2563eb;font-size:22px">(F + a)(v + b) = (F0 + a)b</span>';
     eqSub.textContent='No modelo de Hill, a velocidade não é imposta diretamente; é aquela em que a força muscular iguala a carga externa.';
-    interpretText.innerHTML='<b>Modelo de Hill:</b> a velocidade de contração não é controlada diretamente; ela é dada pela equação de Hill, (F + a)(v + b) = (F0 + a)b, com a/F0 ≈ 0,25 e b/Vmáx ≈ 0,25: a força cai de forma hiperbólica com a velocidade de encurtamento. <b>Potência:</b> força × velocidade é máxima perto de 30% da força isométrica e de 30% da velocidade máxima. <b>Excêntrica:</b> quando a carga supera a força isométrica, o músculo ativo alonga-se; a força sobe rapidamente com a velocidade de alongamento até um platô de cerca de 1,5–1,8 vez a força isométrica; acima disso a carga vence o músculo. <b>Ativação:</b> aumenta o componente ativo e eleva a força disponível. <b>Comprimento inicial:</b> modifica a sobreposição entre filamentos (curva em sino, com platô perto de 2,64–2,81 µm de sarcômero); acima do ótimo soma-se a força passiva, que cresce de forma exponencial. <b>Tendão:</b> sua rigidez altera quanto da deformação ocorre no componente elástico em série. <b>Sem ativação</b> não há contração: a carga apenas estira o músculo passivamente.';
+    interpretText.innerHTML='<b>Modelo de Hill:</b> a velocidade de contração não é controlada diretamente; ela é dada pela equação de Hill, (F + a)(v + b) = (F0 + a)b, com a/F0 ≈ 0,25 e b/Vmáx ≈ 0,25: a força cai de forma hiperbólica com a velocidade de encurtamento. <b>Potência:</b> força × velocidade é máxima perto de 30% da força isométrica e de 30% da velocidade máxima. <b>Excêntrica:</b> quando a carga supera a força isométrica, o músculo ativo alonga-se; a força sobe rapidamente com a velocidade de alongamento até um limite de 1,4 vez a força isométrica neste modelo de esforço voluntário. O ganho varia com o comprimento, a velocidade e a amplitude do alongamento; acima disso a carga vence o músculo. <b>Ativação:</b> aumenta o componente ativo e eleva a força disponível. <b>Comprimento inicial:</b> modifica a sobreposição entre filamentos (curva em sino, com platô perto de 2,64–2,81 µm de sarcômero); acima do ótimo soma-se a força passiva, que cresce de forma exponencial. <b>Tendão:</b> sua rigidez altera quanto da deformação ocorre no componente elástico em série. <b>Sem ativação</b> não há contração: a carga apenas estira o músculo passivamente.';
   }else{
     modeBadge.textContent='Modo atual: Isocinético — a velocidade é imposta e modifica torque e potência.';
     eqMain.innerHTML='<span style="color:#22c55e;font-size:22px">Potência = Torque × Velocidade</span>';
     eqSub.textContent='No modo isocinético, a velocidade é imposta pelo dinamômetro; o torque é a resposta do músculo.';
-    interpretText.innerHTML='<b>Modelo Isocinético:</b> o dinamômetro mantém a velocidade angular constante (faixa típica de 30 a 300 °/s) e sua resistência se acomoda ao esforço; o torque medido é a resposta do músculo: torque = ativação × F(ângulo) × F(v) × braço de momento. <b>Velocidade:</b> na fase concêntrica o torque cai com a velocidade (Hill); a potência (torque × velocidade) cresce enquanto a velocidade não passa de cerca de 30% da máxima. <b>Fase excêntrica:</b> o dinamômetro alonga o músculo ativo; o torque é maior que o concêntrico e varia pouco com a velocidade. <b>Tipo de ação:</b> depende da direção do movimento em relação à ação do músculo: flexão com os flexores ativos é concêntrica; extensão imposta com os flexores ativos é excêntrica; sem ativação o movimento é passivo e o torque muscular é nulo. <b>Ângulo:</b> o torque varia com o braço de momento e com o comprimento do músculo ao longo da amplitude.';
+    interpretText.innerHTML='<b>Modelo Isocinético:</b> o dinamômetro mantém a velocidade angular constante (faixa típica de 30 a 300 °/s) e sua resistência se acomoda ao esforço; o torque medido é a resposta do músculo: torque = ativação × F(ângulo) × F(v) × braço de momento. <b>Velocidade:</b> na fase concêntrica o torque cai com a velocidade (Hill); a potência (torque × velocidade) cresce enquanto a velocidade não passa de cerca de 30% da máxima. <b>Fase excêntrica:</b> o dinamômetro alonga o músculo ativo; o torque é maior que o concêntrico e varia pouco com a velocidade. <b>Tipo de ação:</b> depende da direção do movimento em relação à ação do músculo: flexão com os flexores ativos é concêntrica; extensão imposta com os flexores ativos é excêntrica; sem ativação o movimento é passivo e o torque ativo é nulo. Este protocolo isola o torque ativo. <b>Ângulo:</b> o torque varia com o braço de momento e com o comprimento do músculo ao longo da amplitude.';
   }
   interpretText.innerHTML=hillRich(interpretText.innerHTML);render();
 }
@@ -788,8 +788,8 @@ function tendonStretch(force, stiffness01){
   return clamp(force * 0.18 * compliance, 0, 0.22);
 }
 // Hill: (F + a)(v + b) = (F0 + a)b, com a/F0 = b/Vmáx = 0,25 (v em frações de Vmáx).
-// Excêntrica: a força sobe rapidamente até um platô de ≈ 1,8 F0.
-const K_HILL = 0.25, ECC_MAX = 1.8, ECC_K = 0.08, ISO_TOL = 0.03;
+// Excêntrica: a força sobe rapidamente até um limite ilustrativo de 1,4 F0 (Hahn, 2018, PMC6189274).
+const K_HILL = 0.25, ECC_MAX = 1.4, ECC_K = 0.08, ISO_TOL = 0.03;
 function fvConc(u){ u=clamp(u,0,1); return (1-u)/(1+u/K_HILL); }
 function fvEcc(u){ u=Math.max(0,u); return ECC_MAX-(ECC_MAX-1)/(1+u/ECC_K); }
 function fvSigned(u){ return u>=0 ? fvConc(u) : fvEcc(-u); }
@@ -807,20 +807,21 @@ function hillState(){
   const forceAt = u => drive*fvSigned(u) + fp;   // mesma relação usada no cálculo, na curva e no marcador
 
   let v = 0, type = 'Isométrica', recoil = false;
-  if(fp > 0.005 && fp >= load){
+  if(fp > load + 1e-8){
     // A tensão passiva já iguala ou supera a carga: não há encurtamento ativo, só recuo elástico passivo.
-    recoil = true; v = 0; type = 'Recuo elástico passivo (tensão passiva ≥ carga)';
+    recoil = true; v = 0; type = 'Tendência ao recuo elástico (tensão passiva > carga)';
   }else if(drive < 0.005){
-    if(load > fp + 0.01){ v = -1; type = 'Sem ativação: estiramento passivo'; }
+    if(load > fp + 1e-8){ v = 0; type = 'Sem ativação: estiramento passivo'; }
     else { v = 0; type = 'Sem ativação: repouso'; }
   }else{
     const ratio = (load - fp)/drive;
     if(ratio < 1-ISO_TOL){ v = hillSpeed(ratio); type = 'Concêntrica'; }
     else if(ratio <= 1+ISO_TOL){ v = 0; type = 'Isométrica'; }
-    else if(ratio < fvEcc(1)){ v = -eccSpeed(ratio); type = 'Excêntrica'; }
+    else if(ratio <= fvEcc(1)){ v = -eccSpeed(ratio); type = 'Excêntrica'; }
     else { v = -1; type = 'Excêntrica: carga acima da força excêntrica máxima'; }
   }
-  const total = recoil ? fp*100 : drive < 0.005 ? Math.min(load, fp)*100 : forceAt(v)*100;
+  const noSpeed = recoil || (drive < 0.005 && load > fp + 1e-8);
+  const total = recoil || drive < 0.005 ? fp*100 : forceAt(v)*100;
   const active = recoil ? 0 : Math.max(0, total - fp*100);
   const passive = fp*100;
   const iso = (drive + fp)*100;
@@ -829,7 +830,7 @@ function hillState(){
 
   return {
     activation:a, load:load*100, L, stiffness01, drive, fp, forceAt, iso,
-    active, passive, total, v, tendon, muscle, type
+    active, passive, total, v, tendon, muscle, type, noSpeed
   };
 }
 
@@ -909,18 +910,24 @@ function updateReadouts(){
     document.getElementById('hillTotalForce').innerHTML=`<span class="hill-number">${fmt1(s.total)}</span>`;
     document.getElementById('hillActiveForce').innerHTML=`<span class="hill-number">${fmt1(s.active)}</span>`;
     document.getElementById('hillPassiveForce').innerHTML=`<span class="hill-number">${fmt1(s.passive)}</span>`;
-    document.getElementById('hillVelocityOut').innerHTML=`<span class="hill-number">${fmt2(s.v)}</span>`;
+    document.getElementById('hillVelocityOut').innerHTML=`<span class="hill-number">${s.noSpeed ? "—" : fmt2(s.v)}</span>`;
     document.getElementById('hillMuscleLengthOut').innerHTML=`<span class="hill-number">${fmt2(s.muscle)}</span>`;
     document.getElementById('hillTendonLengthOut').innerHTML=`<span class="hill-number">${fmt2(s.tendon)}</span>`;
     document.getElementById('hillContractionType').textContent=s.type;
 
-    eqMain.innerHTML=`<span style="color:#e0edf5">F</span> = <span style="color:#70bcff">a·F(L)</span> · <span style="color:#ffb45f">(1 − v)/(1 + v/0,25)</span> + <span style="color:#c4a2f6">F<sub>passiva</sub></span> = <span style="color:#f0cc9d">Carga: ${fmt1(s.load)}</span> → <span style="color:#ffb45f">v = ${fmt2(s.v)} Vmáx</span>`;
-    eqSub.textContent=`Força isométrica disponível = ${fmt1(s.iso)}% Fmáx (ativa ${fmt1(s.drive*100)} + passiva ${fmt1(s.passive)}). Na equação de Hill, (F + a)(v + b) = (F0 + a)b com a/F0 = b/Vmáx = 0,25: a velocidade é aquela em que a força muscular iguala a carga. Força total = ${fmt1(s.total)}% Fmáx.`;
+    const factor=s.v<0?'1 + 0,4 |v| / (0,08 + |v|)':'(1 − v)/(1 + v/0,25)';
+    const law=s.noSpeed?'A força passiva isolada indica o sentido do movimento. A curva ativa não estima essa velocidade.':
+      s.v<0?'O alongamento ativo usa a curva excêntrica. A hipérbole de Hill vale para o encurtamento.':
+      'A curva de Hill descreve o encurtamento. O modelo considera isométricas as situações próximas do equilíbrio (±3% da força ativa disponível).';
+    const balance=s.v===-1 && s.total+1e-6<s.load?' A carga excede a força disponível. A velocidade exibida é o limite do gráfico.':'';
+    eqMain.innerHTML=s.noSpeed ? `Tensão passiva ${fmt1(s.passive)}% · Carga ${fmt1(s.load)}% · v indeterminada` :
+      `<span style="color:#e0edf5">F</span> = <span style="color:#70bcff">ativação × F(L)</span> × <span style="color:#ffb45f">[${factor}]</span> + <span style="color:#c4a2f6">F<sub>passiva</sub></span> · <span style="color:#ffb45f">v = ${fmt2(s.v)} Vmáx</span>`;
+    eqSub.textContent=`Força isométrica disponível de ${fmt1(s.iso)}% Fmáx (ativa ${fmt1(s.drive*100)} + passiva ${fmt1(s.passive)}). Carga de ${fmt1(s.load)}% Fmáx. ${law}${balance}`;
   }else{
     const s=isoState();
-    displayIsoVel = approach(displayIsoVel, s.vel, 0.08);
-    displayIsoTorque = approach(displayIsoTorque, s.torque, 0.25);
-    displayIsoPower = approach(displayIsoPower, s.power, 0.25);
+    displayIsoVel = s.vel;
+    displayIsoTorque = s.torque;
+    displayIsoPower = s.power;
 
     document.getElementById('isoTorquePeak').innerHTML=`<span class="iso-number">${fmt1(s.torquePeak)}</span>`;
     document.getElementById('isoTorqueMean').innerHTML=`<span class="iso-number">${fmt1(s.torqueMean)}</span>`;
@@ -931,7 +938,7 @@ function updateReadouts(){
     document.getElementById('isoConditionType').textContent=s.condition;
 
     eqMain.innerHTML=`<span style="color:#8cc9ee">Torque ${fmt1(s.torque)}%</span> · <span style="color:#edb0d7">Velocidade ${fmt1(s.vel)} °/s</span> · <span style="color:#87d29e">Potência${s.action==='ecc'?' absorvida':''} ${fmt1(s.power)}%</span>`;
-    eqSub.textContent=`Potência = torque × velocidade angular (N·m × rad/s = W). O painel usa referências distintas para torque (% do máximo isométrico) e potência (% do máximo concêntrico). Na fase excêntrica, a potência instantânea é negativa. Os picos são apresentados em módulo.`;
+    eqSub.textContent=`Potência = torque × velocidade angular (N·m × rad/s = W). O painel usa referências distintas para torque (% do máximo isométrico) e potência (% do máximo concêntrico). Na fase excêntrica, a potência instantânea é negativa. O gráfico, o pico e a média mostram o módulo da potência da fase.`;
   }
 }
 
@@ -1064,7 +1071,7 @@ function drawHillScene(){
 
   // direction arrow with pulse
   // Encurtamento (v > 0) puxa a carga em direção à âncora (seta para a esquerda).
-  const shortening = s.v>0.03, lengthening = s.v<-0.03;
+  const shortening = s.noSpeed ? s.passive > s.load : s.v>0, lengthening = s.noSpeed ? s.passive < s.load : s.v<0;
   const direction = shortening ? -1 : (lengthening ? 1 : 0);
   ctx.strokeStyle= shortening ? '#87d29e' : '#dc2626';
   ctx.lineWidth=7; ctx.lineCap='round';
@@ -1075,7 +1082,7 @@ function drawHillScene(){
     drawPremiumArrow(ctx, x1, my+muscleH+42, x2, my+muscleH+42, shortening ? '#87d29e' : '#dc2626');
   }
   ctx.fillStyle='#bfd5e3'; ctx.font='bold 14px Arial'; ctx.textAlign='center';
-  ctx.fillText(`v = ${fmt2(s.v)} Vmáx`, mx+muscleW/2, my+muscleH+72);
+  ctx.fillText(s.noSpeed ? "Velocidade indeterminada" : `v = ${fmt2(s.v)} Vmáx`, mx+muscleW/2, my+muscleH+72);
 
   // graph at right — visual equalizado com o isocinético: eixo 3D leve, curvas com glow e marcadores vivos
   const gx=520, gy=174, gw=430, gh=330;
@@ -1195,8 +1202,8 @@ function drawHillScene(){
 
   // marcadores no estado atual: (v, F) está sempre sobre a curva de Hill
   const markerPulse = Math.sin(t*0.08);
-  drawSphere(ctx, xMap(s.v), yMap(s.total), 7.5 + 0.8*Math.max(0,markerPulse), '#e0edf5', '#1d4ed8', 'rgba(37,99,235,.46)');
-  if(s.v>=0) drawSphere(ctx, xMap(s.v), yMap(powerAt(s.v)), 7.5 + 0.8*Math.max(0,-markerPulse), '#87d29e', '#047857', 'rgba(16,185,129,.46)');
+  if(!s.noSpeed) drawSphere(ctx, xMap(s.v), yMap(s.total), 7.5 + 0.8*Math.max(0,markerPulse), '#e0edf5', '#1d4ed8', 'rgba(37,99,235,.46)');
+  if(!s.noSpeed && s.v>=0) drawSphere(ctx, xMap(s.v), yMap(powerAt(s.v)), 7.5 + 0.8*Math.max(0,-markerPulse), '#87d29e', '#047857', 'rgba(16,185,129,.46)');
 
   ctx.textAlign='left';
   ctx.fillStyle='#e0edf5'; ctx.fillRect(gx+180, gy+gh+16, 18, 4);
@@ -1473,7 +1480,7 @@ document.querySelectorAll('[data-hill]').forEach(btn=>{
     document.querySelectorAll('[data-hill]').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
     const p=btn.dataset.hill;
-    if(p==='rest'){ hillActivation.value=25; hillLoad.value=15; hillLength.value=1.00; hillStiffness.value=55; }
+    if(p==='rest'){ hillActivation.value=0; hillLoad.value=0; hillLength.value=1.00; hillStiffness.value=55; }
     if(p==='optimal'){ hillActivation.value=80; hillLoad.value=35; hillLength.value=1.00; hillStiffness.value=65; }
     if(p==='heavy'){ hillActivation.value=85; hillLoad.value=85; hillLength.value=1.00; hillStiffness.value=70; }
     if(p==='short'){ hillActivation.value=75; hillLoad.value=40; hillLength.value=0.82; hillStiffness.value=60; }

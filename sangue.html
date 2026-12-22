@@ -42,6 +42,21 @@
       const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       let html=await new Response(stream).text();
       if(!html.toLowerCase().includes('<!doctype html')) throw new Error('O pacote do simulador não pôde ser validado.');
+      // O controle interpola a DEMANDA entre repouso e pico, em vez de fixar o consumo atingido.
+      // Compatibilidade com o pacote 20260925. Verificar as leituras do esforço ao trocar de pacote.
+      html=html
+        .replace('"% do VO₂máx"', '"% da reserva de referência"')
+        .replace('aria-label="Intensidade de exercício"', 'aria-label="Fração da reserva de referência"')
+        .replace('No exercício o débito cardíaco e a extração sobem em segundos a minutos.', 'A escala de esforço acrescenta à demanda de repouso a fração escolhida da reserva de referência (3.000 − 250 mL/min). O consumo atingido depende da oferta de O₂. O débito e a extração podem subir em segundos a minutos. A pressão de pulso varia com o volume sistólico. A estimativa da pressão média por um terço da pressão de pulso acima da diastólica é aproximada, sobretudo em taquicardia.')
+        .replaceAll('PAD (venosa)', 'Pressão venosa')
+        .replace('PAM, PAD e DC sobem', 'PAM, pressão venosa e DC sobem')
+        .replace('hemo.dc + ex*(dcMax - 5.0)', 'hemo.dc + ex*(dcMax - hemo.dc)')
+        .replace('sv:hemo.dc/hemo.fc,', 'sv:dc/fc,')
+        // Reduzir o ganho adicional de pulso agora que o VS acompanha o esforço.
+        // Referência basal aproximada de 120/80 até 177/78, sem prescrever uma resposta individual.
+        .replace('hemo.pam + 12*ex', 'hemo.pam + 18*ex')
+        .replace('40*(o.sv/sv0)*(1 + 0.8*ex)', '40*(o.sv/sv0)*(1 + 0.5*ex)')
+        .replace('note.textContent = partes.join(" ");', 'if (exIntensidade > 0 && scenarioFlags.hemorrhageL && snap.bv < 0.95*SANGUE.P.BV0) partes.unshift("Extrapolação em hipovolemia. A reserva teórica não estima a capacidade de exercício após perda aguda de sangue."); note.textContent = partes.join(" ");');
       /* Aparência aprovada: pacote fisiológico permanece intacto. */
       html=html.replace('<body>','<body class="sangue-aprovado">');
       html=html.replace(/Simuladores\s+interativos\s+utilizados\s+nas\s+disciplinas\s+de\s+Fisiologia Humana\s+do\s+(?:Prof\.\s*)?(?:Dr\.\s*)?Mário César Nascimento(?:\s*[,\.]?\s*PhD)?\s*(?:©|&copy;|&#169;|&#xA9;)/gi,"© Prof. Mário César Nascimento, PhD · Fisiologia Interativa");

@@ -1,6 +1,8 @@
 // Núcleo comum ao simulador integrado e ao aprofundamento. Tempo em dias;
 // índices mecanísticos, sem calibração de concentrações ou ritmos humanos.
 export const MODEL_VERSION = 'hht-shared-20261019';
+// Intensidades didáticas comuns aos dois painéis, sem equivalência com dose ou dosagem.
+export const HHT_INPUTS = Object.freeze({stimulatingTRAb:2.5,thyrotropeFunction:0.05,excessT4:2});
 export const DEFAULT_PARAMS = Object.freeze({ thyroidFn: 1, thyrotropeFn: 1, levothyroxine: 0, deiodinase: 1, trab: 0, iodine: 1, nis: 1, tpo: 1, pendrin: 1, destruction: 0, lesionDays: 21, lesionStart: 0, permanentFraction: 1, escapeEnabled: true, trhDrive: 1, portalTransmission: 1, adenoFn: 1, somatostatinTone: 1, glucocorticoidIndex: 1, methimazole: 0 });
 export const BASELINE_STATE = Object.freeze({ t: 0, trh: 1, tsh: 1, t4: 1, t3: 1, iodide: 1, colloid: 1, mit: 1, dit: 1, tg: 10, store4: 9, store3: 3, tissue: 1, injury: 0, growth: 1, escape: 0, centralT3: 1, peripheralD: 1, pituitaryReserve: 1, iodineIn: 0, iodineOut: 0 });
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
