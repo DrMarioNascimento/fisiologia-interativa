@@ -1,6 +1,12 @@
 const { defineConfig, devices } = require('@playwright/test');
 
+const local = 'http://127.0.0.1:4173';
 module.exports = defineConfig({
+  webServer: process.env.BASE_URL ? undefined : {
+    command: 'python3 -m http.server 4173 --bind 127.0.0.1',
+    url: local,
+    reuseExistingServer: false,
+  },
   testDir: './tests/visual',
   timeout: 60_000,
   expect: { timeout: 10_000 },
@@ -8,7 +14,7 @@ module.exports = defineConfig({
   retries: 1,
   reporter: [['html', { outputFolder: 'playwright-report', open: 'never' }], ['list']],
   use: {
-    baseURL: process.env.BASE_URL || 'https://drmarionascimento.github.io/fisiologia-interativa',
+    baseURL: (process.env.BASE_URL || local).replace(/\/+$/, '') + '/',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure'

@@ -24,10 +24,8 @@ jobs:
           node-version: 22
       - name: Instalar dependências e gerar lockfile
         run: npm install
-      - name: Instalar Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Aguardar GitHub Pages refletir o commit
-        run: sleep 20
+      - name: Instalar Chromium e WebKit
+        run: npx playwright install --with-deps chromium webkit
       - name: Executar auditoria Playwright
         run: npm run test:intencao
       - name: Publicar relatório e screenshots

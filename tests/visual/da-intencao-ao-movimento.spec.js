@@ -38,11 +38,17 @@ test.describe('Da intenção ao movimento — auditoria completa', () => {
       const consoleErrors=[];
       page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text())});
       page.on('pageerror',e=>consoleErrors.push(e.message));
-      await page.goto('/da-intencao-ao-movimento.html?v=playwright', { waitUntil:'networkidle' });
+      await page.goto('da-intencao-ao-movimento.html?v=playwright', { waitUntil:'networkidle' });
       await expect(page.locator('#dim-root')).toBeVisible();
+      const start = page.locator('#screen-intro .dim-btn-primary').first();
+      await expect(start).toBeVisible();
+      await auditContrast(page, task.key+'-abertura');
+      await auditLayout(page, task.key+'-abertura');
+      await start.click();
       const card=page.locator('.dim-task-card').filter({hasText:task.label}).first();
       await expect(card).toBeVisible();
       await card.click();
+      await expect(card).toHaveAttribute('aria-pressed','true');
       await auditContrast(page, `${task.key}-intro`); await auditLayout(page, `${task.key}-intro`);
       await page.screenshot({path:testInfo.outputPath(`${task.key}-intro.png`),fullPage:true});
 
