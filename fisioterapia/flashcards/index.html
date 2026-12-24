@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#070b10">
+<title>Flashcards • Fisiologia Humana • Fisioterapia 2027/1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 10% 0,#12303a 0,#0a1219 52%,#070b10);color:#eef8fb;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:min(100% - 28px,1040px);margin:auto;padding:26px 0 40px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topo a{color:#a7ecdf;font-size:14px;padding:10px 0}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:14px 0 8px;letter-spacing:-.02em}
+.sub{color:#bed2da;margin:0 0 22px;max-width:62ch}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;align-items:start}
+.u{--c:#8ff;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 45%,#12232c);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 17%,#111d26),#0d151d 72%);box-shadow:inset 0 1px 0 #ffffff30,0 5px 0 color-mix(in srgb,var(--c) 28%,#070d13),0 14px 26px #0008;scroll-margin-top:16px}
+.u>button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:center;padding:16px;cursor:pointer;border-radius:20px;min-height:92px}
+.u>button:active{transform:translateY(2px)}
+.u>button:focus-visible,.b:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.n{flex:none;width:58px;height:58px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:19px;color:#0b1720;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 40%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 75%,#123));box-shadow:inset 0 2px 1px #fffc,inset 0 -4px 6px #0003,0 4px 0 color-mix(in srgb,var(--c) 45%,#123),0 8px 14px #0007}
+.u strong{display:block;font-size:17px;line-height:1.25}.u small{color:#b9ccd5;font-size:13.5px}
+form{padding:2px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}form[hidden]{display:none}
+label{font-size:14px;color:#dbe8ee}.lin{display:flex;gap:9px}
+input[type=text],input[type=password]{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid #8fb0c2;background:#060d15;color:#fff;font:inherit;padding:9px 12px}
+.b{min-height:48px;padding:0 18px;border:0;border-radius:12px;font:inherit;font-weight:750;color:#0a1a26;cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#fff),var(--c) 62%);box-shadow:inset 0 2px 0 #ffffff90,0 4px 0 color-mix(in srgb,var(--c) 45%,#123)}
+.b:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff60,0 1px 0 #123}.b:disabled{opacity:.6;cursor:wait}
+.op{display:flex;flex-wrap:wrap;gap:6px 18px}.op label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}.op input{width:19px;height:19px;accent-color:var(--c)}
+.m{color:#ffd6a9;font-size:14px;min-height:21px}
+iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#f4f6f8;z-index:9}iframe[hidden]{display:none}
+footer{margin-top:34px;color:#9db3bd;font-size:13px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<div class="topo"><span>Fisiologia Humana · Fisioterapia</span><a href="https://fisiologia.drmarionascimento.com.br/tutor-fisio.html">Ir para o Tutor</a></div>
+<h1>Flashcards</h1><p class="sub">Escolha a unidade. A senha é a resposta, em uma palavra, à pergunta do quadro. Tente explicar o termo antes de virar o cartão.</p>
+<div class="grade" id="g"></div>
+<footer>Fisiologia Humana · Prof. Dr. Mário César Nascimento ©</footer></main>
+<iframe id="v" title="Flashcards da unidade" hidden allowfullscreen></iframe>
+<script>
+(()=>{'use strict';
+const U=[{"r": "I", "n": "Membrana, transporte e potenciais", "e": "celular", "q": 75, "t": 277, "c": "#bca5ff", "s": "939385029f6815062eb45001384a9163"}, {"r": "II", "n": "Excitabilidade, placa motora e contração", "e": "muscular", "q": 77, "t": 188, "c": "#ff95d6", "s": "2f98f381fa29f6191427536395bcfcdd"}, {"r": "III", "n": "Sangue, vasos, pressão e coração", "e": "cardiovascular", "q": 28, "t": 196, "c": "#ff9093", "s": "4dc050244a19fb273aa23149173aaf6e"}, {"r": "IV", "n": "Sistema respiratório e trocas gasosas", "e": "respiratorio", "q": 14, "t": 123, "c": "#86c8ff", "s": "0db39520f8781600164465bcb8b5db49"}, {"r": "V", "n": "Sistema osteoarticular", "e": "osteoarticular", "q": 14, "t": 139, "c": "#f6b274", "s": "20bc12cfd7d2ef8edcea9fd65fd986dd"}, {"r": "VI", "n": "Sistema linfático", "e": "linfatico", "q": 12, "t": 94, "c": "#ade776", "s": "87ddd86da91799b2b87816d83b97ef02"}, {"r": "VII", "n": "Líquidos corporais e rim", "e": "urinario", "q": 12, "t": 100, "c": "#62d4f6", "s": "7b42214c5924d8c8b2fb558fac19aaad"}, {"r": "VIII", "n": "Sistema digestório", "e": "digestorio", "q": 12, "t": 126, "c": "#ffa372", "s": "f2e3db446ad68e7470639f09848f1aae"}, {"r": "IX", "n": "Pele, cicatrização e temperatura", "e": "tegumentar", "q": 12, "t": 77, "c": "#ff9fcb", "s": "896e25c7dd9993b50115c33bd292754c"}],g=document.getElementById('g'),v=document.getElementById('v'),enc=s=>new TextEncoder().encode(s),by=h=>Uint8Array.from(h.match(/../g),b=>parseInt(b,16));
+let volta=null;
+const guarda=(k,x)=>{try{if(x===undefined)return localStorage.getItem(k);x===null?localStorage.removeItem(k):localStorage.setItem(k,x)}catch(_){return null}};
+async function bruto(n){const e=document.getElementById('b'+n);
+ if(e){const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+ const r=await fetch('u0'+n+'.bin');if(!r.ok)throw Error();return new Uint8Array(await r.arrayBuffer())}
+async function abre(n,p){const code='fisio2027_1/u0'+n;
+ const d=await crypto.subtle.digest('SHA-256',enc(p.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')));
+ const m=await crypto.subtle.importKey('raw',d,'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:by(U[n-1].s)},m,{name:'AES-GCM',length:256},false,['decrypt']);
+ const b=await bruto(n);let z;
+ try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc(code)},k,b.subarray(12))}catch(_){return null}
+ return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+U.forEach((u,i)=>{const n=i+1,a=document.createElement('article');a.className='u';a.id=u.e;a.style.setProperty('--c',u.c);
+ a.innerHTML=`<button type="button" aria-expanded="false" aria-controls="f${n}"><span class="n" aria-hidden="true">${u.r}</span><span><strong>${u.n}</strong><small>Unidade ${u.r} · ${u.t} cartões, ${u.q} do glossário essencial</small></span></button>
+<form id="f${n}" hidden autocomplete="off"><label for="p${n}">Senha da unidade</label><div class="lin"><input id="p${n}" type="password" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Sua resposta" required><button class="b">Entrar</button></div>
+<div class="m" role="status" aria-live="polite"></div><div class="op"><label><input type="checkbox" class="l"> Lembrar neste aparelho</label><label><input type="checkbox" class="s"> Mostrar resposta</label></div></form>`;
+ g.append(a);
+ const q=s=>a.querySelector(s),bt=q('button'),f=q('form'),p=q('#p'+n),m=q('.m'),K='fisio:flashcards:2027-1:'+n;
+ const painel=x=>{f.hidden=!x;bt.setAttribute('aria-expanded',x);if(x)p.focus({preventScroll:true})};
+ async function vai(w,auto){const b=q('.b');b.disabled=true;m.textContent='Abrindo…';
+  try{const t=await abre(n,w);if(!t){m.textContent=auto?'':'Resposta incorreta. Confira a unidade e tente de novo.';p.value='';guarda(K,null);if(auto)painel(true);return}
+   guarda(K,q('.l').checked||auto?w:null);m.textContent='';p.value='';volta=bt;document.body.style.overflow='hidden';v.srcdoc=t;v.hidden=false;v.focus()}
+  catch(_){m.textContent='Não foi possível abrir agora. Verifique a internet e tente de novo.';painel(true)}finally{b.disabled=false}}
+ bt.onclick=()=>{const w=guarda(K);if(!f.hidden){painel(false);return}if(w){q('.l').checked=true;vai(w,true);return}painel(true)};
+ q('.s').onchange=e=>p.type=e.target.checked?'text':'password';
+ q('.l').onchange=e=>{if(!e.target.checked)guarda(K,null)};
+ f.onsubmit=e=>{e.preventDefault();const w=p.value.trim();if(!w||/\s/.test(w)){m.textContent='Digite uma única palavra.';return}vai(w,false)}});
+addEventListener('message',e=>{if(e.source===v.contentWindow&&e.data==='ef:voltar'){v.hidden=true;v.removeAttribute('srcdoc');document.body.style.overflow='';volta?.focus()}});
+const x=new URLSearchParams(location.search).get('eixo'),alvo=x&&U.findIndex(u=>u.e===x);
+if(x&&alvo>=0){const a=document.getElementById(x);a.scrollIntoView({block:'start'});a.querySelector('button').click()}
+})();
+</script></body></html>
