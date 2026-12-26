@@ -47,8 +47,12 @@ test('Native bundle preserves the guide and includes local audio, without PWA in
  const fs=await import('node:fs');const path=await import('node:path');const vm=await import('node:vm');
  const html=fs.readFileSync(new URL('./www/index.html',import.meta.url),'utf8');
  assert.match(html,/<script src="native\.js"><\/script>/);assert.doesNotMatch(html,/<script src="app\.js"|<section class="card app-offline"|As notificações com o aplicativo fechado serão acrescentadas/);
- for(const marker of ['class="main-layout"','class="indicators card"','class="header card"','id="audioDropdown"','id="protocolDropdown"','id="configDropdown"'])assert.ok(html.includes(marker),marker);
- const markers=['class="main-layout"','class="indicators card"','class="header card"','id="audioDropdown"','id="protocolDropdown"','id="configDropdown"'];assert.deepEqual(markers.map(m=>html.indexOf(m)),markers.map(m=>html.indexOf(m)).sort((a,b)=>a-b));
+ // O cronômetro e o seletor de modo agora ficam em Minha sessão.
+ const markers=['class="main-layout"','class="indicators card"','id="sessionDropdown"',
+   'class="chronometer"','id="modoSwitch"','id="agendaDropdown"',
+   'id="audioDropdown"','id="protocolDropdown"','id="configDropdown"'];
+ for(const marker of markers)assert.ok(html.includes(marker),marker);
+ assert.deepEqual(markers.map(m=>html.indexOf(m)),markers.map(m=>html.indexOf(m)).sort((a,b)=>a-b));
  for(const name of ['inspire','expire','pausa','orientacoes'])assert.ok(fs.statSync(new URL('./www/assets/audio/biofeedback/'+name+'.mp3',import.meta.url)).size>0);
  for(const match of html.matchAll(/<(?:script|link|image)[^>]+(?:src|href)="([^"#]+)"/g))assert.ok(fs.existsSync(new URL('./www/'+match[1].split('?')[0],import.meta.url)),match[1]);
  new vm.Script(fs.readFileSync(new URL('./www/native.js',import.meta.url),'utf8'));

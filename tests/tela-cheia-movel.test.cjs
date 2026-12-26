@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const profiles=require('../tela-cheia-movel.js');
 const read=relative=>fs.readFileSync(path.join(__dirname,'..',relative),'utf8');
 const origin='https://fisiologia.drmarionascimento.com.br';
-test('Todos os simuladores dos catálogos, exceto Biofeedback Respiratório, têm perfil móvel explícito',()=>{
+test('Simuladores dos catálogos têm perfil móvel compartilhado ou apresentação própria verificada',()=>{
  const urls=new Set();
  for(const course of ['ef','fi']){
   const scope={window:{}};
@@ -20,7 +20,21 @@ test('Todos os simuladores dos catálogos, exceto Biofeedback Respiratório, tê
   }
  }
  for(const route of ['eletrocardiografia','espirometria','pletismografia','variabilidade-cardiovascular','variabilidade-experimental'])urls.add(route+'.html');
- for(const route of urls)assert.ok(profiles[route],route);
+ // As duas páginas autônomas têm seus próprios controles e não carregam o perfil comum.
+ for(const route of urls){
+  if(route==='viagem-o2/cabine/'){
+   const cabine=read(route+'index.html');
+   assert.match(cabine,/id="explorer" class="solo-console phone"/);
+   assert.match(cabine,/href="\.\.\/css\/journey\.css/);
+   assert.match(read('viagem-o2/css/journey.css'),/@media\s*\(max-width:\s*560px\)/);
+   assert.match(cabine,/src="\.\.\/js\/explorer\.js/);
+  }else if(route==='da-agua-a-linfa/'){
+   const linfa=read(route+'index.html');
+   assert.match(linfa,/<button[^>]+id="fullscreen"[^>]+aria-label="Tela cheia"/);
+   assert.match(linfa,/\.scene\.focus/);
+   assert.match(linfa,/orientation:\s*landscape/);
+  }else assert.ok(profiles[route],route);
+ }
  assert.ok(urls.size>30);
  assert.ok(Object.keys(profiles).every(p=>!/biofeedback-respiratorio/i.test(p)));
 });
