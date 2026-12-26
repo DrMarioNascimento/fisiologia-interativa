@@ -368,6 +368,9 @@ label.toggle,label.speed-wrap,label.control{
 }
 .reading-title{font-size:19px;color:#1F78B4;font-weight:900;}
 .reading-text{min-height:68px;color:#17324d;}
+.reading-slot{display:grid;grid-template-columns:minmax(0,1fr)}
+.reading-slot>.reading-text{grid-area:1/1}
+.reading-slot [aria-hidden]{visibility:hidden}
 .footer-box{border-radius:18px;}
 .signature{
   color:#5c7086;
@@ -860,7 +863,7 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
 
     <div class="reading-banner" style="margin-top:10px">
       <div class="reading-title">Leitura fisiológica imediata</div>
-      <div class="reading-text" id="readingText"></div>
+      <div class="reading-slot"><div class="reading-text" id="readingText"></div></div>
     </div>
 
     </div>
@@ -1245,13 +1248,11 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       });
     }
 
-    function buildDynamicTexts(){
+    function buildDynamicTexts(respFav = physio.venousBoost > 0.18, muscleFav = physio.muscleSqueeze > 0.18){
       const pmsf = physio.pmsf;
       const pad = physio.pad;
       const rvr = physio.rvr;
       const q = physio.rv;
-      const respFav = physio.venousBoost > 0.18;
-      const muscleFav = physio.muscleSqueeze > 0.18;
 
       const tags = [];
       if(pmsf >= (reference ? 12 : 9)){
@@ -1332,12 +1333,33 @@ label.control select{grid-column:1/-1;grid-row:2;width:100%;min-height:40px;marg
       return tone;
     }
 
+    // A curva média é fixa entre ajustes. Reserve a maior leitura das fases
+    // possíveis no cenário atual, sem medir nem reconstruir o painel a cada quadro.
+    let readingKey;
+    function reserveReadings(node){
+      const key = buildDynamicTexts(false, false).reading;
+      if(key === readingKey) return;
+      readingKey = key;
+      const variants = new Set([key, buildDynamicTexts(true, false).reading, buildDynamicTexts(false, true).reading]);
+      node.parentNode.replaceChildren(node, ...Array.from(variants, text=>{
+        const sample = document.createElement('div');
+        sample.className = 'reading-text';
+        sample.setAttribute('aria-hidden','true');
+        sample.innerHTML = venRich(text);
+        return sample;
+      }));
+    }
+
     function updateTexts(){
       const eq = currentEqPoint();
       const pmsf = physio.pmsf;
       const dynamicTexts = buildDynamicTexts();
       const readingNode=document.getElementById('readingText'),readingHTML=venRich(dynamicTexts.reading);
-      if(readingNode.dataset.lastReading!==readingHTML){readingNode.dataset.lastReading=readingHTML;readingNode.innerHTML=readingHTML;}
+      if(readingNode.dataset.lastReading!==readingHTML){
+        reserveReadings(readingNode);
+        readingNode.dataset.lastReading=readingHTML;
+        readingNode.innerHTML=readingHTML;
+      }
       const interpretNode=document.getElementById('interpretText');
       const interpretHTML=venRich(dynamicTexts.interpret);
       if(interpretNode.dataset.lastHTML!==interpretHTML){interpretNode.dataset.lastHTML=interpretHTML;interpretNode.innerHTML=interpretHTML;}

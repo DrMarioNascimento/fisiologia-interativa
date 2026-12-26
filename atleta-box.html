@@ -130,6 +130,16 @@ select{background:#0b141d;border:1px solid var(--linha);border-radius:8px;paddin
 .log{max-height:280px;overflow:auto;padding:0 14px 12px;font-size:13px}
 .log div{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid #132130}
 .log time{font-family:var(--num);color:#7f93a4}
+/* O histórico já é rolável. O espaço do painel e das legendas não depende da etapa da prova. */
+#log{height:clamp(150px,26vh,280px)}
+.faixa .s{min-height:2lh}
+#segTxt{flex:1 1 22em;min-width:0;text-align:right}
+#sPosto,#sPeso,#sAr{min-height:2lh}
+@media(max-width:440px){#segTxt{text-align:left}}
+@supports (container-type:inline-size){
+  .info3 .caixa{container-type:inline-size}
+  @container (max-width:205px){#sPosto,#sPeso{min-height:3lh}}
+}
 .log .acao{color:#cfe7ff}.log .fala{color:#ffe7a8;font-style:italic}.log .sinal{color:#ffc58a}.log .prova{color:#9fb2c1}.log .alerta{color:#ff9a9a}.log .fim{font-weight:800;color:#fff}
 
 /* ---------- tendências */

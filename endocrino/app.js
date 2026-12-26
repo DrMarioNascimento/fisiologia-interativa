@@ -1,3 +1,4 @@
+import {reservaTexto} from './reserva-texto.js';
 import { MODEL_VERSION } from './thyroid-model.js?v=20261019-evidence2';
 import {signalStyle, signalSVG} from './signals.js?v=1';
 import { AXES, PARAM_DEFS, formatParam } from './axes.js?v=20261019-evidence2';
@@ -20,7 +21,7 @@ neuro.feedback = neuro.feedback.filter(f=>f.type!=='positiva');
 axes.push({...neuro,id:'ocitocina',interpretAxis:'neuro',tabLabel:'Ocitocina',name:'Ocitocina — parto e ejeção do leite',summary:'A ocitocina é sintetizada no hipotálamo e liberada pela neuro-hipófise; prolactina participa da produção do leite, e ocitocina da ejeção.',params:['magnocellularFn','stalk','labor','suckling'],monitor:['oxytocin','contraction','milk'],panel:['oxytocin','contraction','milk','prl'],stages:[{title:'Estímulo sensorial',subtitle:'Sucção ou estiramento cervical',labs:[],arrow:{label:'Aferências ao hipotálamo',signal:'oxytocin'}},{title:'Hipotálamo → neuro-hipófise',subtitle:'Síntese → transporte axonal → liberação',labs:['oxytocin'],arrow:{label:'Ocitocina → receptor OXTR',signal:'oxytocin'}},{title:'Útero',subtitle:'Contração do miométrio no contexto do parto',labs:['contraction']},{title:'Mama',subtitle:'Contração mioepitelial: ejeção do leite',labs:['milk']}],feedback:[{type:'positiva',text:'No parto: estiramento cervical → ocitocina → contrações → maior estiramento. O modelo representa a amplificação, sem simular o nascimento.'},{type:'integração',text:'A sucção participa dos reflexos de prolactina e ocitocina. Produção de leite e ejeção são processos diferentes.'}],chart:{mode:'relative',series:[{lab:'oxytocin',color:'var(--chart-1)'},{lab:'contraction',color:'var(--chart-2)'},{lab:'milk',color:'var(--chart-3)'}]}});
 let axis=axes[0], params={...DEFAULT_PARAMS}, state={...BASELINE_STATE}, labs=computeLabs(state,params), running=false, history=[], scenarioId='normal', interpretationSignature='';
 function sample(){history.push({t:state.t,labs:{...labs},params:{...params},scenario:scenarioId});if(history.length>400)history.shift();}
-function reset(){running=false;params={...DEFAULT_PARAMS};state={...BASELINE_STATE};labs=computeLabs(state,params);scenarioId='normal';history=[];sample();renderStructure();renderValues();}
+function reset(){running=false;params={...DEFAULT_PARAMS};state={...BASELINE_STATE};labs=computeLabs(state,params);scenarioId='normal';history=[];sample();renderStructure();renderValues();reserveAxis();}
 function scenarioList(){return SCENARIOS.filter(s=>s.id==='normal'||(axis.id==='ocitocina'?['parto','lactacao'].includes(s.id):axis.id==='neuro'?s.axis==='neuro'&&s.id!=='parto':s.axis===axis.id));}
 function renderStructure(){
  const topics = {tireoide:['Tireoide','TSH → T4/T3'],adrenal:['Córtex adrenal','ACTH → cortisol'],gonadas:['Gônadas · modelo masculino','LH/FSH → função testicular'],gh:['Crescimento','GH · efeitos diretos e IGF-1'],prolactina:['Lactação','Prolactina · produção do leite'],neuro:['Equilíbrio hídrico','ADH · reabsorção de água'],ocitocina:['Parto e ejeção do leite','Ocitocina · útero e mama']};
@@ -54,11 +55,7 @@ function renderDiagram(){
  const chain=axis.id==='ocitocina'?stages.slice(0,2).map(stageHTML).join('')+'<div class="parallel-targets"><p>Alvos em paralelo — a ocitocina circulante pode atuar no útero e na mama.</p><div class="target-grid">'+stages.slice(2).map((s,i)=>stageHTML(s,i+2)).join('')+'</div></div>':stages.map(stageHTML).join('');
  $('diagram').innerHTML='<div class="axis-chain" style="--stage-count:'+count+';--connections:'+(count-1)+'">'+chain+'</div>';
 }
-function renderValues(){
- const atLimit=waterLimitReached(state,params);if(atLimit)running=false;
- $('model-limit').hidden=!atLimit;$('model-limit').textContent=atLimit?'Limite do modelo atingido: balanço hídrico ainda diferente de zero. O avanço foi interrompido para não mostrar um falso equilíbrio. Modifique as entradas/perdas ou use Resetar.':'';
- $('clock').textContent='Dia '+state.t.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});$('play').disabled=running||atLimit;$('pause').disabled=!running;$('step').disabled=atLimit;
- renderDiagram();
+function describeState(state,labs){
  const result=interpret(axis.interpretAxis,labs,params);
  if(result.title.includes('em equilíbrio')) {
    const projected=computeLabs(advance(state,params,.25),params);
@@ -71,10 +68,39 @@ function renderValues(){
    result.title=stimulus&&params.magnocellularFn*params.stalk<.5?'Resposta de ocitocina comprometida':params.labor>0?(labs.contraction<10?'Estiramento cervical — resposta em desenvolvimento':'Reflexo de Ferguson — amplificação positiva'):params.suckling>0?(labs.milk<10?'Sucção — resposta em desenvolvimento':'Reflexo de ejeção do leite'):labs.oxytocin>1.1?'Estímulo removido — resposta em relaxamento':labs.oxytocin<.9?'Recuperação da atividade basal de ocitocina':'Ocitocina em condição basal';
    result.points=[...(stimulus&&params.magnocellularFn*params.stalk<.5?['Há estímulo sensorial, mas a síntese/transporte foi reduzida; o estímulo não garante uma resposta hormonal preservada.']:[]),...axis.feedback.map(f=>f.text),'O indicador de ejeção representa potencial de ativação mioepitelial, não volume de leite. A ejeção efetiva exige leite disponível, que não é simulado.'];
  }
+ return result;
+}
+
+// A projeção serve apenas para medir as frases que poderão aparecer.
+// Não modifica o estado do experimento, o gráfico nem o histórico exportado.
+const pointList=result=>result.points.map(p=>`<li>${esc(p)}</li>`).join('');
+let messages={};
+const measureMessages=reservaTexto(()=>messages);
+function reserveAxis(){
+ const titles=new Set(),points=new Set();
+ let sampleState=state,previousDay=0;
+ const days=scenarioId==='normal'&&state.t===0?[0]:[0,.01,.1,.2,.4,.8,1.2,1.6,2,2.4,3.2,4,5,6.4,8,10,12,15,21,30];
+ for(const day of days){
+  if(day>0)sampleState=advance(sampleState,params,day-previousDay);
+  const description=describeState(sampleState,computeLabs(sampleState,params));
+  titles.add('Padrão didático: '+esc(description.title));
+  points.add(pointList(description));
+  if(waterLimitReached(sampleState,params))break;
+  previousDay=day;
+ }
+ messages={'#interpret-title':[...titles],'#interpret-points':[...points]};
+ measureMessages();
+}
+function renderValues(){
+ const atLimit=waterLimitReached(state,params);if(atLimit)running=false;
+ $('model-limit').hidden=!atLimit;$('model-limit').textContent=atLimit?'Limite do modelo atingido: balanço hídrico ainda diferente de zero. O avanço foi interrompido para não mostrar um falso equilíbrio. Modifique as entradas/perdas ou use Resetar.':'';
+ $('clock').textContent='Dia '+state.t.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});$('play').disabled=running||atLimit;$('pause').disabled=!running;$('step').disabled=atLimit;
+ renderDiagram();
+ const result=describeState(state,labs);
  const context=params.adenoFn<.2?'Contexto do experimento: falência adeno-hipofisária global (pan-hipopituitarismo anterior). Compare tireoide, adrenal, gônadas, GH e prolactina.':params.stalk<.1?'Contexto do experimento: interrupção da haste hipofisária. Compare os déficits dos eixos e a perda da inibição dopaminérgica da prolactina.':'';
  $('global-context').hidden=!context;$('global-context').textContent=context;
  const title='Padrão didático: '+result.title;
- const signature=JSON.stringify(result);if(interpretationSignature!==signature){interpretationSignature=signature;$('interpret-title').textContent=title;$('interpret-points').innerHTML=result.points.map(p=>`<li>${esc(p)}</li>`).join('');}
+ const signature=JSON.stringify(result);if(interpretationSignature!==signature){interpretationSignature=signature;$('interpret-title').textContent=title;$('interpret-points').innerHTML=pointList(result);}
  const elsewhere=Object.keys(params).filter(k=>!axis.params.includes(k)&&params[k]!==DEFAULT_PARAMS[k]);
  $('cross-axis').hidden=!elsewhere.length;
  $('cross-axis').textContent=elsewhere.length?'Há variáveis alteradas em outros eixos: '+elsewhere.map(k=>PARAM_DEFS[k].label).join('; ')+'.':'';
@@ -93,10 +119,11 @@ function drawChart(){
 function tick(days){state=advance(state,params,days);labs=computeLabs(state,params);sample();renderValues();}
 setInterval(()=>{if(running)tick(Number($('speed').value)*.2)},200);
 $('play').onclick=()=>{running=true;renderValues()};$('pause').onclick=()=>{running=false;renderValues()};$('reset').onclick=reset;$('step').onclick=()=>{running=false;tick(1)};
-$('tabs').onclick=e=>{const b=e.target.closest('[data-axis]');if(!b)return;axis=axes.find(a=>a.id===b.dataset.axis);renderStructure();renderValues();$('tabs').querySelector(`[data-axis="${axis.id}"]`).focus({preventScroll:true});};
-$('scenario').onchange=()=>{const s=SCENARIOS.find(s=>s.id===$('scenario').value);if(!s)return;running=false;params={...DEFAULT_PARAMS,...s.params};state={...BASELINE_STATE,...s.statePatch};labs=computeLabs(state,params);scenarioId=s.id;history=[];sample();renderStructure();renderValues();};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-axis]');if(!b)return;axis=axes.find(a=>a.id===b.dataset.axis);renderStructure();renderValues();reserveAxis();$('tabs').querySelector(`[data-axis="${axis.id}"]`).focus({preventScroll:true});};
+$('scenario').onchange=()=>{const s=SCENARIOS.find(s=>s.id===$('scenario').value);if(!s)return;running=false;params={...DEFAULT_PARAMS,...s.params};state={...BASELINE_STATE,...s.statePatch};labs=computeLabs(state,params);scenarioId=s.id;history=[];sample();renderStructure();renderValues();reserveAxis();};
+$('sliders').onchange=reserveAxis;
 $('sliders').oninput=e=>{const key=e.target.dataset.param;if(!key||!PARAM_DEFS[key])return;const d=PARAM_DEFS[key],v=Number(e.target.value);if(!Number.isFinite(v))return;params[key]=Math.min(d.max,Math.max(d.min,v));$('v-'+key).textContent=formatParam(key,params[key]);e.target.setAttribute('aria-valuetext',formatParam(key,params[key]));scenarioId='custom';$('scenario').value='';$('scenario-description').textContent='Experimento personalizado — inicie ou avance o tempo para observar a resposta.';labs=computeLabs(state,params);sample();renderValues();};
-$('restore').onclick=()=>{params={...DEFAULT_PARAMS};scenarioId='normal';labs=computeLabs(state,params);sample();renderStructure();renderValues();$('scenario-description').textContent='Todas as variáveis foram restauradas. O estado e o histórico são preservados para observar a recuperação; Resetar inicia um novo experimento.';};
+$('restore').onclick=()=>{params={...DEFAULT_PARAMS};scenarioId='normal';labs=computeLabs(state,params);sample();renderStructure();renderValues();reserveAxis();$('scenario-description').textContent='Todas as variáveis foram restauradas. O estado e o histórico são preservados para observar a recuperação; Resetar inicia um novo experimento.';};
 $('export').onclick=()=>{const ids=axis.panel;const rows=[['modelo','natureza','cenario','parametros','dia',...ids.map(id=>LAB_DEFS[id].label+' ('+LAB_DEFS[id].unit+')')],...history.map(r=>[MODEL_VERSION,'estimativa conceitual; não é dosagem',r.scenario,JSON.stringify(r.params),r.t,...ids.map(id=>r.labs[id])])];const csv='\uFEFF'+rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sistema-endocrino-'+axis.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 reset();
 if(window.ResizeObserver)new ResizeObserver(()=>drawChart()).observe($('chart'));

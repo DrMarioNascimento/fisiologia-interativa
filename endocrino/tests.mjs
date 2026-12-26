@@ -19,7 +19,7 @@ test('Todos os cenários permanecem finitos e não negativos por 90 dias',()=>{f
 test('Troca de cenário limpa tempo/histórico e restaurar alcança todos os eixos',()=>{
  const elements=new Map();const document={getElementById(id){if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',value:'',hidden:false,setAttribute(k,v){this[k]=v;},querySelector(selector){assert.ok(this.innerHTML.includes(selector.replaceAll('[','').replaceAll(']','')));return {focus(){}};}});return elements.get(id);}};
  const source=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8').replace(/^import .*$/gm,'');
- const env={window:{},MODEL_VERSION,signalStyle,signalSVG,AXES,PARAM_DEFS,formatParam,BASELINE_STATE,DEFAULT_PARAMS,advance,waterLimitReached,computeLabs,BASELINE_LABS,LAB_DEFS,formatLab,labStatus,SCENARIOS,interpret,document,setInterval:()=>0};
+ const env={reservaTexto:()=>()=>{},window:{},MODEL_VERSION,signalStyle,signalSVG,AXES,PARAM_DEFS,formatParam,BASELINE_STATE,DEFAULT_PARAMS,advance,waterLimitReached,computeLabs,BASELINE_LABS,LAB_DEFS,formatLab,labStatus,SCENARIOS,interpret,document,setInterval:()=>0};
  const evaluate=new Function(...Object.keys(env),source+'\nreturn {snapshot:()=>({state,params,history,running,scenarioId,axis})};');
  const ui=evaluate(...Object.values(env));const el=id=>document.getElementById(id);
  el('scenario').value='cushing-exo';el('scenario').onchange();for(let i=0;i<30;i++)el('step').onclick();
@@ -69,7 +69,7 @@ function interfaceHarness(){
  const elements=new Map();let interval,blob,downloaded=false;
  const document={getElementById(id){if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',value:'',hidden:false,setAttribute(k,v){this[k]=v;},querySelector(selector){assert.ok(this.innerHTML.includes(selector.replaceAll('[','').replaceAll(']','')));return {focus(){}};}});return elements.get(id);},createElement(){return {click(){downloaded=true;}};}};
  const source=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8').replace(/^import .*$/gm,'');
- const env={window:{},MODEL_VERSION,signalStyle,signalSVG,AXES,PARAM_DEFS,formatParam,BASELINE_STATE,DEFAULT_PARAMS,advance,waterLimitReached,computeLabs,BASELINE_LABS,LAB_DEFS,formatLab,labStatus,SCENARIOS,interpret,document,setInterval:fn=>{interval=fn;},setTimeout:()=>0,URL:{createObjectURL(b){blob=b;return 'blob:teste';},revokeObjectURL(){}}};
+ const env={reservaTexto:()=>()=>{},window:{},MODEL_VERSION,signalStyle,signalSVG,AXES,PARAM_DEFS,formatParam,BASELINE_STATE,DEFAULT_PARAMS,advance,waterLimitReached,computeLabs,BASELINE_LABS,LAB_DEFS,formatLab,labStatus,SCENARIOS,interpret,document,setInterval:fn=>{interval=fn;},setTimeout:()=>0,URL:{createObjectURL(b){blob=b;return 'blob:teste';},revokeObjectURL(){}}};
  const ui=new Function(...Object.keys(env),source+'\nreturn {snapshot:()=>({state,params,history,running,scenarioId,axis})};')(...Object.values(env));
  const el=id=>document.getElementById(id);const axis=id=>el('tabs').onclick({target:{closest:()=>({dataset:{axis:id}})}});
  const input=(key,value)=>el('sliders').oninput({target:{dataset:{param:key},value:String(value),setAttribute(){}}});

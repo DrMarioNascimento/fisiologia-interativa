@@ -118,6 +118,15 @@
       font-size:18px;
     }
     .panel-header span{ color:var(--muted); font-size:13px; }
+    .phase-readout{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+    .phase-readout>*{grid-area:1/1}
+    #phaseSample{visibility:hidden}
+    .app .quick-states-panel .state-btn{white-space:normal;overflow-wrap:anywhere;min-width:0}
+    @media(max-width:380px){
+      .app{grid-template-columns:minmax(0,1fr)}
+      .app .toolbar,.app .speed-box{min-width:0;max-width:100%}
+      .app .speed-box input[type="range"]{min-width:0;flex:1 1 120px}
+    }
     
 .scene-wrap{
   padding:12px;
@@ -1001,7 +1010,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 </div></div><div class="hero-right"><div class="panel animation-panel">
 <div class="panel-header">
 <h2>Animação integrada</h2>
-<span id="phaseLabel">Fase respiratória: Inspiração | Batimento: Diástole</span>
+<span class="phase-readout"><span id="phaseLabel">Fase respiratória: Inspiração | Batimento: Diástole</span><span id="phaseSample" aria-hidden="true">Fase respiratória: Inspiração | Batimento: Diástole</span></span>
 </div>
 <div class="scene-wrap">
 <svg aria-label="Circuito cardiopulmonar simplificado" preserveAspectRatio="xMidYMin meet" viewBox="0 0 980 1140"><defs>
@@ -2422,6 +2431,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       animSpeed: document.getElementById('animSpeed'),
       animSpeedVal: document.getElementById('animSpeedVal'),
       phaseLabel: document.getElementById('phaseLabel'),
+      phaseSample: document.getElementById('phaseSample'),
       status1: document.getElementById('statusText1'),
       status2: document.getElementById('statusText2'),
       status3: document.getElementById('statusText3'),
@@ -2812,7 +2822,10 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       ui.o2MmHg.innerHTML=`<span class="c-po2p">${Math.round(v.po2Pulm)}</span> / <span class="c-pao2">${Math.round(v.paO2)}</span> / <span class="c-pvo2">${Math.round(v.pvO2)}</span>`;
       ui.co2.innerHTML=`<span class="c-pco2p">${Math.round(v.pco2Pulm)}</span> / <span class="c-paco2">${Math.round(v.paCO2)}</span> / <span class="c-pvco2">${Math.round(v.pvCO2)}</span>`;
       ui.vco2.textContent=Math.round(v.vco2);
-      ui.phaseLabel.textContent=v.phaseText;
+      if(ui.phaseLabel.textContent !== v.phaseText){
+        ui.phaseLabel.textContent = v.phaseText;
+        ui.phaseSample.textContent = v.phaseText.replace('Expiração','Inspiração').replace('Sístole','Diástole');
+      }
       const pr=model.params, valsalva=pr.fr===0 && pr.breathHold>0 && pr.thoracicLoad>0;
       const respLead = valsalva ? 'Pressão intratorácica alta reduz o ' : (pr.fr===0 ? 'Apneia: sem oscilação respiratória do ' : `${Math.sin(model.breathPhase)>=0?'Inspiração':'Expiração'} ${Math.sin(model.breathPhase)>=0?'favorece':'reduz'} o `);
       setSvgRichLines(ui.status1, [[

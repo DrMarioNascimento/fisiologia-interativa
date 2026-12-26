@@ -1,0 +1,25 @@
+/* A descrição começa no mesmo ponto em todas as fases, sem limitar o texto. */
+.status-grid .card:has(.phase) {
+  height: auto;
+  min-width: 0;
+  justify-content: flex-start;
+}
+.status-grid .card .phase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(var(--titulo, 0px), auto) minmax(var(--descricao, 0px), auto);
+  align-content: start;
+  overflow-wrap: anywhere;
+  max-height: none;
+  overflow: visible;
+}
+.status-grid .card .phase > small {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+@media (max-width: 650px) {
+  .status-grid .card .phase { font-size: clamp(18px, 5vw, 22px); }
+}
+#timelineRow .timeline-step.active { border-width: 1px; }
+#modeBadge[data-lupa]::after { content: attr(data-lupa); visibility: hidden; }

@@ -4,3 +4,11 @@
 
 /* Busto em SVG: recorte independente das regras globais de imagem. */
 header.shell{padding-top:48px}.brand{gap:18px;flex-wrap:nowrap}.brand .avatar-frame{flex-basis:100px;width:100px;height:62px;margin-bottom:-8px;isolation:isolate}.avatar-frame .avatar-portrait{position:absolute;display:block;width:96px;height:93px;max-width:none;bottom:7px;left:1px;overflow:hidden;filter:drop-shadow(0 3px 2px #0007)}.brand>span:last-child{min-width:0}@media(max-width:480px){header.shell{padding-top:42px}.brand{gap:14px}.titlebar{row-gap:20px}}
+
+.toolbar #clock{flex-basis:min(100%,29ch);font-variant-numeric:tabular-nums}
+.response-phrases{display:flow-root}
+#inhibin,#organs,#labs{font-variant-numeric:tabular-nums}
+/* As molduras têm a mesma largura desde o primeiro desenho do cartão. */
+#charts .chart-card,#organs .tissue-card,#labs .lab,.response-indicators>div{border-left-width:5px;border-left-style:solid}
+#organs .tissue-card:nth-child(2){container-type:inline-size}
+@container (max-width:350px){#organs .tissue-card:nth-child(2) p:first-of-type{min-height:2lh}}

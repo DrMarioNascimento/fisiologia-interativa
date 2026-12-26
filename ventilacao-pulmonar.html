@@ -104,6 +104,15 @@ input[type=checkbox]:before{background:radial-gradient(circle at 35% 25%,#fff,#d
 <style>
 body .controls button,body .state-btn,body .tool-button,body .vent-seg-btn,body button.preset,body input[type=range],body .settings-grid select,body .controls label{min-height:44px!important;box-sizing:border-box}
 </style>
+<style>
+/* Cada linha reserva o espaço do texto mais alto, inclusive após girar o celular. */
+#phaseText,.phase small[data-reserve]{display:grid;grid-template-columns:minmax(0,1fr)}
+#phaseText>span,.phase small[data-reserve]>span,.phase small[data-reserve]::after{grid-area:1/1}
+#phaseText>small{grid-area:2/1}
+#phaseText>[aria-hidden],.phase small[data-reserve]::after{visibility:hidden;pointer-events:none}
+#phaseText>[aria-hidden]::before{content:attr(data-phase)}
+.phase small[data-reserve]::after{content:attr(data-reserve)}
+</style>
 </head>
 <body>
 <header class="masthead"><div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> FISIOLOGIA INTERATIVA</div><span class="edition">LABORATÓRIO RESPIRATÓRIO</span></header>
@@ -144,7 +153,7 @@ body .controls button,body .state-btn,body .tool-button,body .vent-seg-btn,body 
   <div class="physio-alerts" id="physioAlerts" aria-live="polite" hidden></div>
 
   <div class="status-grid">
-    <div class="card" id="phaseCard"><div class="card-title">Fase atual</div><div class="phase" id="phaseText">Repouso inicial<small id="phaseDesc">Fim da expiração: volume expiratório final, fluxo mínimo e Palv próxima de 0.</small></div></div>
+    <div class="card" id="phaseCard"><div class="card-title">Fase atual</div><div class="phase" id="phaseText"><span id="phaseName">Repouso inicial</span><small id="phaseDesc">Fim da expiração: volume expiratório final, fluxo mínimo e Palv próxima de 0.</small></div></div>
     <div class="card" id="valueCard"><div class="card-title">Volume pulmonar</div><div class="phase" id="valueText">2,40 L<small id="valueDesc">40% da CPT</small></div></div>
     <div class="card" id="vtCard"><div class="card-title">Vt · volume corrente</div><div class="phase">500 mL<small>mL/kg</small></div></div>
     <div class="card" id="palvCard"><div class="card-title">Palv · pressão alveolar</div><div class="phase" id="palvText">0,0<small>cmH₂O</small></div></div>
@@ -332,7 +341,7 @@ body .controls button,body .state-btn,body .tool-button,body .vent-seg-btn,body 
 
   function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
   function getSpeed(){ return parseFloat(speedRange.value); }
-  function getStage(f){ return stages.find(s => f >= s.start && f <= s.end) || stages[0]; }
+  function getStage(f){ return stages.find(s => f <= s.end) || stages[stages.length - 1]; }
   const nf = (v, d = 1) => Number(v).toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d});
 
   const frText = value => Number(value).toLocaleString('pt-BR',{maximumFractionDigits:1});
@@ -1015,10 +1024,41 @@ body .controls button,body .state-btn,body .tool-button,body .vent-seg-btn,body 
   }
 
   // ===================== Painel de variáveis =====================
+  // O navegador calcula a altura das variantes na mesma célula. Só as trocamos
+  // ao mudar os parâmetros, sem ler medidas nem recalcular alturas a cada quadro.
+  let reservedCycle;
+  function reserveCycle(c){
+    if(reservedCycle === c) return;
+    reservedCycle = c;
+    const phase = $('phaseText');
+    phase.querySelectorAll('[aria-hidden]').forEach(el => el.remove());
+    const variants = stages.slice();
+    for(const st of variants){
+      for(const [tag, text] of [['span', st.name], ['small', st.desc]]){
+        const sample = document.createElement(tag);
+        sample.setAttribute('aria-hidden', 'true');
+        sample.dataset.phase = text;
+        phase.append(sample);
+      }
+    }
+    function reserveReading(id, pattern, sample){
+      const el = $(id).querySelector('small');
+      if(!el.firstElementChild){
+        const live = document.createElement('span');
+        live.textContent = el.textContent;
+        el.replaceChildren(live);
+      }
+      el.dataset.reserve = el.textContent.replace(pattern, sample);
+    }
+    reserveReading('valueCard', /^\d+%/, '100%');
+    reserveReading('vtCard', /agora \d+/, 'agora 9999');
+    reserveReading('pplCard', /PL [-−\d,]+/, 'PL −99,9');
+    reserveReading('pawCard', /agora [-−\d,]+/, 'agora −99,9');
+  }
   function setCard(id, value, small){
     const el = $(id).querySelector('.phase');
     el.firstChild.textContent = value;
-    if(small !== undefined){ const sm = el.querySelector('small'); if(sm) sm.textContent = small; }
+    if(small !== undefined){ const sm = el.querySelector('small'); if(sm) (sm.firstElementChild || sm).textContent = small; }
   }
   function paco2Text(v){ return v > PACO2_CAP ? '>120' : Math.round(v) < 15 ? '<15' : nf(v, 0); }
   function sao2Text(v){ return v < 50 ? '<50%' : nf(v,1) + '%'; }
@@ -1127,6 +1167,7 @@ body .controls button,body .state-btn,body .tool-button,body .vent-seg-btn,body 
     $('vdvtCard').classList.toggle('card-alert', !cv && m.vdvt >= 1);
     $('sao2Card').classList.toggle('card-alert', m.sao2 < 90);
     $('paco2Card').classList.toggle('card-alert', m.paco2Raw > 45 && !cv);
+    reserveCycle(c);
     cards.forEach(card => card.style.setProperty('--phase', st.color));
     const asyncLabel = (mech && model.asynchrony !== 'none') ? (' · ' + asynchronySelect.options[asynchronySelect.selectedIndex].text) : '';
     modeBadge.textContent = (mech ? ('Ventilação mecânica · ' + (model.strategy === 'vcv' ? 'VCV' : 'PCV') + asyncLabel) : ('Ventilação espontânea' + (cv ? ' · manobra de capacidade vital' : ''))) + ' · ' + (stepModeToggle.checked ? (stepAwaitPlay ? 'etapas pausado' : 'etapas') : 'contínuo');

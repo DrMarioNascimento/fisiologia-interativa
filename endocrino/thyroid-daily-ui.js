@@ -62,5 +62,12 @@ export function mountDailyView({pauseExperiment,drawExperiment}) {
  $('daily-play').onclick=()=>{if(timer){stop();return;}$('daily-play').textContent='Pausar';timer=setInterval(()=>{hour=(hour+.25)%24;render();},500);};
  for(const b of document.querySelectorAll('[data-daily-hormone]'))b.onclick=()=>{const h=b.dataset.dailyHormone;if(visible.has(h)){if(visible.size===1)return;visible.delete(h);}else visible.add(h);for(const x of document.querySelectorAll('[data-daily-hormone]')){const yes=visible.has(x.dataset.dailyHormone);x.setAttribute('aria-pressed',String(yes));x.disabled=yes&&visible.size===1;}render();};
  $('daily-export').onclick=()=>{const s=$('daily-study').value,u=URL.createObjectURL(new Blob([studyCSV(s,$('daily-sex').value,$('daily-reference').value)],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='tireoide-estudo-'+s+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+ // O estilo compartilhado pode mudar a largura depois do primeiro desenho.
+ let lastWidth=0;
+ new ResizeObserver(([entry])=>{
+  const width=entry.contentRect.width;
+  if(width&&lastWidth!==width){lastWidth=width;render();}
+ }).observe($('daily-chart'));
+ window.addEventListener('load',render);
  document.defaultView?.addEventListener('resize',render);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});render();return{showExperiment:()=>setView('experiment')};
 }

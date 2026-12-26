@@ -217,7 +217,15 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
 </style><style id="fi-graficos-revisao-20261212">.dot{background-image:radial-gradient(circle at 29% 24%,#ffffffed 0%,#ffffff68 18%,#ffffff08 38%,#00000000 49%,#0000003d 77%,#00000065 100%)!important;box-shadow:inset 0 1px 1px #ffffff9c,inset 0 -2px 3px #00000040,0 2px 3px #0000003b!important;}
 #barLegend .dot{width:13px;height:13px;margin-right:6px;vertical-align:-2px}@media(max-width:360px){#barLegend .dot{width:11px;height:11px;margin-right:4px}}
 #pletVolumes .plet-reference small::before{border-top-width:2px}
-</style></head>
+</style><style>
+/* O botão ocupa o maior rótulo mesmo quando o grupo vira uma grade no celular. */
+#btnStart{display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
+#btnStart>span,#btnStart::before,#btnStart::after{grid-area:1/1}
+#btnStart::before,#btnStart::after{visibility:hidden;pointer-events:none}
+#btnStart::before{content:"▶ Realizar medição"}
+#btnStart::after{content:"Em andamento…"}
+</style>
+</head>
 <body><div class="mobile-topbar"><h2>Pletismografia em tempo real</h2><button class="mobile-playtoggle" id="mobilePlayToggle" type="button">▶ Medir</button></div><div class="mobile-tabnav" role="tablist" aria-label="Seções do simulador"><button type="button" data-tabnav="teste" class="active">Cabine</button><button type="button" data-tabnav="paciente">Paciente</button><button type="button" data-tabnav="resultados">Resultados</button></div>
 <header><div class="brand"><small>FISIOLOGIA INTERATIVA</small><strong>Pletismografia em tempo real</strong></div><div class="head-note">UM LABORATÓRIO PARA APRENDER</div></header>
 <main><section class="intro"><div><span class="eyebrow">VOLUMES · BOYLE · RESISTÊNCIA</span><h1>Feche o shutter.<br><em>Ofegue.</em></h1><p>Acompanhe a medição na cabine pletismográfica: veja a lei de Boyle revelar o volume de gás que a espirometria não alcança, e descubra o que a CPT, o VR e a resistência das vias aéreas dizem sobre o pulmão.</p></div><div class="intro-side"><span>EXPERIMENTE</span><p>Escolha um paciente, ajuste a fisiopatologia e realize a medição.</p><a href="#laboratorio">Começar a medição</a></div></section>
@@ -240,7 +248,7 @@ body.focus-mode>.fi-mf-dock .fi-mf-exit{width:44px!important;margin-inline-start
 <div class="panel test-panel" data-tab="teste"><div class="panel-head"><div><span class="kicker">CABINE PLETISMOGRÁFICA</span><h2>Realize a medição</h2></div><button id="focus" class="focus-button" type="button" aria-pressed="false">Tela cheia</button></div>
 <div class="stages" id="stages"><div class="stage" data-st="1"><b>1</b>Respiração tranquila</div><div class="stage" data-st="2"><b>2</b>Shutter fechado: ofego</div><div class="stage" data-st="3"><b>3</b>Expiração lenta até o VR</div><div class="stage" data-st="4"><b>4</b>Inspiração lenta até a CPT</div></div>
 <div id="coach" class="coach" aria-live="polite"></div>
-<div class="transport"><button id="btnStart" class="primary" type="button">▶ Realizar medição</button><button id="btnPause" type="button">Pausar</button><button id="btnAuto" type="button">Fazer 3 medições</button><div class="seg" id="speedSeg" role="group" aria-label="Velocidade da simulação"><button type="button" data-speed="1" aria-pressed="false">1×</button><button type="button" data-speed="2" class="on" aria-pressed="true">2×</button><button type="button" data-speed="4" aria-pressed="false">4×</button></div><div class="grow"><button id="btnReset" class="danger" type="button">Reiniciar exame</button></div></div>
+<div class="transport"><button id="btnStart" class="primary" type="button"><span>▶ Realizar medição</span></button><button id="btnPause" type="button">Pausar</button><button id="btnAuto" type="button">Fazer 3 medições</button><div class="seg" id="speedSeg" role="group" aria-label="Velocidade da simulação"><button type="button" data-speed="1" aria-pressed="false">1×</button><button type="button" data-speed="2" class="on" aria-pressed="true">2×</button><button type="button" data-speed="4" aria-pressed="false">4×</button></div><div class="grow"><button id="btnReset" class="danger" type="button">Reiniciar exame</button></div></div>
 <div class="metric-grid sens" aria-label="Leituras da cabine"><div class="metric s-fase" style="--metric-strong:#17324d;--metric-color:rgba(23,50,77,.18)"><small>Fase</small><strong id="sPhase">Aguardando</strong></div><div class="metric" style="--metric-strong:#17324d;--metric-color:rgba(23,50,77,.18)"><small>Shutter</small><strong id="sShut">Aberto</strong></div><div class="metric" style="--metric-strong:var(--c-time);--metric-color:color-mix(in srgb,var(--c-time) 26%,transparent)"><small>Tempo</small><strong id="sTime">0,00<i>s</i></strong></div><div class="metric" style="--metric-strong:var(--c-flow);--metric-color:color-mix(in srgb,var(--c-flow) 30%,transparent)"><small>Fluxo</small><strong id="sFlow">0,00<i>L/s</i></strong></div><div class="metric" style="--metric-strong:var(--c-pm);--metric-color:color-mix(in srgb,var(--c-pm) 26%,transparent)"><small>Pressão na boca</small><strong id="sPm">0,0<i>cmH₂O</i></strong></div></div>
 <div class="chart-title"><b>Volume pulmonar durante a medição</b><span>variação em relação à CRF inicial (L) × tempo (s)</span></div><canvas id="cvStrip" class="cv strip" role="img" aria-label="Volume pulmonar durante a medição"></canvas>
 <div class="charts"><div><div class="chart-title"><b>Laço do shutter fechado</b><span>ΔV torácico (mL) × pressão na boca</span></div><canvas id="cvTgv" class="cv fv" role="img" aria-label="Laço ΔV torácico versus pressão na boca"></canvas></div><div><div class="chart-title"><b>Laço da resistência</b><span>ΔV torácico (mL) × fluxo (L/s)</span></div><canvas id="cvRaw" class="cv fv" role="img" aria-label="Laço ΔV torácico versus fluxo"></canvas></div></div>
@@ -555,7 +563,7 @@ function updatePatientUI(){
   $('phaseBadge').textContent=S.age<12?'Criança':S.age<18?'Adolescente':S.age>=60?'Idoso':'Adulto';}
 function setFill(el){el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');}
 function updateButtons(){const finished=S.cur&&S.tCur>=S.cur.total-1e-6,mid=S.cur&&!finished&&!S.running;
-  $('btnStart').textContent=S.running?'Em andamento…':mid?'▶ Continuar':S.cur?'▶ Nova medição':'▶ Realizar medição';
+  $('btnStart').firstElementChild.textContent=S.running?'Em andamento…':mid?'▶ Continuar':S.cur?'▶ Nova medição':'▶ Realizar medição';
   $('btnStart').disabled=S.running||(S.trials.length>=8&&!mid);$('btnPause').disabled=!S.running;$('btnAuto').disabled=S.running||S.trials.length>5;
   $('mobilePlayToggle').textContent=S.running?'⏸ Pausar':mid?'▶ Continuar':'▶ Medir';
   document.querySelectorAll('[data-speed]').forEach(b=>{const on=Number(b.dataset.speed)===S.speed;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
@@ -568,6 +576,7 @@ function reserveAll(){const P=P0();
   reserve($('capQuality'),['Realize uma medição para capturar os valores.','<b class="no">Medição não aceitável</b> · laço do shutter aberto ✗ (defasagem de 27°) · ofego a 3,0 Hz ✗ (rápido demais) · bochechas sem apoio ✗ (a pressão na boca subestima a alveolar). Repita com ofego mais lento.<br>&nbsp;']);
   rows.forEach(([k,lb,d])=>reserve($('ms_'+k),['<span>Previsto: 99,99</span><span>LIN: 99,99</span>','<span>999% do previsto</span><span>Previsto: 99,99</span><b>abaixo do LIN</b>']));
   reserve($('sPhase'),PH);
+  reserve($('mv_raw'),['99,99<i>'+UN.raw+'</i>']);
   reserve($('profileInfo'),profiles.map(p=>p.info).concat(['Paciente personalizado: combine obstrução, aprisionamento, restrição e obesidade para ver o efeito de cada um nos volumes.']));
   reserve($('rangeHint'),['Criança · 5 a 11 anos. Abaixo de 6 anos o exame exige muita colaboração e raramente é feito: use como demonstração.','Idoso · 60 anos ou mais. Idade acima de 80 anos, limite das equações GLI 2021 (5 a 80 anos): os valores previstos são extrapolados.']);
   ['fBoyle','fRaw','fTlc','fRv','fRatio','fHe'].forEach(i=>reserve($(i),['969 × 99,99 mL/cmH₂O ÷ 1000 = <b>9,99 L</b>. 9,9 mL por L/s ÷ CRF → <b>9,99 cmH₂O/(L/s)</b> (sRaw 99,9 cmH₂O·s).','9,99 − 9,99 = <b>9,99 L</b> de gás não ventilado (razão CRF hélio ÷ CRF pleti = 0,99).']));}

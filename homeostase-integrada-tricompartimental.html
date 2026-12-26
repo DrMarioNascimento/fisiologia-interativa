@@ -591,7 +591,31 @@ box-shadow:inset 0 2px 1px #ffffff35,inset 2px 0 3px #ffffff0d,inset -2px 0 4px 
 :is(.compartment-meter,.boundary-card,.equation-card):not(#cards-reference-reserved)>*{position:relative;z-index:1;}
 .compartment-meter:nth-child(1){--reference-accent:var(--plasma)!important}.compartment-meter:nth-child(2){--reference-accent:var(--lec)!important}.compartment-meter:nth-child(3){--reference-accent:var(--lic)!important}.equation-card{--reference-accent:var(--eq,#b6cad9)!important}
 </style>
-<script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style>
+/* O relógio e o texto mudam de escala em pleno funcionamento. */
+#adaptive-clock .clock-main { min-height: 32px; align-items: center; }
+#clock-process { min-height: 2lh; }
+#status-text { min-height: 2lh; }
+#phase-banner[data-cenario] { min-height: calc(3lh + 24px); }
+#phase-banner:is([data-cenario="vomiting"],[data-cenario="hemorrhage"]) { min-height: calc(4lh + 24px); }
+.stage .status { display: grid; grid-template-columns: auto minmax(0,1fr) 11ch; }
+.stage .status b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#sci-donnan-sub, #sci-osm-text, #sci-starling-text { min-height: 3lh; }
+@media (max-width: 760px) {
+  #phase-banner[data-cenario] { min-height: calc(5lh + 24px); }
+  #phase-banner:is([data-cenario="vomiting"],[data-cenario="hemorrhage"]) { min-height: calc(7lh + 24px); }
+  .stage .status { grid-template-columns: auto minmax(0,1fr); }
+  .stage .status b { grid-column: 2; }
+  #status-text { min-height: 3lh; }
+}
+@media (max-width: 425px) {
+  #phase-banner[data-cenario] { min-height: calc(6lh + 24px); }
+  #phase-banner:is([data-cenario="vomiting"],[data-cenario="hemorrhage"]) { min-height: calc(9lh + 24px); }
+  #sci-donnan-sub { min-height: 5lh; }
+  #status-text { min-height: 4lh; }
+}
+</style>
+</head>
 <body>
 <main class="app">
   <header><div><h1>Homeostase Integrada Tricompartimentada</h1><p class="subtitle">Plasma, interstício e célula: água, eletrólitos, potencial de membrana e compensação renal</p></div><div class="header-tools"><label class="time-speed" id="adaptive-clock" data-scale="electric"><span class="clock-main"><span id="clock-process">Resposta elétrica</span><b id="clock">0 ms</b></span><span class="time-line"><span id="total-clock">Tempo fisiológico: 00 h 00 min</span><output id="speed-out">1× · ms</output></span><input id="sim-speed" type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Velocidade de reprodução do tempo fisiológico"></label><nav class="modes" aria-label="Níveis de complexidade"><button class="active">1 · Potencial de membrana</button><button>2 · Osmose e Donnan</button><button>3 · Homeostase integrada</button></nav></div></header>
@@ -1253,10 +1277,12 @@ box-shadow:inset 0 2px 1px #ffffff35,inset 2px 0 3px #ffffff0d,inset -2px 0 4px 
     if(restoreChannels)for(const id of ["na-perm","k-perm","water-perm"]){const el=$(id),v=+el.defaultValue;el.value=el.defaultValue;$(id+"-out").textContent=v<.1?v.toFixed(3).replace(".",","):v.toFixed(2).replace(".",",")}
     s=newState();s.mode=mode;running=true;selectedSubstance=mode===1?"Na":"water";manualPackets={};railManualUntil={water:0,Na:0,K:0,Cl:0,NaCl:0};
     s.phaseKey=mode===1?"electric":mode===2?"osmotic":"capillary";s.processLabel=PHASE_SCALES[s.phaseKey].label;s.phaseStarted=0;
+    $("phase-banner").removeAttribute("data-cenario");
     configureLevel(mode);$("run").textContent="❚❚ Pausar simulação";render()
   }
   function scenario(name){
     const mode=s.mode;reset(mode,false);s.scenario=name;s.scenarioTime=0;s.phase="Cenário iniciado.";
+    $("phase-banner").dataset.cenario=name;
     selectedSubstance=name==="salt"||name==="hypertonic"?"NaCl":name==="hyperK"?"K":"water";configureLevel(mode);
   }
   /* Intervenções: cada íon entra com seu contraíon, preservando a eletroneutralidade.

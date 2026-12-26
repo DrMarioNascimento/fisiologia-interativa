@@ -109,6 +109,10 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   .biofeedback-usuario :is(.dropdown-current,.slider-value,.chrono-label,.agenda-label,.agenda-check,.agenda-days label,.agenda-days legend,.agenda-next,.metric-title,.metric-sub,.session-live,.ritmo-nota,.session-panel label,.session-history summary,#respFocusElapsed) { font-size:1rem;line-height:1.42;overflow-wrap:anywhere }
   .biofeedback-usuario :is(.dropdown-content label,.dropdown-content select,.dropdown-content input:not([type=range]):not([type=checkbox]),.dropdown-content button,.dropdown-content summary,.instruction,.resp-audio-preview,.reset-all) { font-size:1rem;line-height:1.4 }
   .biofeedback-usuario .instruction { font-size:1.125rem;text-align:center }
+  /* A orientação de expiração pode ocupar duas linhas, inclusive no modo foco. */
+  @media (max-width:420px), (orientation:landscape) and (max-height:520px) {
+    .biofeedback-usuario #instrucao { min-height:2.8em;min-height:2lh }
+  }
   .biofeedback-usuario .indicators { grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch }
   .biofeedback-usuario .indicators .metric {
     display:grid;grid-template-rows:auto minmax(2.25rem,auto) auto;align-content:start;row-gap:4px;min-width:0

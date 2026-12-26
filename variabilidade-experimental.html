@@ -39,6 +39,8 @@ button[aria-pressed=true]{background:#173d42;border-color:var(--cyan);color:var(
 select{width:100%}
 .monitor-head,.bar,.legend,.metric-buttons,.question-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .monitor-head{justify-content:space-between}
+.monitor .monitor-head{display:grid;grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:520px){.monitor .monitor-head{grid-template-columns:minmax(0,1fr)}}
 .status{font-weight:700;color:var(--cyan);font-size:.87rem}
 /* Rebaixo contínuo ao redor do vidro do monitor. */
 .screen{

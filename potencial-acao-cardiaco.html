@@ -187,7 +187,9 @@ canvas{
 @media(max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){body{padding:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))}.topbar{display:block;padding:16px}.controls{gap:12px;padding:12px}.controls button{flex:1 1 40%}.controls label,.controls .pill{flex:1 1 100%;font-size:14px;justify-content:space-between}.status-grid{grid-template-columns:minmax(0,1fr)}.status-grid .card{min-height:0}.scenario-row{display:grid;grid-template-columns:minmax(0,1fr);padding:12px}.scenario-label{margin:0;white-space:normal}.timeline-row,.stage-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.timeline-step:after{display:none}.timeline-step{min-width:0}.figure-scroll canvas{width:var(--figure-width);max-width:none}.figure-scroll.overview canvas{width:100%;max-width:100%}.figure-hint{display:block}.legend{padding:17px}.layout .panel{padding:10px}.figure-scroll{max-height:70svh}.phase small{font-size:14px}.ion-key{gap:7px}.mode-line{text-align:left}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.ion-na{color:#70bcff;font-weight:650}.ion-k{color:#ff8990;font-weight:650}.ion-ca{color:#f4e76a;font-weight:650}.ion-glucose{color:#87d29e;font-weight:650}.ion-atp{color:#c4a2f6;font-weight:650}.ion-adp{color:#a6c5ee;font-weight:650}.ion-pi{color:#d8cb9a;font-weight:650}.ion-sglt{color:#60d2c5;font-weight:650}.ion-pump{color:#ff9b42;font-weight:650}.ion-vm{color:#e0edf5;font-weight:650}.ion-gradient{color:#b3d6ef;font-weight:650}.ion-flux{color:#a9e1c0;font-weight:650}.ion-activity{color:#d4c095;font-weight:650}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+.ion-na{color:#70bcff;font-weight:650}.ion-k{color:#ff8990;font-weight:650}.ion-ca{color:#f4e76a;font-weight:650}.ion-glucose{color:#87d29e;font-weight:650}.ion-atp{color:#c4a2f6;font-weight:650}.ion-adp{color:#a6c5ee;font-weight:650}.ion-pi{color:#d8cb9a;font-weight:650}.ion-sglt{color:#60d2c5;font-weight:650}.ion-pump{color:#ff9b42;font-weight:650}.ion-vm{color:#e0edf5;font-weight:650}.ion-gradient{color:#b3d6ef;font-weight:650}.ion-flux{color:#a9e1c0;font-weight:650}.ion-activity{color:#d4c095;font-weight:650}</style><link rel="stylesheet" href="fases-celula-musculo.css">
+<script src="fases-celula-musculo.js"></script>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
 <body>
   <h1>Potencial de Ação do Cardiomiócito Ventricular</h1>
   <p class="subtitle">Simulador didático do potencial de ação ventricular com platô, canais de Na⁺ rápido, Ca²⁺ tipo L e K⁺.</p>
@@ -442,17 +444,27 @@ function isAmio(){ return pharmMode === 'amio'; }
     return 'IKr/IKs → IK1';
   }
 
+  function descricaoVm(polarity){
+    return `${polarity}. DPA₉₀ ≈ ${fmt(apd90().apd,1)} ms neste cenário.`;
+  }
+  window.reservarFases?.(() => [
+    [phaseText, getStages().map(s => [s.name, s.desc])],
+    [valueText, ['Interior positivo', 'Interior negativo'].map(p => ['-90 mV', descricaoVm(p)])],
+    [flowText, getStages().map(s => [s.event, s.eventDesc])]
+  ]);
   function updateStatus(){
     const st = getStage(frame), vm = getVm(frame), polarity = vm >= 0 ? 'Interior positivo' : 'Interior negativo';
     semanticLead(phaseText,st.name);
     phaseDesc.textContent = st.desc;
     semanticLead(valueText,`${Math.round(vm)} mV`);
-    valueDesc.textContent = `${polarity}. DPA₉₀ ≈ ${fmt(apd90().apd,1)} ms neste cenário.`;
+    valueDesc.textContent = descricaoVm(polarity);
     semanticLead(flowText,st.event);
     flowDesc.textContent = st.eventDesc;
     setCardsColor(st.color);
     const bits = [stepModeToggle.checked ? (stepAwaitPlay ? 'Modo: etapas (pausado)' : 'Modo: etapas') : 'Modo: contínuo', 'Farmacologia: ' + PHARM_NAMES[pharmMode]];
-    if (inLupa(frame)) bits.push(`Lupa temporal ×${LUPA.factor}`);
+    const lupa = `Lupa temporal ×${LUPA.factor}`;
+    if (inLupa(frame)) bits.push(lupa);
+    modeBadge.dataset.lupa = inLupa(frame) ? '' : ' · ' + lupa;
     modeBadge.textContent = bits.join(' · ');
   }
 
@@ -466,7 +478,7 @@ function isAmio(){ return pharmMode === 'amio'; }
       <div class="stage-node" aria-current="${active ? 'step' : 'false'}" style="border-color:${s.color};box-shadow:${active ? '0 0 0 2px ' + s.color + '55, 0 10px 24px ' + s.color + '22, inset 0 0 0 1px ' + s.color + '30' : 'inset 0 0 0 1px ' + s.color + '20'};background:${active ? s.color + '22' : '#142c3c'}">
         <div class="stage-num" style="background:${active ? s.color : '#223b4d'};color:${active ? '#0a1722' : '#c4d8e6'}">${idx+1}</div>
         <div class="stage-name" style="color:${s.color}">${s.short}</div>
-        <div class="stage-mini" style="font-weight:${active ? '700' : '400'};color:${active ? '#e5f2fa' : '#a9c4d7'}">${semanticHTML(s.event)}</div>
+        <div class="stage-mini" style="font-weight:600;color:${active ? '#e5f2fa' : '#a9c4d7'}">${semanticHTML(s.event)}</div>
       </div>`;
     }).join('');
   }

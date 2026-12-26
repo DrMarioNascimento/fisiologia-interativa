@@ -12,3 +12,8 @@ input[type=range]:is(#day,#length){height:44px;margin-block:6px 0;background:tra
 input[type=range]:is(#day,#length)::-webkit-slider-runnable-track{height:12px;background:#061521;border:1px solid #58798d;border-radius:20px;box-shadow:inset 0 3px 5px #0008}
 input[type=range]:is(#day,#length)::-webkit-slider-thumb{margin-top:-9px}
 input[type=range]:is(#day,#length)::-moz-range-track{height:12px;background:#061521;border:1px solid #58798d;border-radius:20px;box-shadow:inset 0 3px 5px #0008}
+
+/* Reserva para o relógio sem forçar uma segunda linha na barra. */
+.toolbar #clock{min-width:min(100%,21ch);font-variant-numeric:tabular-nums}
+#explanation{display:flow-root}
+#labs .lab{border-left-width:5px}

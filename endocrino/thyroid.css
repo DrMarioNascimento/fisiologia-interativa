@@ -218,3 +218,8 @@ footer.wrap{padding:20px 0 32px;font-size:13px;color:var(--muted)}
 .reference-compact #daily-description,.reference-compact #daily-legend,.reference-compact .chart-actions,.reference-compact .interpretation,.reference-compact details,.reference-compact #daily-export,.reference-compact #daily-pediatric{display:none!important}
 .reference-compact #daily-chart{max-height:210px}.reference-compact #daily-chart polyline{stroke-dasharray:2 5}.reference-compact #daily-chart .daily-cursor{display:none}.reference-compact #daily-heading{font-size:15px}.reference-compact #expected-study-note{font-size:12px;line-height:1.5}
 @media(max-width:640px){.scenario-picker{padding:13px!important}.scenario-picker-title{font-size:16px}.reference-compact #daily-chart{max-height:none}.reference-compact .profile-heading{gap:10px}}
+/* Horas e medidas mudam a cada quarto de hora. */
+.daily-readout{container-type:inline-size;font-variant-numeric:tabular-nums}
+@container (max-width:315px){.daily-readout p{min-height:2lh}}
+@container (max-width:165px){.daily-readout p{min-height:3lh}}
+.history-details .table-wrap{height:min(55vh,38rem)}

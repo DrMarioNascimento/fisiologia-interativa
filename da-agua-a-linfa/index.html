@@ -61,6 +61,18 @@ button:is([aria-selected=true],[aria-pressed=true]){background:linear-gradient(#
  .fs-readouts>p{grid-column:1/-1}
  .fs-value{padding:4px 6px}
 }
+
+/* A legenda mais longa define o espaço do ciclo, inclusive em tela cheia. */
+.cycle-detail>div:first-child{flex:1;min-width:0;container-type:inline-size}
+.valve-states span{min-width:10em}
+#cycleText{min-height:2lh}
+@container (max-width:410px){#cycleText{min-height:3lh}}
+@container (max-width:305px){#cycleText{min-height:4lh}}
+@container (max-width:245px){#cycleText{min-height:5lh}#cycleTitle{display:block;min-height:2lh}}
+#balance{container-type:inline-size;font-variant-numeric:tabular-nums}
+#graphSummary{min-height:2lh}
+@container (max-width:285px){#graphSummary{min-height:3lh}}
+@container (min-width:650px){#graphSummary{min-height:1lh}}
 </style></head>
 <body><main class="shell">
 <header><div class="band"><p class="eyebrow" id="courseHeader">Fisiologia Interativa · Sistema linfático</p><span class="status">Simulador didático</span></div><h1>Da água <span>à linfa</span></h1><p class="intro">Aproxime até o tecido: de onde vem o líquido, por onde entra e o que o faz avançar?</p></header>

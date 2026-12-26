@@ -1,10 +1,50 @@
+import {reservaTexto} from '../reserva-texto.js';
 import {STAGES,HORMONES,stageById,referenceAt,createState,advance,effects,format} from './model.js?v=20261222-fidelidade';
 import {endometriumSVG,tissueState} from '../ciclo/tissues.js?v=20261222-fidelidade';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LIMIT=240;let stageId='peri-inicial',state,expected,forcing={},running=false,history=[],reference=[];
 function sample(){return {...state,expected:{...expected},forcing:{...forcing}};}
 function resetTime(){state=advance(createState(stageId),stageId,0,forcing);expected=createState(stageId);history=[sample()];}
-function init(){running=false;forcing={};$('loop').checked=false;resetTime();reference=[{...expected}];let q={...expected};for(let d=1;d<=LIMIT;d++){q=advance(q,stageId,1);reference.push({...q});}structure();render();}
+const experimentStatus=(fixed,state)=>(fixed.length?'Experimento com concentração fixada: '+fixed.map(k=>HORMONES[k].name).join(', ')+'. Os demais hormônios permanecem livres.':'Evolução fisiológica esperada — nenhum hormônio fixado.')+(state.t>=LIMIT-.001?($('loop').checked?' Janela concluída; repetição automática mantém as concentrações fixadas.':' Janela concluída; inicie novamente ou reinicie o tempo.'):'');
+const inhibinText=(state,expected)=>'Inibina B do modelo: '+format(state.inhibin)+' pg/mL · referência: '+format(expected.inhibin)+' pg/mL. A redução da inibina diminui a inibição seletiva do FSH.';
+const endometrialStage=(e)=>e.withdrawal?'retirada hormonal':e.secretory?'diferenciação secretora':e.lowEstrogen?'baixa estimulação estrogênica':'estímulo proliferativo';
+const ovulationText=(r,e)=>r.cycle===null?'Sem ciclo ovulatório no modelo.':e.ovulation?'Ovulação ocorreu neste ciclo do experimento.':'Ovulação ainda não ocorreu neste ciclo do experimento.';
+
+// Use as variações da própria trajetória, sem avançar o relógio visível.
+const reserveMenopause=reservaTexto(()=>{
+ const fixed=Object.keys(forcing),stage=stageById(stageId);
+ const variants={
+  '#experiment-status':[0,LIMIT].map(t=>experimentStatus(fixed,{t})),
+  '#inhibin':[],
+  '#organs .tissue-card:nth-child(2) h3':[],
+  '#organs .tissue-card:first-child p:last-child':[],
+  '#response .response-phrases':[],
+  '#response .muted':[]
+ };
+ const box=document.createElement('div'),seen=new Set();
+ function collect(q,ref){
+  const r=referenceAt(stageId,q.ovarianTime),e=effects(q,stageId);
+  variants['#inhibin'].push(inhibinText(q,ref));
+  variants['#organs .tissue-card:nth-child(2) h3'].push('Endométrio · '+endometrialStage(e));
+  variants['#organs .tissue-card:first-child p:last-child'].push('<strong>'+ovulationText(r,e)+'</strong>');
+  const html=responseHTML(r,e,stage,q,ref);
+  if(seen.has(html))return;
+  seen.add(html);
+  box.innerHTML=html;
+  variants['#response .response-phrases'].push(box.firstElementChild.innerHTML);
+  variants['#response .muted'].push(box.lastElementChild.innerHTML);
+ }
+ reference.forEach(q=>collect(q,q));
+ if(fixed.length){
+  let q=state;
+  for(let d=Math.floor(q.t);d<=LIMIT;d++){
+   collect(q,reference[d]);
+   q=advance(q,stageId,1,forcing);
+  }
+ }
+ return variants;
+});
+function init(){running=false;forcing={};$('loop').checked=false;resetTime();reference=[{...expected}];let q={...expected};for(let d=1;d<=LIMIT;d++){q=advance(q,stageId,1);reference.push({...q});}structure();render();reserveMenopause();}
 function structure(){
  $('stages').innerHTML=STAGES.map(s=>`<button data-stage="${s.id}" aria-pressed="${stageId===s.id}"><small>${esc(s.short)}</small>${esc(s.name)}</button>`).join('');
  const s=stageById(stageId);$('stage-title').textContent=s.name;$('stage-description').textContent=s.description;
@@ -15,9 +55,9 @@ function jump(days){if(state.t>=LIMIT-.001&&running&&$('loop').checked)resetTime
 function render(){
  const stage=stageById(stageId),r=referenceAt(stageId,state.ovarianTime),e=effects(state,stageId),fixed=Object.keys(forcing);
  $('clock').textContent='Dia do experimento '+format(state.t,1)+' / '+LIMIT;$('play').disabled=running;$('pause').disabled=!running;$('step').disabled=state.t>=LIMIT-.001;
- $('experiment-status').textContent=(fixed.length?'Experimento com concentração fixada: '+fixed.map(k=>HORMONES[k].name).join(', ')+'. Os demais hormônios permanecem livres.':'Evolução fisiológica esperada — nenhum hormônio fixado.')+(state.t>=LIMIT-.001?($('loop').checked?' Janela concluída; repetição automática mantém as concentrações fixadas.':' Janela concluída; inicie novamente ou reinicie o tempo.'):'');
+ $('experiment-status').textContent=experimentStatus(fixed,state);
  $('labs').innerHTML=Object.entries(HORMONES).map(([id,h])=>`<div class="lab"><small>${esc(h.name)}</small><b style="color:${h.color}">${format(state[id],id==='p4'?2:1)}</b><small>${esc(h.unit)} · ${Object.hasOwn(forcing,id)?'fixado':'livre'}</small><small class="reference">Esperado no mesmo dia: ${format(expected[id],id==='p4'?2:1)} ${esc(h.unit)}</small></div>`).join('');
- $('inhibin').textContent='Inibina B do modelo: '+format(state.inhibin)+' pg/mL · referência: '+format(expected.inhibin)+' pg/mL. A redução da inibina diminui a inibição seletiva do FSH.';
+ $('inhibin').textContent=inhibinText(state,expected);
  for(const [id,h]of Object.entries(HORMONES)){$('v-'+id).textContent=format(Object.hasOwn(forcing,id)?forcing[id]:state[id],id==='p4'?2:1)+' '+h.unit+' · '+(Object.hasOwn(forcing,id)?'fixado':'livre');$('r-'+id).textContent='Esperado: '+format(expected[id],id==='p4'?2:1)+' '+h.unit;if(!Object.hasOwn(forcing,id))$('h-'+id).value=state[id];}
  draw();organs(r,e);response(r,e,stage);
 }
@@ -28,9 +68,10 @@ function organs(r,e){const stage=stageById(stageId),count=Math.round(stage.reser
  const ovary=`<svg viewBox="0 0 440 310" role="img" aria-label="Esquema da reserva funcional ovariana da etapa"><defs><radialGradient id="meno-ovary" cx="30%" cy="20%"><stop stop-color="#e8c0c2"/><stop offset=".6" stop-color="#ac7797"/><stop offset="1" stop-color="#4e304f"/></radialGradient><radialGradient id="meno-follicle" cx="25%" cy="20%"><stop stop-color="#a4dae2"/><stop offset="1" stop-color="#244a6b"/></radialGradient></defs><ellipse cx="217" cy="177" rx="143" ry="78" fill="#39263d"/><ellipse cx="211" cy="158" rx="143" ry="78" fill="url(#meno-ovary)" stroke="#f2ccd2" stroke-width="4"/>${follicles}${active}<text x="220" y="279" text-anchor="middle">${count?'Atividade folicular remanescente':'Baixa atividade folicular ovariana'}</text></svg>`;
  const tissue=tissueState(r.cycleDay||0,r.period||28,state.endo);tissue.endometrial=e.withdrawal?'menstrual':e.secretory?'secretora':'proliferativa';let endo=endometriumSVG(tissue);
  if(e.lowEstrogen)endo=endo.replace('<title id="en-title">Fase proliferativa</title>','<title id="en-title">Baixa estimulação estrogênica</title>').replace('Glândulas alongadas e regeneração da camada funcional.','Baixa estimulação hormonal e endométrio fino no modelo.').replace('Glândulas alongadas · proliferação','Baixa estimulação estrogênica');
- $('organs').innerHTML=`<article class="tissue-card"><h3>Ovário · ${esc(stage.name)}</h3>${ovary}<p>Os folículos pequenos simbolizam a disponibilidade da etapa, sem equivaler a uma contagem real. O folículo maior acompanha a maturação; a estrutura dourada representa o corpo lúteo após ovulação. Fixar FSH não cria novos folículos.</p><p><strong>${r.cycle===null?'Sem ciclo ovulatório no modelo.':e.ovulation?'Ovulação ocorreu neste ciclo do experimento.':'Ovulação ainda não ocorreu neste ciclo do experimento.'}</strong></p></article><article class="tissue-card"><h3>Endométrio · ${e.withdrawal?'retirada hormonal':e.secretory?'diferenciação secretora':e.lowEstrogen?'baixa estimulação estrogênica':'estímulo proliferativo'}</h3>${endo}<p>Espessura ilustrativa: <strong>${format(state.endo)} mm</strong> · esperado: ${format(expected.endo)} mm.</p><p>O estado do tecido acompanha a exposição hormonal e sua duração, não apenas a etapa selecionada.</p></article>`;
+ $('organs').innerHTML=`<article class="tissue-card"><h3>Ovário · ${esc(stage.name)}</h3>${ovary}<p>Os folículos pequenos simbolizam a disponibilidade da etapa, sem equivaler a uma contagem real. O folículo maior acompanha a maturação; a estrutura dourada representa o corpo lúteo após ovulação. Fixar FSH não cria novos folículos.</p><p><strong>${ovulationText(r,e)}</strong></p></article><article class="tissue-card"><h3>Endométrio · ${endometrialStage(e)}</h3>${endo}<p>Espessura ilustrativa: <strong>${format(state.endo)} mm</strong> · esperado: ${format(expected.endo)} mm.</p><p>O estado do tecido acompanha a exposição hormonal e sua duração, não apenas a etapa selecionada.</p></article>`;
 }
-function response(r,e,stage){const points=[];
+function response(r,e,stage){$('response').innerHTML=responseHTML(r,e,stage,state,expected);}
+function responseHTML(r,e,stage,state,expected){const points=[];
  if(stage.reserve===0)points.push('A baixa atividade folicular limita a produção ovariana. FSH alto representa principalmente a perda da retroalimentação; elevar FSH isoladamente não restabelece a reserva nem cria um novo ciclo.');
  else points.push('FSH favorece o crescimento folicular; LH fornece substrato androgênico para a produção de estradiol. A maturação e a retroalimentação modificam o ritmo ovariano do experimento. As oportunidades de recrutamento ainda seguem uma trajetória ilustrativa da etapa.');
  if(Object.hasOwn(forcing,'e2'))points.push(format(state.e2)===format(expected.e2)?'O E2 imposto coincide com a referência na precisão exibida. Os demais hormônios podem refletir exposições anteriores.':state.e2>expected.e2?'O E2 imposto está acima da referência deste dia: fora da janela de retroalimentação positiva, tende a reduzir FSH/LH. A adaptação leva tempo.':'O E2 imposto está abaixo da referência deste dia: a redução da retroalimentação pode aumentar as gonadotrofinas livres.');
@@ -41,13 +82,13 @@ function response(r,e,stage){const points=[];
  if(e.withdrawal)points.push('A queda da P4 após preparo estrogênico e diferenciação secretora ativou a resposta de retirada no endométrio. O desenho representa descamação didática, não previsão de sangramento.');
  if(!e.secretory&&!e.withdrawal&&state.p4>3)points.push('A P4 está elevada, mas a resposta secretora requer preparo estrogênico e tempo de exposição: mover o slider não transforma imediatamente o tecido.');
  points.push('Sintomas vasomotores, sono, humor e desempenho não são determinados por um único valor hormonal; não há previsão individual desses desfechos.');
- $('response').innerHTML=points.map(p=>`<p>${esc(p)}</p>`).join('')+`<div class="response-indicators"><div><strong>Sinal estrogênico tecidual</strong><br>${e.lowEstrogen?'Baixo no modelo':'Preservado no modelo'} · adaptação com atraso de dias.</div><div><strong>Tendência de reabsorção óssea</strong><br>${esc(e.boneTrend)}. Sem estimativa numérica de reabsorção, densidade óssea ou fratura.</div></div><p class="muted">${r.cycle===null?'Tempo desde a última menstruação nesta trajetória: aproximadamente '+format(e.months,0)+' meses.':'Trajetória folicular ilustrativa do experimento: intervalo '+r.period+' dias · '+esc(r.phase)+'. O ritmo pode divergir da referência sem intervenção.'}</p>`;
+ return '<div class="response-phrases">'+points.map(p=>`<p>${esc(p)}</p>`).join('')+'</div>'+`<div class="response-indicators"><div><strong>Sinal estrogênico tecidual</strong><br>${e.lowEstrogen?'Baixo no modelo':'Preservado no modelo'} · adaptação com atraso de dias.</div><div><strong>Tendência de reabsorção óssea</strong><br>${esc(e.boneTrend)}. Sem estimativa numérica de reabsorção, densidade óssea ou fratura.</div></div><p class="muted">${r.cycle===null?'Tempo desde a última menstruação nesta trajetória: aproximadamente '+format(e.months,0)+' meses.':'Trajetória folicular ilustrativa do experimento: intervalo '+r.period+' dias · '+esc(r.phase)+'. O ritmo pode divergir da referência sem intervenção.'}</p>`;
 }
  $('stages').onclick=e=>{const b=e.target.closest('[data-stage]');if(!b)return;stageId=b.dataset.stage;init();};
- $('sliders').onchange=e=>{const id=e.target.dataset.fix;if(!id)return;if(e.target.checked)forcing[id]=Math.min(HORMONES[id].max,Math.max(HORMONES[id].min,+$('h-'+id).value));else delete forcing[id];$('h-'+id).disabled=!e.target.checked;state=advance(state,stageId,0,forcing);history.push(sample());render();};
- $('sliders').oninput=e=>{const id=e.target.dataset.hormone;if(!id||!Object.hasOwn(forcing,id))return;const h=HORMONES[id],v=+e.target.value;if(!Number.isFinite(v))return;forcing[id]=Math.min(h.max,Math.max(h.min,v));state=advance(state,stageId,0,forcing);history.push(sample());render();};
+ $('sliders').onchange=e=>{const id=e.target.dataset.fix;if(!id)return;if(e.target.checked)forcing[id]=Math.min(HORMONES[id].max,Math.max(HORMONES[id].min,+$('h-'+id).value));else delete forcing[id];$('h-'+id).disabled=!e.target.checked;state=advance(state,stageId,0,forcing);history.push(sample());render();reserveMenopause();};
+ $('sliders').oninput=e=>{const id=e.target.dataset.hormone;if(!id||!Object.hasOwn(forcing,id))return;const h=HORMONES[id],v=+e.target.value;if(!Number.isFinite(v))return;forcing[id]=Math.min(h.max,Math.max(h.min,v));state=advance(state,stageId,0,forcing);history.push(sample());render();reserveMenopause();};
  $('play').onclick=()=>{if(state.t>=LIMIT-.001)resetTime();running=true;render();};$('pause').onclick=()=>{running=false;render();};$('step').onclick=()=>{running=false;jump(7);};$('restore').onclick=init;$('reset').onclick=()=>{running=false;resetTime();render();};
- $('loop').onchange=render;
+ $('loop').onchange=()=>{render();reserveMenopause()};
  $('export').onclick=exportCSV;
  setInterval(()=>{if(running)jump(+$('speed').value*.25);},250);init();
 window.addEventListener("resize",draw);

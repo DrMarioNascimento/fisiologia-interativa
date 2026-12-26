@@ -296,7 +296,24 @@ box-shadow:inset 0 2px 1px #ffffff35,inset 2px 0 3px #ffffff0d,inset -2px 0 4px 
 :is(#readoutBody tr):not(#cards-reference-reserved)::after{content:''!important;display:block!important;position:absolute!important;right:-54px!important;bottom:-54px!important;left:auto!important;top:auto!important;width:128px!important;height:128px!important;border-radius:50%!important;border:0!important;background:radial-gradient(circle at center,var(--reference-accent) 0%,transparent 68%)!important;box-shadow:0 0 0 1.25px var(--reference-accent),0 0 11px 2px var(--reference-accent)!important;opacity:.34!important;transform:none!important;filter:none!important;pointer-events:none;z-index:0!important;}
 :is(#readoutBody tr):not(#cards-reference-reserved)>*{position:relative;z-index:1;}
 
-</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script defer src="tela-cheia-simuladores.js?v=20261207c"></script></head>
+</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script><script defer src="tela-cheia-simuladores.js?v=20261207c"></script><style>
+/* Manter a área do resultado mesmo durante a redistribuição da água. */
+#status { min-height: calc(4lh + 18px); font-variant-numeric: tabular-nums; }
+#playBtn { min-width: 8em; }
+#readoutBody td:not(:first-child) { white-space: nowrap; }
+#readoutBody tr { grid-template-rows: minmax(36px,auto) auto; align-content: start; }
+@media(max-width:760px) {
+  #status { min-height: calc(6lh + 18px); }
+  .controls-top #playBtn { min-height: 58px!important; min-width: 0; }
+}
+@media(max-width:430px) {
+  #status { min-height: calc(8lh + 18px); }
+  #readoutBody tr { grid-template-columns: minmax(0,1fr); }
+  #readoutBody td:not(:first-child)::before { display: inline-block; min-width: 3em; }
+}
+@media(max-width:360px) { #status { min-height: calc(10lh + 18px); } }
+</style>
+</head>
 <body>
   <div class="mobile-topbar">
     <h2>Osmose e Equilíbrio Hidroeletrolítico — Fisiologia Interativa</h2>
@@ -926,8 +943,20 @@ function updateReadout(){
   document.getElementById("hA").textContent = state.labelA;
   document.getElementById("hB").textContent = state.labelB;
   const A = state.A, B = state.B;
-  const rows = [];
-  const row = (color, label, va, vb) => rows.push(`<tr style="--reading:${color}"><td>${label}</td><td data-comp="${state.labelA}">${va}</td><td data-comp="${state.labelB}">${vb}</td></tr>`);
+  // Preserva os cartões e a formatação de cada linha durante a animação.
+  const tabela = document.getElementById("readoutBody");
+  let indice = 0;
+  function row(color, label, va, vb) {
+    const linha = tabela.rows[indice++] || tabela.insertRow();
+    if (!linha.cells.length) {
+      linha.style.setProperty("--reading", color);
+      linha.insertCell().innerHTML = label;
+      linha.insertCell().dataset.comp = state.labelA;
+      linha.insertCell().dataset.comp = state.labelB;
+    }
+    if (linha.cells[1].innerHTML !== va) linha.cells[1].innerHTML = va;
+    if (linha.cells[2].innerHTML !== vb) linha.cells[2].innerHTML = vb;
+  }
 
   row("var(--volume)", "Volume de água (L)", fmt(A.V,2), fmt(B.V,2));
   for(const sol of SOLUTES){
@@ -937,8 +966,6 @@ function updateReadout(){
   row("var(--tonicity)", "<b>Tonicidade — osmóis efetivos (mOsm/kg)</b>", `<b>${fmt(osmEfetiva(A),1)}</b>`, `<b>${fmt(osmEfetiva(B),1)}</b>`);
   row("var(--pressure)", "π osmótica efetiva (mmHg)", fmt(piMmHg(osmEfetiva(A)),0), fmt(piMmHg(osmEfetiva(B)),0));
   row("var(--osm)", "Osmolalidade estimada do LEC (mOsm/kg) ≈ 2·Na⁺ + glicose + ureia", "—", fmt(osmCalculada(B),0));
-
-  document.getElementById("readoutBody").innerHTML = rows.join("");
 }
 
 /* ============================================================

@@ -1,1 +1,31 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Homeostase do cálcio - Fisiologia Interativa</title><style>html,body{margin:0;background:#0b202b;color:#dcebf3;font:16px system-ui}iframe{display:block;width:100%;height:100vh;border:0}#loading{position:fixed;top:0;left:24px}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head><body><p id="loading" role="status">Carregando Homeostase do cálcio.</p><iframe id="simulator" title="Homeostase do cálcio"></iframe><script>(async()=>{try{const r=await fetch("assets/simulator-sources/homeostase-do-calcio-e842905360c0.html");if(!r.ok)throw Error("Arquivo indisponível");const html=(await r.text()).replace(/Simuladores\s+interativos\s+utilizados\s+nas\s+disciplinas\s+de\s+Fisiologia Humana\s+do\s+(?:Prof\.\s*)?(?:Dr\.\s*)?Mário César Nascimento(?:\s*[,\.]?\s*PhD)?\s*(?:©|&copy;|&#169;|&#xA9;)/gi,"© Prof. Mário César Nascimento, PhD · Fisiologia Interativa");document.getElementById('loading').remove();document.getElementById('simulator').srcdoc=html;}catch(e){document.getElementById('loading').textContent="Não foi possível carregar o simulador. Atualize a página.";console.error(e);}})();</script></body></html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Homeostase do cálcio - Fisiologia Interativa</title><style>html,body{margin:0;background:#0b202b;color:#dcebf3;font:16px system-ui}iframe{display:block;width:100%;height:100vh;border:0}#loading{position:fixed;top:0;left:24px}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head><body><p id="loading" role="status">Carregando Homeostase do cálcio.</p><iframe id="simulator" title="Homeostase do cálcio"></iframe><script>(async()=>{try{const r=await fetch("assets/simulator-sources/homeostase-do-calcio-e842905360c0.html");if(!r.ok)throw Error("Arquivo indisponível");const html=(await r.text()).replace(/Simuladores\s+interativos\s+utilizados\s+nas\s+disciplinas\s+de\s+Fisiologia Humana\s+do\s+(?:Prof\.\s*)?(?:Dr\.\s*)?Mário César Nascimento(?:\s*[,\.]?\s*PhD)?\s*(?:©|&copy;|&#169;|&#xA9;)/gi,"© Prof. Mário César Nascimento, PhD · Fisiologia Interativa");document.getElementById('loading').remove();// O HTML do simulador é carregado em um documento próprio.
+const layout = `<style>
+
+.status-grid .card,.clinical-summary{container-type:inline-size}
+/* O aviso transitório não participa da leitura acessível após o fim.
+   Reserve o espaço somente se houve aviso neste cenário. */
+#caAlerta.ca-alerta[hidden]:not(:empty){display:block!important;visibility:hidden;--al-borda:transparent;--al-cor:transparent;--al-fundo:transparent}
+
+#phaseDesc,#flowDesc{min-height:2lh}
+#valueDesc,.clinical-summary dd{font-variant-numeric:tabular-nums}
+@container (max-width:330px){#phaseDesc{min-height:3lh}}
+@container (max-width:265px){#phaseDesc{min-height:4lh}#flowDesc{min-height:3lh}}
+@container (max-width:245px){.clinical-summary p{min-height:2lh}}
+@container (min-width:600px){#phaseDesc,#flowDesc{min-height:1lh}}
+</style>`;
+const simulator=document.getElementById('simulator');
+simulator.addEventListener?.('load',()=>{
+ const doc=simulator.contentDocument,alerta=doc?.getElementById('caAlerta');
+ if(!alerta)return;
+ function limparReserva(){
+  if(alerta.hidden)alerta.replaceChildren();
+ }
+ doc.addEventListener('change',event=>{
+  if(event.target.matches('input[name="preset"]'))limparReserva();
+ });
+ doc.addEventListener('input',event=>{
+  if(event.target.matches('#sunRange,#pthRange'))limparReserva();
+ });
+ doc.getElementById('btnReset')?.addEventListener('click',()=>queueMicrotask(limparReserva));
+});
+simulator.srcdoc=html.replace('</head>',layout+'</head>');}catch(e){document.getElementById('loading').textContent="Não foi possível carregar o simulador. Atualize a página.";console.error(e);}})();</script></body></html>

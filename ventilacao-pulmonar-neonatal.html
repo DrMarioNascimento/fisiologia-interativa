@@ -173,7 +173,18 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
 }
 </style>
 <style>.mech-legend{display:none}body.mech-mode .mech-legend{display:inline}</style>
-<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.press-graph-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 12px;color:#b9cddb;font-size:12px;line-height:1.4}.press-graph-legend span{display:inline-flex;gap:5px;align-items:center}.press-graph-legend span[hidden]{display:none!important}.press-graph-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 24%,#fff 0%,var(--vc) 34%,var(--vc) 62%,#142534 100%);box-shadow:0 2px 3px #0006}.press-graph-legend i.press-dashed,.press-graph-legend i.press-atm{height:0;width:19px;border-radius:0;background:none;border-top:2px dashed #a2b8cc;box-shadow:none}.press-graph-legend i.press-atm{border-color:#7f96ad}@media(max-width:760px){.press-graph-legend{padding:8px;gap:6px 11px}.panel-foot{flex-wrap:wrap}}</style></head><body>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script><style id="fi-grafico-20261212">.press-graph-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 12px;color:#b9cddb;font-size:12px;line-height:1.4}.press-graph-legend span{display:inline-flex;gap:5px;align-items:center}.press-graph-legend span[hidden]{display:none!important}.press-graph-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 24%,#fff 0%,var(--vc) 34%,var(--vc) 62%,#142534 100%);box-shadow:0 2px 3px #0006}.press-graph-legend i.press-dashed,.press-graph-legend i.press-atm{height:0;width:19px;border-radius:0;background:none;border-top:2px dashed #a2b8cc;box-shadow:none}.press-graph-legend i.press-atm{border-color:#7f96ad}@media(max-width:760px){.press-graph-legend{padding:8px;gap:6px 11px}.panel-foot{flex-wrap:wrap}}</style><style>
+/* Cada linha reserva o espaço do texto mais alto, inclusive após girar o celular. */
+#phaseText,.phase small[data-reserve]{display:grid;grid-template-columns:minmax(0,1fr)}
+#phaseText>span,.phase small[data-reserve]>span,.phase small[data-reserve]::after{grid-area:1/1}
+#phaseText>small{grid-area:2/1}
+#phaseText>[aria-hidden],.phase small[data-reserve]::after{visibility:hidden;pointer-events:none}
+#phaseText>[aria-hidden]::before,.alert-stack [data-phase]::before{content:attr(data-phase)}
+.physio-alerts>.alert-stack{display:grid;grid-area:1/1;align-content:start;gap:6px}
+.alert-stack[aria-hidden]{visibility:hidden;pointer-events:none}
+.phase small[data-reserve]::after{content:attr(data-reserve)}
+</style>
+</head><body>
 <div class="mobile-sticky">
   <div class="mobile-topbar">
     <div class="mt-title">Ventilação <span>neonatal</span></div>
@@ -228,10 +239,10 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
 <section class="panel" data-tab="graficos"><header class="panel-header"><div><div class="eyebrow">03 / Sinais sincronizados</div><h2>Pressões durante o ciclo</h2></div><span class="panel-chip" id="playbackBadge">EM PAUSA</span></header><div class="canvas-stage"><canvas id="graphCanvas" width="860" height="540" role="img" aria-label="Gráfico sincronizado das pressões na via aérea, alveolar e pleural ao longo das fases respiratórias, em cmH₂O."></canvas></div><div id="pressGraphLegend" class="press-graph-legend" aria-label="Legenda das pressões"><span id="pressLegendPaw" hidden><i style="--vc:#f2a9a4"></i>Paw</span><span><i style="--vc:#f2c986"></i>Palv</span><span><i style="--vc:#79bcff"></i>Ppl</span><span id="pressLegendNormal" hidden><i class="press-dashed"></i>Normal esperado</span><span><i class="press-atm"></i>Pressão atmosférica (0)</span></div><div class="panel-foot"><span>cmH₂O</span><div class="cycle-track" aria-hidden="true"><span id="cycleProgress"></span></div><span id="cycleLabel">0% do ciclo</span></div></section>
 </div>
   <div class="mode-line" data-tab="animacao"><div id="modeBadge" class="mode-badge">Ventilação espontânea · contínuo</div></div>
-  <div class="physio-alerts" id="physioAlerts" data-tab="animacao" aria-live="polite" hidden></div>
+  <div class="physio-alerts" id="physioAlerts" data-tab="animacao" hidden><div id="liveAlerts" class="alert-stack" aria-live="polite"></div></div>
 
   <div class="status-grid" data-tab="animacao">
-    <div class="card" id="phaseCard"><div class="card-title">Fase atual</div><div class="phase" id="phaseText">Repouso inicial<small id="phaseDesc">Ponto inicial do ciclo ventilatório.</small></div></div>
+    <div class="card" id="phaseCard"><div class="card-title">Fase atual</div><div class="phase" id="phaseText"><span id="phaseName">Repouso inicial</span><small id="phaseDesc">Ponto inicial do ciclo ventilatório.</small></div></div>
     <div class="card" id="valueCard"><div class="card-title">Vt · volume corrente</div><div class="phase">18 mL<small>mL/kg</small></div></div>
     <div class="card" id="palvCard"><div class="card-title">Palv · pressão alveolar</div><div class="phase">0,0<small>cmH₂O</small></div></div>
     <div class="card" id="pplCard"><div class="card-title">Ppl · pressão pleural</div><div class="phase">-2,0<small>cmH₂O</small></div></div>
@@ -446,7 +457,8 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
   const ventStrategySelect = $('ventStrategySelect'), asynchronySelect = $('asynchronySelect');
   const tiRange = $('tiRange'), tiLabel = $('tiLabel');
   const stateRow = $('stateRow'), modeBadge = $('modeBadge');
-  const alertsBox = $('physioAlerts');
+  const alertsBox = $('physioAlerts'), liveAlerts = $('liveAlerts');
+  let lastAlerts = '';
 
   const cardIds = ['phaseCard','valueCard','palvCard','pplCard','pawCard','compCard','resCard','sao2Card','paco2Card','rvCard','veCard','vaCard','vdCard','vdAlvCard','vdPhysCard','vdvtCard'];
   const cards = cardIds.map(id => $(id));
@@ -1119,17 +1131,65 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
   }
 
   // ===================== Painel de variáveis =====================
+  // O navegador calcula a altura das variantes na mesma célula. Só as trocamos
+  // ao mudar os parâmetros, sem ler medidas nem recalcular alturas a cada quadro.
+  let reservedCycle;
+  function reserveCycle(c){
+    if(reservedCycle === c) return;
+    reservedCycle = c;
+    const phase = $('phaseText');
+    phase.querySelectorAll('[aria-hidden]').forEach(el => el.remove());
+    const variants = stages.slice();
+    const pause = apneaPattern().pauseSec;
+    alertsBox.querySelectorAll('.alert-stack[aria-hidden]').forEach(el => el.remove());
+    if(pause){
+      // A duração ganha um dígito. A recuperação pode mostrar outro aviso de SaO₂.
+      const base = c.met.sao2, low = Math.max(40, base - desaturationDrop(pause));
+      for(const [saturation, paused] of [[base, false], [low, true], [low, false]]){
+        const stack = document.createElement('div');
+        stack.className = 'alert-stack';
+        stack.setAttribute('aria-hidden', 'true');
+        for(const [, text] of buildAlerts(c, saturation, paused, paused ? pause : apneaPattern().burstSec)){
+          const line = document.createElement('p');
+          line.dataset.phase = text;
+          stack.append(line);
+        }
+        alertsBox.append(stack);
+      }
+    }
+    if(pause) variants.push({name:'Apneia',desc:pauseText(pause, pause)});
+    for(const st of variants){
+      for(const [tag, text] of [['span', st.name], ['small', st.desc]]){
+        const sample = document.createElement(tag);
+        sample.setAttribute('aria-hidden', 'true');
+        sample.dataset.phase = text;
+        phase.append(sample);
+      }
+    }
+    function reserveReading(id, pattern, sample){
+      const el = $(id).querySelector('small');
+      if(!el.firstElementChild){
+        const live = document.createElement('span');
+        live.textContent = el.textContent;
+        el.replaceChildren(live);
+      }
+      el.dataset.reserve = el.textContent.replace(pattern, sample);
+    }
+    reserveReading('valueCard', /agora: [\d,]+/, 'agora: 999,9');
+    reserveReading('pawCard', /agora [-−\d,]+/, 'agora −99,9');
+  }
+  const pauseText = (time, total) => `Pausa respiratória: ${nf(time,0)} de ${total} s. Sem fluxo; a SaO₂ cai e pode surgir bradicardia.`;
   function setCard(id, value, small){
     const el = $(id).querySelector('.phase');
     el.firstChild.textContent = value;
-    if(small !== undefined){ const sm = el.querySelector('small'); if(sm) sm.textContent = small; }
+    if(small !== undefined){ const sm = el.querySelector('small'); if(sm) (sm.firstElementChild || sm).textContent = small; }
   }
   function retractionLabel(r){ return r < 0.2 ? 'retrações ausentes ou discretas' : r < 0.45 ? 'retrações moderadas' : 'retrações intensas'; }
 
   function paco2Text(v){ return !Number.isFinite(v) ? '—' : v > PACO2_CAP ? '>120' : Math.round(v) < 15 ? '<15' : nf(v, 0); }
   function sao2Text(v){ return v < 50 ? '<50%' : Math.round(v) + '%'; }
 
-  function buildAlerts(c, sao2){
+  function buildAlerts(c, sao2, paused = inPauseNow(), seconds = paused ? apneaRt.t : apneaRt.burstT){
     const m = c.met, sim = c.sim, mech = model.mode === 'mech';
     const out = [];
     const pmaWeeks = model.gestWeeks + model.postnatalHours / 168;
@@ -1148,7 +1208,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     else if(m.paco2Raw > PACO2_CAP) out.push(['crit', 'PaCO₂ acima de 120 mmHg: hipoventilação grave.']);
     else if(pc > 55) out.push(['crit', `PaCO₂ ${pc} mmHg: hipoventilação alveolar.`]);
     else if(pc < 35) out.push(['warn', `PaCO₂ ${paco2Text(m.paco2Raw)} mmHg: hipocapnia por hiperventilação (reduz o fluxo sanguíneo cerebral).`]);
-    if(m.gasValid && Math.round(sao2) < 90 && !inPauseNow()){
+    if(m.gasValid && Math.round(sao2) < 90 && !paused){
       const gain = m.sao2At100 - sao2;
       let txt = `Hipoxemia (SaO₂ ${sao2Text(sao2)}, shunt ${nf(m.fs*100,0)}%, baixo V/Q ${nf(m.fl*100,0)}%). `;
       if(gain < 5) txt += `Com FiO₂ 100% a SaO₂ iria só a ${sao2Text(m.sao2At100)}: hipoxemia refratária ao O₂, predomínio de shunt verdadeiro. Recrutamento (PEEP/CPAP) ou surfactante atuam sobre o shunt.`;
@@ -1161,8 +1221,8 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     if(mech && model.state === 'pos_surfactante' && (m.vtKg > 6 || pc < 35)) out.push(['info', 'Após o surfactante a complacência melhora: com a mesma ΔP o Vt aumenta e a PaCO₂ cai. Compare os volumes antes e depois da mudança na complacência.']);
     if(mech && model.asynchrony === 'flow_starvation' && model.strategy === 'pcv') out.push(['info', 'Em pressão controlada o fluxo é livre: a “fome de fluxo” aparece com subida lenta da pressão, e o custo é maior esforço do bebê, não maior Vt.']);
     const ap = apneaPattern();
-    if(inPauseNow()) out.push(['crit', `Apneia: ${nf(apneaRt.t,0)} s sem fluxo. Pausa ≥ 20 s, ou mais curta com bradicardia ou dessaturação, caracteriza apneia clinicamente significativa.`]);
-    else if(ap.pauseSec) out.push(['info', `Padrão de apneia: ${ap.burstSec} s de respiração regular e pausas de ${ap.pauseSec} s. Respiração há ${nf(apneaRt.burstT,0)} s (intervalo acelerado na animação); VE, VA e PaCO₂ são médias que incluem as pausas.`]);
+    if(paused) out.push(['crit', `Apneia: ${nf(seconds,0)} s sem fluxo. Pausa ≥ 20 s, ou mais curta com bradicardia ou dessaturação, caracteriza apneia clinicamente significativa.`]);
+    else if(ap.pauseSec) out.push(['info', `Padrão de apneia: ${ap.burstSec} s de respiração regular e pausas de ${ap.pauseSec} s. Respiração há ${nf(seconds,0)} s (intervalo acelerado na animação); VE, VA e PaCO₂ são médias que incluem as pausas.`]);
     return out;
   }
 
@@ -1175,7 +1235,7 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     $('cycleProgress').style.width = (frame / TOTAL * 100) + '%';
     $('cycleLabel').textContent = Math.round(frame / TOTAL * 100) + '% do ciclo';
     if(inPauseNow()){
-      setCard('phaseCard', 'Apneia', `Pausa respiratória: ${nf(apneaRt.t,0)} de ${apneaPattern().pauseSec} s. Sem fluxo; a SaO₂ cai e pode surgir bradicardia.`);
+      setCard('phaseCard', 'Apneia', pauseText(apneaRt.t, apneaPattern().pauseSec));
     } else setCard('phaseCard', st.name, st.desc);
     const vNow = getVolumeAboveEE(frame);
     setCard('valueCard', `${nf(m.VT,1)} mL`, `${nf(m.vtKg,1)} mL/kg · volume agora: ${nf(Math.max(0, vNow),1)} mL acima do fim da expiração`);
@@ -1209,11 +1269,16 @@ body.mech-mode .settings-grid .spont-only{display:none!important}
     setCard('vdvtCard', nf(m.vdvt,2), m.paco2Raw <= PACO2_CAP ? `1 − VA/VE · PĒCO₂ inferida ≈ ${nf(m.petco2,0)} mmHg` : 'Fração de VE sem renovação alveolar');
     $('vdvtCard').classList.toggle('card-alert', m.vdvt >= 1);
     $('sao2Card').classList.toggle('card-alert', !m.gasValid || Math.round(sao2) < 90);
+    reserveCycle(c);
     cards.forEach(card => card.style.setProperty('--phase', st.color));
     const asyncLabel = (mech && model.asynchrony !== 'none') ? (' · ' + asynchronySelect.options[asynchronySelect.selectedIndex].text) : '';
     modeBadge.textContent = (mech ? ('Ventilação mecânica · ' + (model.strategy === 'vcv' ? 'VCV' : 'PCV') + asyncLabel) : ('Ventilação espontânea' + (model.cpap > 0 ? ' · CPAP' : '') + (ap.pauseSec ? ' · pausas de apneia' : ''))) + ' · ' + (stepModeToggle.checked ? (stepAwaitPlay ? 'etapas pausado' : 'etapas') : 'contínuo');
     const alerts = buildAlerts(c, sao2);
-    alertsBox.innerHTML = alerts.map(([lvl, txt]) => `<p class="alert-${lvl}">${txt}</p>`).join('');
+    const alertText = alerts.map(([lvl, txt]) => `<p class="alert-${lvl}">${txt}</p>`).join('');
+    if(alertText !== lastAlerts){
+      liveAlerts.innerHTML = alertText;
+      lastAlerts = alertText;
+    }
     alertsBox.hidden = !alerts.length;
     const ro = $('mobileReadout');
     if(ro) ro.textContent = `${STATE_LABELS[model.state]} · SaO₂ ${m.gasValid ? sao2Text(sao2) : '—'} · PaCO₂ ${paco2Text(m.paco2Raw)} · Vt ${nf(m.vtKg,1)} mL/kg`;

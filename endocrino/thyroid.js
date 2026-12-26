@@ -1,5 +1,5 @@
 import { referenceTrajectory } from './thyroid-reference.js?v=20261019-reference4';
-import { mountDailyView } from './thyroid-daily-ui.js?v=20261212-graficos';
+import { mountDailyView } from './thyroid-daily-ui.js?v=20261226-layout';
 import { recordSample, chartBounds, exportCSV } from './thyroid-recording.js?v=20261019-reference4';
 import { BASELINE_STATE, DEFAULT_PARAMS, advance, scenarioState, flows } from './thyroid-model.js?v=20261019-reference4';
 const bindings = [['capacity', 'thyroidFn'], ['replacement', 'levothyroxine'], ['conversion', 'deiodinase'], ['iodine', 'iodine'], ['nis', 'nis'], ['tpo', 'tpo'], ['pendrin', 'pendrin'], ['destruction', 'destruction'], ['trab', 'trab']];

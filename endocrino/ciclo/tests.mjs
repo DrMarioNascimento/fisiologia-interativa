@@ -16,7 +16,7 @@ assert.ok(model.pregnancyAt(300,true).gnrh<model.pregnancyAt(300,false).gnrh);
 assert.ok(model.pregnancyAt(300,true).p4<model.pregnancyAt(270,true).p4);
 const els=new Map();const get=id=>{if(!els.has(id))els.set(id,{value:'1',checked:id==='breast',hidden:false,disabled:false,children:[],dataset:{},setAttribute(k,v){this[k]=v;}});return els.get(id);};
 let tick,downloaded=false,blob;
-const context={window:{},...model,...phases,...exercise,...tissues,document:{getElementById:get,createElement:()=>({click(){downloaded=true;}})},location:{search:'?modo=ciclo',href:'https://example.test/endocrino/ciclo/index.html?modo=ciclo'},history:{replaceState(){}},URL:class extends URL{static createObjectURL(b){blob=b;return 'blob:test';}static revokeObjectURL(){}},URLSearchParams,Blob,setInterval(fn){tick=fn;},setTimeout(){}};
+const context={reservaTexto:()=>()=>{},window:{},...model,...phases,...exercise,...tissues,document:{getElementById:get,createElement:()=>({click(){downloaded=true;}})},location:{search:'?modo=ciclo',href:'https://example.test/endocrino/ciclo/index.html?modo=ciclo'},history:{replaceState(){}},URL:class extends URL{static createObjectURL(b){blob=b;return 'blob:test';}static revokeObjectURL(){}},URLSearchParams,Blob,setInterval(fn){tick=fn;},setTimeout(){}};
 vm.createContext(context);let source=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8').replace(/^import .*$/gm,'');vm.runInContext(source,context);
 assert.equal(get('tissues').hidden,false);assert.match(get('tissues').innerHTML,/Menstruação/);
 for(const length of [21,28,35]){

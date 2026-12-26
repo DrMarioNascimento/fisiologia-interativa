@@ -67,6 +67,8 @@ canvas{border:1px solid #d7e1ec;border-radius:16px;box-shadow:inset 0 1px 0 rgba
 @media(max-width:1220px){.layout{grid-template-columns:1fr}.status-grid{grid-template-columns:1fr}.graph-legend-grid{grid-template-columns:1fr}}
 
 </style>
+<link rel="stylesheet" href="fases-celula-musculo.css">
+<script src="fases-celula-musculo.js"></script>
 <script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
 <body>
   <h1>Simulador Interativo do Acoplamento Excitação–Contração</h1>
@@ -357,8 +359,8 @@ ctx.save();const g=ctx.createRadialGradient(x-r*.35,y-r*.4,.5,x,y,r);g.addColorS
     effectCard.style.setProperty("--phase", color); effectCard.style.setProperty("--c", color);
   }
   // Textos do estágio ajustados ao estado selecionado.
-  function stageView(){
-    const i=stages.indexOf(getStage(frame)), st=stages[i];
+  function stageView(i = stages.indexOf(getStage(frame))){
+    const st=stages[i];
     const v={name:st.name,desc:st.desc,signal:st.signal,signalDesc:st.signalDesc,effect:st.effect,effectDesc:st.effectDesc};
     if(plateBlocked()){
       const curare=activePreset==="curare";
@@ -389,6 +391,14 @@ ctx.save();const g=ctx.createRadialGradient(x-r*.35,y-r*.4,.5,x,y,r);g.addColorS
     }
     return {st,v};
   }
+  window.reservarFases?.(() => {
+    const fases = stages.map((_, i) => stageView(i).v);
+    return [
+      [phaseText, fases.map(v => [v.name, v.desc])],
+      [signalText, fases.map(v => [v.signal, v.signalDesc])],
+      [effectText, fases.map(v => [v.effect, v.effectDesc])]
+    ];
+  });
   function updateStatus(){
     const {st,v} = stageView();
     phaseText.firstChild.textContent = v.name;

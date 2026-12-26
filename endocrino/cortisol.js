@@ -1,3 +1,4 @@
+import {reservaTexto} from './reserva-texto.js';
 import {defaults,scenarios,simulate,sleepHours,muscleAssessment} from './cortisol-model.js?v=20261222-fidelidade';
 import {lessons} from './cortisol-content.js';
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
@@ -24,7 +25,7 @@ function syncControls(){
  $('days').value=params.days;
 }
 function pause(){clearInterval(timer);timer=null;$('play').textContent='Iniciar';}
-function rebuild(){pause();rows=simulate(params);cursor=0;$('cursor').max=rows.length-1;syncControls();render();}
+function rebuild(){pause();rows=simulate(params);cursor=0;$('cursor').max=rows.length-1;syncControls();render();reserveCortisol();}
 for(const [,controls] of groups)for(const [id] of controls){
  $(id).addEventListener('input',()=>{$(`${id}-value`).textContent=`${$(id).value} ${$(id).dataset.unit}`;});
  $(id).addEventListener('change',()=>{params[id]=Number($(id).value);$('scenario').value='custom';rebuild();});
@@ -41,16 +42,36 @@ $('chart-window').onchange=draw;
 $('expand').onclick=()=>document.querySelectorAll('#lessons details').forEach(el=>{el.open=true;});
 $('collapse').onclick=()=>document.querySelectorAll('#lessons details').forEach(el=>{el.open=false;});
 const time=t=>`${Math.floor(t/1440)+1}d ${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
+const interpretationText=(r,delta)=>`Cortisol ${Math.abs(delta)<.1?'igual ao':delta>0?'acima do':'abaixo do'} basal de referência${Math.abs(delta)<.1?'':` em ${fmt(Math.abs(delta))} u.r.`}. ${r.exercise?'Exercício em curso. ':''}${r.exercise&&r.asleep?'Há uma sobreposição com o sono programado. Ajuste os horários para representar a vigília durante o esforço. ':''}${r.stress?'Estresse programado ativo. ':''}${r.exogenous?'O sinal exógeno pode suprimir ACTH mesmo com cortisol endógeno baixo.':'Feedback depende do sinal glicocorticoide e da capacidade do eixo.'}`;
+const recoveryText=(r)=>`Sono programado: ${sleepHours(params)} h. Restrição acumulada: ${fmt(r.debt)} (índice). Pressão de sono (indicador independente, sem ação no eixo): ${fmt(r.pressure)} u.r. Fase deslocada: ${fmt(r.phase)} h. Fator trófico adrenal ilustrativo: ${fmt(r.capacity*100)}% (não é reserva funcional medida).`;
+const statusText=(cursor)=>`${cursor===rows.length-1?'Janela concluída. ':''}${sleepHours(params)===0?'Atenção: horários iguais representam ausência de sono neste modelo. ':''}Alterar controles reinicia o experimento. Retirada programada preserva o histórico dentro da mesma execução; se o dia escolhido ficar fora da janela, não ocorrerá retirada. Sem farmacocinética nem orientação de desmame. Dados relativos; coeficientes pedagógicos não calibrados clinicamente.`;
+
+// Os dados da janela já existem. Teste as diferentes combinações de
+// mensagens uma só vez, mantendo o custo independente da velocidade.
+const reserveCortisol=reservaTexto(()=>{
+ const variants={'#interpretation':[],'#recovery':[],'#muscle':[],'#status':[statusText(0),statusText(rows.length-1)]};
+ const seen=new Set();
+ for(const r of rows){
+  const delta=r.cortisol-r.baseline;
+  const key=[r.t<1440,!!r.exercise,!!r.stress,!!r.exogenous,r.asleep,Math.abs(delta)<.1?0:Math.sign(delta),fmt(delta).length,fmt(r.debt).length,fmt(r.pressure).length,fmt(r.phase).length,fmt(r.capacity*100).length].join('/');
+  if(seen.has(key))continue;
+  seen.add(key);
+  variants['#interpretation'].push(interpretationText(r,delta));
+  variants['#recovery'].push(recoveryText(r));
+  variants['#muscle'].push(muscleAssessment(r,params));
+ }
+ return variants;
+});
 function render(){
  const r=rows[cursor];$('cursor').value=cursor;$('clock').textContent=`${time(r.t)} · ${r.asleep?'sono':'vigília'}`;
  $('step').disabled=$('day-step').disabled=cursor===rows.length-1;
  $('map-cortisol').textContent=fmt(r.cortisol);$('map-cat').textContent=fmt(r.cat);$('map-sym').textContent=fmt(r.sym);
  $('metrics').innerHTML=[['Cortisol endógeno',r.cortisol],['ACTH',r.acth],['Índice simpático',r.sym],['Sinal efetivo + exógeno',r.effective]].map(([label,n])=>`<div class="metric"><span>${label}</span><strong>${fmt(n)}</strong><small>u.r.</small></div>`).join('');
  const delta=r.cortisol-r.baseline;
- $('interpretation').textContent=`Cortisol ${Math.abs(delta)<.1?'igual ao':delta>0?'acima do':'abaixo do'} basal de referência${Math.abs(delta)<.1?'':` em ${fmt(Math.abs(delta))} u.r.`}. ${r.exercise?'Exercício em curso. ':''}${r.exercise&&r.asleep?'Há uma sobreposição com o sono programado. Ajuste os horários para representar a vigília durante o esforço. ':''}${r.stress?'Estresse programado ativo. ':''}${r.exogenous?'O sinal exógeno pode suprimir ACTH mesmo com cortisol endógeno baixo.':'Feedback depende do sinal glicocorticoide e da capacidade do eixo.'}`;
+ $('interpretation').textContent=interpretationText(r,delta);
  $('muscle').textContent=muscleAssessment(r,params);
- $('recovery').textContent=`Sono programado: ${sleepHours(params)} h. Restrição acumulada: ${fmt(r.debt)} (índice). Pressão de sono (indicador independente, sem ação no eixo): ${fmt(r.pressure)} u.r. Fase deslocada: ${fmt(r.phase)} h. Fator trófico adrenal ilustrativo: ${fmt(r.capacity*100)}% (não é reserva funcional medida).`;
- $('status').textContent=`${cursor===rows.length-1?'Janela concluída. ':''}${sleepHours(params)===0?'Atenção: horários iguais representam ausência de sono neste modelo. ':''}Alterar controles reinicia o experimento. Retirada programada preserva o histórico dentro da mesma execução; se o dia escolhido ficar fora da janela, não ocorrerá retirada. Sem farmacocinética nem orientação de desmame. Dados relativos; coeficientes pedagógicos não calibrados clinicamente.`;
+ $('recovery').textContent=recoveryText(r);
+ $('status').textContent=statusText(cursor);
  $('rows').innerHTML=rows.slice(Math.max(0,cursor-11),cursor+1).map(x=>`<tr><td>${time(x.t)}</td>${['crh','acth','cortisol','baseline','sym','cat'].map(k=>`<td>${fmt(x[k])}</td>`).join('')}</tr>`).join('');
  draw();
 }

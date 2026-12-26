@@ -355,7 +355,9 @@
 @media(max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:650px){body{padding:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))}.topbar{display:block;padding:16px}.controls{gap:12px;padding:12px}.controls button{flex:1 1 40%}.controls label,.controls .pill{flex:1 1 100%;font-size:14px;justify-content:space-between}.status-grid{grid-template-columns:minmax(0,1fr)}.status-grid .card{min-height:0}.scenario-row{display:grid;grid-template-columns:minmax(0,1fr);padding:12px}.scenario-label{margin:0;white-space:normal}.timeline-row,.stage-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.timeline-step:after{display:none}.timeline-step{min-width:0}.figure-scroll canvas{width:var(--figure-width);max-width:none}.figure-scroll.overview canvas{width:100%;max-width:100%}.figure-hint{display:block}.legend{padding:17px}.layout .panel{padding:10px}.figure-scroll{max-height:70svh}.phase small{font-size:14px}.ion-key{gap:7px}.mode-line{text-align:left}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.ion-na{color:#70bcff;font-weight:650}.ion-k{color:#ff8990;font-weight:650}.ion-ca{color:#f4e76a;font-weight:650}.ion-glucose{color:#87d29e;font-weight:650}.ion-atp{color:#c4a2f6;font-weight:650}.ion-adp{color:#a6c5ee;font-weight:650}.ion-pi{color:#d8cb9a;font-weight:650}.ion-sglt{color:#60d2c5;font-weight:650}.ion-pump{color:#ff9b42;font-weight:650}.ion-vm{color:#e0edf5;font-weight:650}.ion-gradient{color:#b3d6ef;font-weight:650}.ion-flux{color:#a9e1c0;font-weight:650}.ion-activity{color:#d4c095;font-weight:650}</style><script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
+.ion-na{color:#70bcff;font-weight:650}.ion-k{color:#ff8990;font-weight:650}.ion-ca{color:#f4e76a;font-weight:650}.ion-glucose{color:#87d29e;font-weight:650}.ion-atp{color:#c4a2f6;font-weight:650}.ion-adp{color:#a6c5ee;font-weight:650}.ion-pi{color:#d8cb9a;font-weight:650}.ion-sglt{color:#60d2c5;font-weight:650}.ion-pump{color:#ff9b42;font-weight:650}.ion-vm{color:#e0edf5;font-weight:650}.ion-gradient{color:#b3d6ef;font-weight:650}.ion-flux{color:#a9e1c0;font-weight:650}.ion-activity{color:#d4c095;font-weight:650}</style><link rel="stylesheet" href="fases-celula-musculo.css">
+<script src="fases-celula-musculo.js"></script>
+<script defer src="ef-simuladores.js?v=20261020-curvas4"></script></head>
 <body>
 <div class="app">
   <div class="topbar">
@@ -605,8 +607,7 @@ const MembraneArt=(()=>{
   const progressIn = (a,b)=>ease((frame-a)/(b-a));
   const fmt = (v, d=0) => v.toFixed(d).replace('.', ',');
 
-  function updateStatus() {
-    const st = curStage();
+  function textosDaFase(st, gradiente){
     const sc = getScenario();
     const iso = getIsoform();
     const scenarioNotes = {
@@ -637,7 +638,7 @@ const MembraneArt=(()=>{
     let eventDesc = scenarioNotes.event || st.eventDesc;
     let phase = st.phase + scenarioNotes.phase, phaseDesc = st.phaseDesc, energy = st.energy + scenarioNotes.energy, energyDesc = st.energyDesc;
     const idx = stages.indexOf(st);
-    if (idx === 1) energy = (G > 60 ? 'Gradiente alto' : G > 30 ? 'Gradiente reduzido' : 'Gradiente baixo') + scenarioNotes.energy;
+    if (idx === 1) energy = (gradiente > 60 ? 'Gradiente alto' : gradiente > 30 ? 'Gradiente reduzido' : 'Gradiente baixo') + scenarioNotes.energy;
     if (!atpaseToggle.checked){
       eventDesc = 'Sem a ATPase, o gradiente de Na⁺ se dissipa com o tempo e o cotransporte de glicose diminui.';
       if (idx === 0){ phase = 'Bomba parada'; phaseDesc = 'A Na⁺/K⁺ ATPase está desligada: não há extrusão de Na⁺ e o gradiente se dissipa aos poucos.'; energy = 'Sem consumo de ATP'; energyDesc = 'Nada repõe a energia armazenada no gradiente de Na⁺.'; }
@@ -650,7 +651,7 @@ const MembraneArt=(()=>{
     let event = st.event;
     if (!atpaseToggle.checked) {
       if (idx === 0) event = 'Sem extrusão pela bomba';
-      if (G < 0.05) {
+      if (gradiente < 0.05) {
         phase = 'Gradiente dissipado';
         phaseDesc = 'Sem a Na⁺/K⁺-ATPase, o gradiente de Na⁺ chegou a zero no modelo.';
         energy = 'Sem força motriz';
@@ -659,9 +660,19 @@ const MembraneArt=(()=>{
         eventDesc = 'O fluxo acoplado chegou a zero. Reative a bomba e reproduza para recuperar o gradiente.';
       }
     }
-    phaseText.innerHTML = semanticHTML(phase + `<small>${phaseDesc}</small>`);
-    energyText.innerHTML = semanticHTML(energy + `<small>${energyDesc}</small>`);
-    eventText.innerHTML = semanticHTML(event + `<small>${eventDesc}</small>`);
+    return [[phase, phaseDesc], [energy, energyDesc], [event, eventDesc]];
+  }
+  const cartoes = [phaseText, energyText, eventText];
+  cartoes.forEach(el => el.dataset.ions = '1');
+  window.reservarFases?.(() => {
+    const textos = [0, 20, 50, 80].flatMap(g => stages.map(s => textosDaFase(s, g)));
+    return cartoes.map((el, i) => [el, textos.map(f => f[i])]);
+  });
+  function updateStatus() {
+    const st = curStage();
+    textosDaFase(st, G).forEach(([nome, detalhe], i) => {
+      cartoes[i].innerHTML = semanticHTML(`<span>${nome}</span><small>${detalhe}</small>`);
+    });
     document.documentElement.style.setProperty('--phaseColor', st.color);
     timelineSteps.forEach((el, idx)=>{
       if (idx === stages.indexOf(st) && G >= 0.05) el.classList.add('active');

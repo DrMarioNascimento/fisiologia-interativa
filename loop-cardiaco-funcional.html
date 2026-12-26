@@ -111,6 +111,10 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 .formula-card .live{display:block;margin-top:6px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .cycle-strip{padding:14px 18px 4px;display:grid;gap:8px}
 .cycle-now{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+/* As opções compartilham uma célula. A maior define o espaço, inclusive após girar o celular. */
+.cycle-slot,.step-box:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere}
+.cycle-slot>*,.step-box>*{grid-area:1/1}
+.cycle-slot [aria-hidden],.step-box [aria-hidden]{visibility:hidden}
 .cycle-now strong{font-size:16px;color:#fff}.cycle-now span{font-size:13px;color:var(--muted)}
 .cycle-groups{display:flex;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted)}
 .cycle-groups .grp{padding:0 0 3px 6px;border-left:2px solid #577184;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -123,7 +127,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
 .cycle-cursor{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #fff;left:0}
 .cycle-legend,.chart-legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:12px;color:var(--muted)}
 .cycle-legend li{display:flex;gap:6px;align-items:baseline;line-height:1.4}
-.cycle-legend li.on{color:#fff;font-weight:600}
+.cycle-legend li.on{color:#fff;text-shadow:0 0 .55px currentColor}
 .cycle-legend b{font-weight:600;color:#b6ccd9;white-space:nowrap;margin-left:auto}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 10px;transform:translateY(1px)}
 .graphs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px}
@@ -241,7 +245,7 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     <div class="panel animation-panel">
       <div class="panel-header"><h2>Animação integrada</h2><span>Circuito cardiopulmonar · vista esquemática</span></div>
       <div class="cycle-strip" aria-label="Fases do ciclo cardíaco">
-        <div class="cycle-now"><strong id="cyclePhase">Enchimento (mitral aberta)</strong><span id="cycleValves">Mitral aberta · aórtica fechada</span></div>
+        <div class="cycle-now"><div class="cycle-slot"><strong id="cyclePhase">Diástole — Enchimento</strong></div><div class="cycle-slot"><span id="cycleValves">Mitral aberta · aórtica fechada</span></div></div>
         <div class="cycle-groups"><div id="grpSys" class="grp sys">SÍSTOLE <b id="sysDur"></b></div><div id="grpDia" class="grp dia">DIÁSTOLE <b id="diaDur"></b></div></div>
         <div class="cycle-bar" id="cycleBar">
           <i class="seg ivc" data-ph="ivc"></i><i class="seg ej" data-ph="ej"></i><i class="seg ivr" data-ph="ivr"></i><i class="seg fill" data-ph="fill"></i>
@@ -747,15 +751,25 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     res:null, ref:null, warm:null, pending:false, lastPhase:null};
 
   const PH = {
-    ivc:{name:'Contração isovolumétrica (mitral e aórtica fechadas)', short:'SÍSTOLE', sub:'contração isovolumétrica', valves:'mitral fechada · aórtica fechada', sys:true},
-    ej: {name:'Ejeção (aórtica aberta)', short:'SÍSTOLE', sub:'ejeção · aórtica aberta', valves:'mitral fechada · aórtica aberta', sys:true},
-    ivr:{name:'Relaxamento isovolumétrico (valvas fechadas)', short:'DIÁSTOLE', sub:'relaxamento isovolumétrico', valves:'mitral fechada · aórtica fechada', sys:false},
-    fill:{name:'Enchimento (mitral aberta)', short:'DIÁSTOLE', sub:'enchimento · mitral aberta', valves:'mitral aberta · aórtica fechada', sys:false}
+    ivc:{name:'Contração isovolumétrica', short:'SÍSTOLE', sub:'contração isovolumétrica', valves:'mitral fechada · aórtica fechada', sys:true},
+    ej: {name:'Ejeção', short:'SÍSTOLE', sub:'ejeção · aórtica aberta', valves:'mitral fechada · aórtica aberta', sys:true},
+    ivr:{name:'Relaxamento isovolumétrico', short:'DIÁSTOLE', sub:'relaxamento isovolumétrico', valves:'mitral fechada · aórtica fechada', sys:false},
+    fill:{name:'Enchimento', short:'DIÁSTOLE', sub:'enchimento · mitral aberta', valves:'mitral aberta · aórtica fechada', sys:false}
   };
+  const phaseTitle = info => `${info.sys ? 'Sístole' : 'Diástole'} — ${info.name}`;
+  const valveStateText = info => info.valves.charAt(0).toUpperCase() + info.valves.slice(1);
+  for(const [label, format] of [[els.cyclePhase, phaseTitle], [els.cycleValves, valveStateText]]){
+    for(const phase of Object.values(PH)){
+      const sample = document.createElement(label.localName);
+      sample.setAttribute('aria-hidden','true');
+      sample.textContent = format(phase);
+      label.parentNode.append(sample);
+    }
+  }
   const PH_COLOR = {fill:'#70bcff', ivc:'#f2d77c', ej:'#ff8990', ivr:'#c4a2f6'};
 
   const fmt = (x, d=0) => Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—';
-  function setStage(text){ if(stageStatus) stageStatus.textContent = text || 'Pronto'; }
+  function setStage(text){ if(stageStatus){ stageStatus.removeAttribute('title'); stageStatus.textContent = text || 'Pronto'; } }
 
   // O passo visual dos seletores não deve arredondar os dados do perfil.
   let params = {...BASAL}, target = null, basalFit = BASAL;
@@ -1089,8 +1103,8 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
       const info = PH[ph];
       if(els.heartPhaseLabel) els.heartPhaseLabel.textContent = info.short;
       if(els.heartValveLabel) els.heartValveLabel.textContent = info.sub;
-      els.cyclePhase.textContent = `${info.sys ? 'Sístole' : 'Diástole'} — ${info.name}`;
-      els.cycleValves.textContent = info.valves.charAt(0).toUpperCase() + info.valves.slice(1);
+      els.cyclePhase.textContent = phaseTitle(info);
+      els.cycleValves.textContent = valveStateText(info);
       $$('#cycleBar .seg, .cycle-legend li').forEach(el=>el.classList.toggle('on', el.dataset.ph === ph));
       els.grpSys.classList.toggle('on', info.sys); els.grpDia.classList.toggle('on', !info.sys);
     }
@@ -1204,8 +1218,17 @@ body{background:radial-gradient(ellipse at 10% 0,#183849,transparent 60%),#08121
     model.time = Math.floor(model.time/T)*T + (i + 0.5)/r.N*T;
     valveState.mit = r.cyc.Qmv[i] > 0 ? 1 : 0; valveState.ao = r.cyc.Qav[i] > 0 ? 1 : 0;
     highlightStep(step);
-    if(els.stepExplain){ els.stepExplain.hidden = false; els.stepExplain.innerHTML = step.text(r); }
-    setStage(`Etapa ${idx+1}/${stepSequence.length} · ${step.name}`);
+    if(els.stepExplain){
+      els.stepExplain.hidden = false;
+      els.stepExplain.replaceChildren(...stepSequence.map(option=>{
+        const note = document.createElement('div');
+        note.innerHTML = option.text(r);
+        if(option !== step) note.setAttribute('aria-hidden','true');
+        return note;
+      }));
+    }
+    setStage(`Etapa ${idx+1}/${stepSequence.length}`);
+    stageStatus.title = step.name;
     renderFrame();
   }
 

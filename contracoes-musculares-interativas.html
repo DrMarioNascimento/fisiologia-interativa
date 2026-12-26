@@ -3521,4 +3521,25 @@ box-shadow:inset 0 2px 1px #ffffff35,inset 2px 0 3px #ffffff0d,inset -2px 0 4px 
 :is(.mechanics-dashboard .result-pill):not(#cards-reference-reserved)>*{position:relative;z-index:1;}
 
 </style>
-
+<style>
+/* Valores e textos não podem alterar a altura disponível para a animação. */
+#mechanicsDashboard .result-pill { align-content: start; height: auto!important; min-width: 0; }
+#mechanicsDashboard .card-wide { grid-template-columns: minmax(0,1fr); }
+#mechanicsDashboard .condition-pill { container-type: inline-size; }
+#mechanicsDashboard .result-pill:not(.card-wide) { grid-template-columns: minmax(0,1fr); }
+#mechanicsDashboard .result-pill:not(.card-wide) .sub { min-height: 2lh; }
+#mechanicsDashboard .result-pill .lab { overflow-wrap: anywhere; }
+#mechanicsDashboard .result-pill .lab[data-fi-ef-card]:not(#fi-curva-reservada) { border-left-color: transparent!important; }
+#mechanicsDashboard .result-pill .val { font-variant-numeric: tabular-nums; }
+#mechanicsDashboard #conditionOut { min-height: 3lh; }
+@container(max-width:640px) { #mechanicsDashboard #conditionOut { min-height: 4lh; } }
+@container(max-width:470px) { #mechanicsDashboard #conditionOut { min-height: 5lh; } }
+@container(max-width:380px) { #mechanicsDashboard #conditionOut { min-height: 6lh; } }
+@container(max-width:325px) { #mechanicsDashboard #conditionOut { min-height: 8lh; } }
+#eqMain { height:auto; max-height:none; overflow:visible; min-height:2.5lh; align-content:start; }
+.eq-box { container-type: inline-size; }
+#eqSub { min-height: 8lh; }
+@container(max-width:450px) { #eqSub { min-height:10lh; } }
+@container(max-width:345px) { #eqSub { min-height:12lh; } #eqMain { min-height:3.5lh; } }
+@media(max-width:360px) { #mechanicsDashboard .result-pill .val:not(#typeOut,#conditionOut) { font-size:24px!important; } }
+</style>
