@@ -9,11 +9,13 @@ let html = read('biofeedback-respiratorio-smartphone.html');
 html = html.replace(/<link[^>]+(?:href="tutor-widget\.css[^"\s]*")[^>]*>/g, '');
 html = html.replace(/<script\b[^>]*src="(?:ef-simuladores|tutor-[^"]+)\.js[^"\s]*"[^>]*><\/script>/g, '');
 html = html.replace(/<script\b[^>]*src="tutor-[^"]+"[^>]*><\/script>/g, '');
-html = html.replace('href="brand/orientador.webp"', 'href="icons/icon-192.png"');
+// Keep the same artwork and relative URLs inside the offline package.
+html = html.replaceAll('href="respirar/icons/', 'href="icons/')
+           .replace('name="apple-mobile-web-app-title" content="Biofeedback"', 'name="apple-mobile-web-app-title" content="Respirar"');
 html = html.replace(/biofeedback-(audio|session|agenda)\.js\?[^"\s]+/g, 'biofeedback-$1.js');
 html = html.replace('<html lang="pt-BR">', '<html lang="pt-BR" class="fi-ef-ui" data-fi-ef-unit="respiratorio">');
 html = html.replace('<title>Biofeedback Respiratório Mobile — Fisiologia Interativa</title>', '<title>Fisiologia Interativa — Biofeedback Respiratório</title>');
-html = html.replace('</head>', '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="ef-simuladores.css"><style>[hidden]{display:none!important}.app-offline{padding:16px}.app-offline h2{font-size:16px;margin:0 0 10px}.app-offline p{font-size:13px;color:#b9d0df;line-height:1.6}.app-offline button{min-height:44px;border:1px solid #64879d;border-radius:12px;background:linear-gradient(#36576c,#172d3e);padding:10px 14px;margin:6px 4px 0 0}.app-offline .offline-actions{display:flex;flex-direction:column;align-items:flex-start;gap:24px;margin-top:20px}.app-offline .offline-actions button{margin:0}.app-offline .offline-actions details{align-self:stretch;margin:0!important}.app-offline summary{padding:10px 12px;min-height:44px;box-sizing:border-box}.app-offline li{font-size:13px;line-height:1.7;color:#b9d0df}</style></head>');
+html = html.replace('</head>', '<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="ef-simuladores.css"><style>[hidden]{display:none!important}.app-offline{padding:16px}.app-offline h2{font-size:16px;margin:0 0 10px}.app-offline p{font-size:13px;color:#b9d0df;line-height:1.6}.app-offline button{min-height:44px;border:1px solid #64879d;border-radius:12px;background:linear-gradient(#36576c,#172d3e);padding:10px 14px;margin:6px 4px 0 0}.app-offline .offline-actions{display:flex;flex-direction:column;align-items:flex-start;gap:24px;margin-top:20px}.app-offline .offline-actions button{margin:0}.app-offline .offline-actions details{align-self:stretch;margin:0!important}.app-offline summary{padding:10px 12px;min-height:44px;box-sizing:border-box}.app-offline li{font-size:13px;line-height:1.7;color:#b9d0df}</style></head>');
 html = html.replace(/<a[^>]+href="respirar\/"[^>]*>[\s\S]*?<\/a>/g, '');
 html = html.replace('    <footer class="signature"', `    <section class="card app-offline" aria-labelledby="offlineTitle">
       <h2 id="offlineTitle">Leve seu guia com você</h2>
@@ -35,7 +37,7 @@ for (const name of ['inspire','expire','pausa','orientacoes']) {
 }
 const manifest = {id:'./',name:'Fisiologia Interativa — Biofeedback Respiratório',short_name:'Respirar',lang:'pt-BR',description:'Guia respiratório com ritmos visuais e sonoros opcionais.',start_url:'./',scope:'./',display:'standalone',background_color:'#071019',theme_color:'#071019',icons:[{src:'icons/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'icons/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
 write('manifest.webmanifest',JSON.stringify(manifest,null,2)+'\n');
-const assets=['index.html','app.js','manifest.webmanifest','biofeedback-audio.js','biofeedback-session.js','biofeedback-agenda.js','ef-simuladores.css','avatar-prof-mario.webp','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',...['inspire','expire','pausa','orientacoes'].map(n=>'assets/audio/biofeedback/'+n+'.mp3')];
+const assets=['index.html','app.js','manifest.webmanifest','biofeedback-audio.js','biofeedback-session.js','biofeedback-agenda.js','ef-simuladores.css','avatar-prof-mario.webp','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','icons/favicon.png',...['inspire','expire','pausa','orientacoes'].map(n=>'assets/audio/biofeedback/'+n+'.mp3')];
 const hash=crypto.createHash('sha256');for(const file of assets)hash.update(file).update(fs.readFileSync(path.join(out,file)));
 const version=hash.digest('hex').slice(0,16);
 write('sw.js', `/* Offline files for the respiratory app only. Updates activate after open sessions close. */

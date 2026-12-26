@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#071019">
   <title>Fisiologia Interativa — Biofeedback Respiratório</title>
-<link rel="icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="Respirar">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=pulmoes1">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=pulmoes1">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon.png">
   <meta name="description" content="Treinamento respiratório interativo com biofeedback visual em tempo real.">
   <meta name="sim-category" content="respiratorio">
   <meta name="sim-author" content="Prof. Mário César Nascimento. PhD">
@@ -178,7 +181,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
   .protocol .protocol-name { line-height:1.2; }
   @media(max-width:360px){ .protocol .protocol-name { font-size:11px; } }
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="ef-simuladores.css"><style>[hidden]{display:none!important}.app-offline{padding:16px}.app-offline h2{font-size:16px;margin:0 0 10px}.app-offline p{font-size:13px;color:#b9d0df;line-height:1.6}.app-offline button{min-height:44px;border:1px solid #64879d;border-radius:12px;background:linear-gradient(#36576c,#172d3e);padding:10px 14px;margin:6px 4px 0 0}.app-offline .offline-actions{display:flex;flex-direction:column;align-items:flex-start;gap:24px;margin-top:20px}.app-offline .offline-actions button{margin:0}.app-offline .offline-actions details{align-self:stretch;margin:0!important}.app-offline summary{padding:10px 12px;min-height:44px;box-sizing:border-box}.app-offline li{font-size:13px;line-height:1.7;color:#b9d0df}</style></head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="ef-simuladores.css"><style>[hidden]{display:none!important}.app-offline{padding:16px}.app-offline h2{font-size:16px;margin:0 0 10px}.app-offline p{font-size:13px;color:#b9d0df;line-height:1.6}.app-offline button{min-height:44px;border:1px solid #64879d;border-radius:12px;background:linear-gradient(#36576c,#172d3e);padding:10px 14px;margin:6px 4px 0 0}.app-offline .offline-actions{display:flex;flex-direction:column;align-items:flex-start;gap:24px;margin-top:20px}.app-offline .offline-actions button{margin:0}.app-offline .offline-actions details{align-self:stretch;margin:0!important}.app-offline summary{padding:10px 12px;min-height:44px;box-sizing:border-box}.app-offline li{font-size:13px;line-height:1.7;color:#b9d0df}</style></head>
 <body data-biofeedback-sem-cabecalho>
   <h1 id="seo-title" style="display:none;">Biofeedback Respiratório</h1>
 
@@ -959,6 +962,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
 
     if(versaoUsuario){
       document.title="Biofeedback Respiratório — Versão para o usuário";
+      document.querySelector('meta[name="apple-mobile-web-app-title"]').content="Biofeedback Usuário";
       document.querySelector(".app").classList.add("biofeedback-usuario");
       r.faseCard.previousElementSibling.textContent="Fase atual";
       r.faseCard.nextElementSibling.hidden=true;
@@ -997,6 +1001,7 @@ body{min-width:0;-webkit-text-size-adjust:100%}
     }
     function prepararInterfaceProfissional(){
       document.title="Biofeedback Respiratório — Versão Fisioterapeuta";
+      document.querySelector('meta[name="apple-mobile-web-app-title"]').content="Biofeedback Pro";
       document.querySelector(".app").classList.add("biofeedback-profissional");
       document.getElementById("protocolToggleLabel").textContent="Protocolos Respiratórios · 1 a 4";
       const protocolos=document.getElementById("protocolDropdown");
