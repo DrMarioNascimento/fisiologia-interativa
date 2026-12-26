@@ -42,6 +42,13 @@ for (const sim of simuladores) {
           const nodes = anchors.map(s => document.querySelector(s));
           const positions = () => nodes.map(n => n.getBoundingClientRect().top + scrollY);
           const visible = nodes.every(n => n.offsetHeight && n.offsetWidth);
+          const clipped = Array.from(document.querySelectorAll('.cycle-groups .grp'))
+            .filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.id);
+          const bar = document.querySelector('#cycleBar');
+          if (bar) {
+            const width = [...bar.querySelectorAll('.seg')].reduce((sum, el) => sum + el.getBoundingClientRect().width, 0);
+            if (Math.abs(width - bar.clientWidth) > 1) clipped.push('cycleBar');
+          }
           const samples = [], seen = new Set();
           const start = performance.now();
           do {
@@ -64,8 +71,9 @@ for (const sim of simuladores) {
               steps.push(positions());
             }
           }
-          return { visible, count: seen.size, deltas: spread(samples), steps: steps.length ? spread(steps) : [] };
+          return { visible, clipped, count: seen.size, deltas: spread(samples), steps: steps.length ? spread(steps) : [] };
         }, sim);
+        assert.deepEqual(result.clipped, [], 'A duração das fases deve aparecer por inteiro');
         assert.ok(result.visible, 'Os gráficos devem estar visíveis');
         assert.ok(result.count >= sim.states, 'Fases insuficientes para avaliar a animação');
         for (const [anchor, delta] of [...result.deltas, ...result.steps]) {
