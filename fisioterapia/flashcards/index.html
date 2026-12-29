@@ -23,16 +23,23 @@ input[type=text],input[type=password]{flex:1;min-width:0;min-height:48px;border-
 .op{display:flex;flex-wrap:wrap;gap:6px 18px}.op label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}.op input{width:19px;height:19px;accent-color:var(--c)}
 .m{color:#ffd6a9;font-size:14px;min-height:21px}
 iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#f4f6f8;z-index:9}iframe[hidden]{display:none}
+.u>button>span:nth-child(2){flex:1;min-width:0}
+.u>button>.jaf-ico{width:44px;height:44px;border-radius:13px}
+.livre{padding:2px 16px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.livre[hidden]{display:none}
+.abrir{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:76px;padding:8px 14px;font-size:16px}
+.abrir .jaf-ico{width:56px;height:56px}
 footer{margin-top:34px;color:#9db3bd;font-size:13px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <div class="topo"><span>Fisiologia Humana · Fisioterapia</span><a href="https://fisiologia.drmarionascimento.com.br/tutor-fisio.html">Ir para o Tutor</a></div>
-<h1>Flashcards</h1><p class="sub">Escolha a unidade. A senha é a resposta, em uma palavra, à pergunta do quadro. Tente explicar o termo antes de virar o cartão.</p>
+<h1>Flashcards</h1><p class="sub">Escolha a unidade. A senha é a resposta, em uma palavra, à pergunta do quadro. Tente explicar o termo antes de virar o cartão. Nas unidades com o controle, a mesma senha abre os Jogos de Aprendizagem em Fisiologia.</p>
 <div class="grade" id="g"></div>
 <footer>Fisiologia Humana · Prof. Dr. Mário César Nascimento ©</footer></main>
 <iframe id="v" title="Flashcards da unidade" hidden allowfullscreen></iframe>
+<script src="../../ef-flashcards/jogos/regua.js?v=20261229"></script>
 <script>
 (()=>{'use strict';
+const JAF=window.JAF||{tem:()=>false,monta:()=>false,ajusta(){},icones:{}};
 const U=[{"r": "I", "n": "Membrana, transporte e potenciais", "e": "celular", "q": 75, "t": 277, "c": "#bca5ff", "s": "939385029f6815062eb45001384a9163"}, {"r": "II", "n": "Excitabilidade, placa motora e contração", "e": "muscular", "q": 77, "t": 188, "c": "#ff95d6", "s": "2f98f381fa29f6191427536395bcfcdd"}, {"r": "III", "n": "Sangue, vasos, pressão e coração", "e": "cardiovascular", "q": 28, "t": 196, "c": "#ff9093", "s": "4dc050244a19fb273aa23149173aaf6e"}, {"r": "IV", "n": "Sistema respiratório e trocas gasosas", "e": "respiratorio", "q": 14, "t": 123, "c": "#86c8ff", "s": "0db39520f8781600164465bcb8b5db49"}, {"r": "V", "n": "Sistema osteoarticular", "e": "osteoarticular", "q": 14, "t": 139, "c": "#f6b274", "s": "20bc12cfd7d2ef8edcea9fd65fd986dd"}, {"r": "VI", "n": "Sistema linfático", "e": "linfatico", "q": 12, "t": 94, "c": "#ade776", "s": "87ddd86da91799b2b87816d83b97ef02"}, {"r": "VII", "n": "Líquidos corporais e rim", "e": "urinario", "q": 12, "t": 100, "c": "#62d4f6", "s": "7b42214c5924d8c8b2fb558fac19aaad"}, {"r": "VIII", "n": "Sistema digestório", "e": "digestorio", "q": 12, "t": 126, "c": "#ffa372", "s": "f2e3db446ad68e7470639f09848f1aae"}, {"r": "IX", "n": "Pele, cicatrização e temperatura", "e": "tegumentar", "q": 12, "t": 77, "c": "#ff9fcb", "s": "896e25c7dd9993b50115c33bd292754c"}],g=document.getElementById('g'),v=document.getElementById('v'),enc=s=>new TextEncoder().encode(s),by=h=>Uint8Array.from(h.match(/../g),b=>parseInt(b,16));
 let volta=null;
 const guarda=(k,x)=>{try{if(x===undefined)return localStorage.getItem(k);x===null?localStorage.removeItem(k):localStorage.setItem(k,x)}catch(_){return null}};
@@ -47,17 +54,23 @@ async function abre(n,p){const code='fisio2027_1/u0'+n;
  try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc(code)},k,b.subarray(12))}catch(_){return null}
  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 U.forEach((u,i)=>{const n=i+1,a=document.createElement('article');a.className='u';a.id=u.e;a.style.setProperty('--c',u.c);
- a.innerHTML=`<button type="button" aria-expanded="false" aria-controls="f${n}"><span class="n" aria-hidden="true">${u.r}</span><span><strong>${u.n}</strong><small>Unidade ${u.r} · ${u.t} cartões, ${u.q} do glossário essencial</small></span></button>
+ a.innerHTML=`<button type="button" aria-expanded="false" aria-controls="f${n}"><span class="n" aria-hidden="true">${u.r}</span><span><strong>${u.n}</strong><small>Unidade ${u.r} · ${u.t} cartões, ${u.q} do glossário essencial</small></span>${JAF.tem(u.e)?`<img class="jaf-ico" src="${JAF.icones.jogos}" alt="Com jogos" width="44" height="44">`:''}</button>
 <form id="f${n}" hidden autocomplete="off"><label for="p${n}">Senha da unidade</label><div class="lin"><input id="p${n}" type="password" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Sua resposta" required><button class="b">Entrar</button></div>
-<div class="m" role="status" aria-live="polite"></div><div class="op"><label><input type="checkbox" class="l"> Lembrar neste aparelho</label><label><input type="checkbox" class="s"> Mostrar resposta</label></div></form>`;
+<div class="m" role="status" aria-live="polite"></div><div class="op"><label><input type="checkbox" class="l"> Lembrar neste aparelho</label><label><input type="checkbox" class="s"> Mostrar resposta</label></div></form>
+<div class="livre" hidden><button type="button" class="b abrir"><img class="jaf-ico" src="${JAF.icones.flashcards||''}" alt="" width="56" height="56"><span>Abrir flashcards</span></button><section class="jaf" aria-label="Jogos de Aprendizagem em Fisiologia"></section></div>`;
  g.append(a);
  const q=s=>a.querySelector(s),bt=q('button'),f=q('form'),p=q('#p'+n),m=q('.m'),K='fisio:flashcards:2027-1:'+n;
+ const jogos=JAF.tem(u.e),livre=q('.livre'),quadro=q('.jaf');let texto='';
  const painel=x=>{f.hidden=!x;bt.setAttribute('aria-expanded',x);if(x)p.focus({preventScroll:true})};
+ const mostra=()=>{volta=jogos?q('.abrir'):bt;document.body.style.overflow='hidden';v.srcdoc=texto;v.hidden=false;v.focus()};
+ const libera=x=>{livre.hidden=!x;bt.setAttribute('aria-expanded',x);if(x){if(!quadro.childElementCount)JAF.monta(quadro,u.e);JAF.ajusta(quadro)}};
+ q('.abrir').onclick=mostra;
  async function vai(w,auto){const b=q('.b');b.disabled=true;m.textContent='Abrindo…';
   try{const t=await abre(n,w);if(!t){m.textContent=auto?'':'Resposta incorreta. Confira a unidade e tente de novo.';p.value='';guarda(K,null);if(auto)painel(true);return}
-   guarda(K,q('.l').checked||auto?w:null);m.textContent='';p.value='';volta=bt;document.body.style.overflow='hidden';v.srcdoc=t;v.hidden=false;v.focus()}
+   guarda(K,q('.l').checked||auto?w:null);m.textContent='';p.value='';texto=t;
+   if(jogos){painel(false);libera(true);q('.abrir').focus({preventScroll:true})}else mostra()}
   catch(_){m.textContent='Não foi possível abrir agora. Verifique a internet e tente de novo.';painel(true)}finally{b.disabled=false}}
- bt.onclick=()=>{const w=guarda(K);if(!f.hidden){painel(false);return}if(w){q('.l').checked=true;vai(w,true);return}painel(true)};
+ bt.onclick=()=>{const w=guarda(K);if(texto&&jogos){libera(livre.hidden);return}if(!f.hidden){painel(false);return}if(w){q('.l').checked=true;vai(w,true);return}painel(true)};
  q('.s').onchange=e=>p.type=e.target.checked?'text':'password';
  q('.l').onchange=e=>{if(!e.target.checked)guarda(K,null)};
  f.onsubmit=e=>{e.preventDefault();const w=p.value.trim();if(!w||/\s/.test(w)){m.textContent='Digite uma única palavra.';return}vai(w,false)}});
