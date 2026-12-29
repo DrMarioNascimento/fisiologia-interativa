@@ -65,7 +65,7 @@ html body .btn.fc-open{border:1px solid var(--fc);background:linear-gradient(180
 #flashcards .jaf-jogo:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff1f,0 1px 0 #070d15,0 3px 6px #0006}
 #flashcards .jaf-jogo::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom:9px solid var(--p)}
 #flashcards .jaf-jogo img{width:58px;height:58px;border-radius:14px;object-fit:cover;box-shadow:inset 0 2px 1px #ffffff55,0 3px 0 #05090f,0 6px 9px #0007}
-#flashcards .jaf-jogo span{font-size:12px;font-weight:700;line-height:1.25;overflow-wrap:break-word}
+#flashcards .jaf-jogo span{font-size:12px;font-weight:700;line-height:1.25;overflow-wrap:break-word;max-width:100%}
 @media(max-width:760px){#flashcards .fc-livre{flex-direction:column;gap:18px}#flashcards .fc-abrir{width:100%;min-height:0;flex-direction:row;justify-content:center;gap:14px;padding:10px 14px}#flashcards .jaf{width:100%}}
 @media(max-width:610px){#flashcards .fc-livre{margin:0 16px 16px}#flashcards .fc-art.fc-dupla{transform:none;width:auto}#flashcards .fc-art.fc-dupla .fc-pilha{transform:scale(.86);width:57px}#flashcards .fc-jogos-ico{width:52px;height:52px}}
 `;
@@ -100,13 +100,16 @@ const jogos=[null,
  [['Sangue e defesa',[['zona-de-invasao','Zona de invasão','fisiologia-na-mira/imune/',0],['deducao-sangue','Dedução Fisiológica · Sangue','deducao-fisiologica/sangue/',1],['operacao-ruptura','Operação Ruptura','fisiologia-na-mira/ruptura/',0]]],
   ['Coração e vasos',[['precisao-cardiaca','Precisão cardíaca','fisiologia-na-mira/pulso/',0],['sobe-ou-cai','Sobe ou Cai? · Coração','sobe-ou-cai/coracao/',.5],['deducao-coracao','Dedução Fisiológica · Coração','deducao-fisiologica/coracao-vasos/',1]]]],
  [['Ventilação, hematose e gases',[['missao-hematose','Missão Hematose','fisiologia-na-mira/hematose/',0],['sobe-ou-cai','Sobe ou Cai? · Respiração','sobe-ou-cai/respiracao/',.5],['deducao-respiracao','Dedução Fisiológica · Respiração','deducao-fisiologica/respiracao/',1]]]]];
+// Integração (baralho único das unidades 4 e 5, com a senha do respiratório).
+const INTEGRA=45;
+jogos[INTEGRA]=[['Rotina, esforço e adaptação',[['deriva-fisiologico','DERIVA Fisiológico','deriva-fisiologico/?edicao=travessia',.25],['mosaico-alostase','Mosaico Alostase','mosaico-alostase/',.75],['mosaico-homeodinamico','Mosaico Homeo\u00addinâmico','mosaico-lastro/',.75]]]];
 const jogosIcones=new URL('jogos/',new URL('.',document.currentScript.src));
 const get=q=>root.querySelector(q),livre=get('#fc-livre'),abrir=get('.fc-abrir'),trilho=get('.jaf-trilho'),regua=get('.jaf-regua'),jogosIco=get('.fc-jogos-ico'),gate=get('form'),open=get('.fc-open'),pw=get('#fc-password'),keep=get('#fc-save'),peek=get('#fc-show'),msg=get('#fc-msg'),select=get('select'),saved=get('#fc-saved');
 const viewer=document.createElement('iframe');
 viewer.title='Flashcards da unidade';viewer.className='fc-view';viewer.hidden=true;viewer.allowFullscreen=true;document.body.append(viewer);
 let unit=0,epoch=0,axis='',busy=false,scroll='',anchor=document.querySelector('header');
 jogosIco.src=new URL('jogos.webp',jogosIcones);
-const temJogos=()=>axis!=='integracao'&&!!jogos[unit];
+const temJogos=()=>!!jogos[unit];
 const cor=p=>{const a=[[255,77,87],[197,106,214],[47,139,255]],i=p<.5?0:1,t=(p-i*.5)*2;return 'rgb('+a[i].map((v,k)=>Math.round(v+(a[i+1][k]-v)*t)).join(',')+')'};
 const onde=p=>p<.2?'jogo de ação':p>.8?'jogo de dedução':p===.5?'meio ação, meio dedução':p<.5?'mais para ação':'mais para dedução';
 function ajusta(){
@@ -133,7 +136,7 @@ function desenhaJogos(){
    let l=0;while((linhas[l]||(linhas[l]=[])).some(q=>Math.abs(q-p)*70<31))l++;
    linhas[l].push(p);marcas.add(p);
    const a=document.createElement('a');a.className='jaf-jogo';a.href=jogosURL+rota;a.setAttribute('role','listitem');
-   a.style.setProperty('--p',cor(p));a.style.left=(p*70)+'%';a.dataset.l=l;a.dataset.g=g;a.setAttribute('aria-label',nome+' · '+bloco+' · '+onde(p));
+   a.style.setProperty('--p',cor(p));a.style.left=(p*70)+'%';a.dataset.l=l;a.dataset.g=g;a.setAttribute('aria-label',nome.replace('\u00ad','')+' · '+bloco+' · '+onde(p));
    const img=document.createElement('img');img.alt='';img.width=58;img.height=58;img.loading='lazy';img.src=new URL(id+'.webp',jogosIcones);
    const t=document.createElement('span');t.textContent=nome;a.append(img,t);trilho.append(a);
   }
@@ -164,20 +167,22 @@ async function accessID(word,n) {
 }
 async function req(op,n,word='',remember=false){
   const code='u'+String(n).padStart(2,'0'), path=semester+'/'+code, id='tutor:'+path;
+  const sal=n===INTEGRA?5:n, irmao=n===INTEGRA?'tutor:'+semester+'/u05':'';
   const valid=s=>typeof s==='string' && /^[a-f0-9]{64}$/.test(s);
   const clear=()=>{try{localStorage.removeItem(id)}catch(_){}try{sessionStorage.removeItem(id)}catch(_){}};
   if(op==='forget'){clear();return {}}
   let stored;
   try{stored=JSON.parse(localStorage.getItem(id))}catch(_){}
+  if(!stored&&irmao)try{const v=JSON.parse(localStorage.getItem(irmao));if(v&&v.until>Date.now())stored=v}catch(_){}
   const current=!!(stored && stored.until>Date.now() && valid(stored.ticket));
   if(!current && stored) clear();
   let aba;
-  try{aba=sessionStorage.getItem(id)}catch(_){}
+  try{aba=sessionStorage.getItem(id)||(irmao&&sessionStorage.getItem(irmao))}catch(_){}
   if(!valid(aba))aba='';
   const pass=current?stored.ticket:aba;
   if(op==='status'||(op==='resume'&&!pass))return {remembered:current,aberto:!!pass};
   if(!window.crypto?.subtle || !window.DecompressionStream)throw Error('Atualize o navegador para abrir os flashcards.');
-  const ticket=op==='resume'?pass:await accessID(word,n);
+  const ticket=op==='resume'?pass:await accessID(word,sal);
   const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),25000);
   const opts={signal:ctrl.signal,referrerPolicy:'no-referrer',credentials:'omit',redirect:'error'};
   try{
@@ -249,11 +254,13 @@ function choose(n){
  epoch++;done(false);panel(false);unit=n;trilho.textContent='';libera(false);lock(false);saved.hidden=true;root.hidden=unit<1;
  if(root.hidden)return;
  jogosIco.hidden=!temJogos();
- root.style.setProperty('--fc',tone[n]);
- get('h2').textContent=labels[n];
- root.querySelector('.fc-step').textContent='Unidade '+ordinals[n]+' · Primeira atividade';
- root.querySelector('.fc-body p').textContent='Glossário essencial · '+totals[n]+' termos. Tente explicar cada um antes de virar o cartão.'+(temJogos()?' A mesma senha abre os jogos da unidade.':'');
- cards.querySelectorAll('.fc-open').forEach(z=>z.style.setProperty('--fc',tone[n]));
+ const integra=n===INTEGRA,tom=integra?'#7fe3d0':tone[n];
+ root.style.setProperty('--fc',tom);
+ get('h2').textContent=integra?'Integração Cardiorrespiratória das Unidades 4 e 5':labels[n];
+ root.querySelector('.fc-step').textContent=integra?'Integração · Primeira atividade':'Unidade '+ordinals[n]+' · Primeira atividade';
+ gate.querySelector('label').textContent=integra?'Senha da Integração · É a mesma do Sistema respiratório.':'Senha da unidade · Responda em uma palavra à pergunta do quadro.';
+ root.querySelector('.fc-body p').textContent=(integra?'Glossário do coração e da respiração num baralho só.':'Glossário essencial · '+totals[n]+' termos.')+' Tente explicar cada um antes de virar o cartão.'+(temJogos()?(integra?' A mesma senha abre os jogos de integração.':' A mesma senha abre os jogos da unidade.'):'');
+ cards.querySelectorAll('.fc-open').forEach(z=>z.style.setProperty('--fc',tom));
  const rev=epoch;
  req('status',unit).then(r=>{if(rev===epoch&&!busy){saved.hidden=!r.remembered;libera(!!r.aberto);open.textContent=rotulo()}}).catch(()=>{});
 }
@@ -261,12 +268,12 @@ select.onchange=()=>choose(Number(select.value));
 function refresh(){
  const key=axes.querySelector('[aria-pressed=true]')?.dataset.id;
  if(!key)return;
- if(axis!==key){axis=key;select.hidden=key!=='integracao';select.value='4';
- choose(key==='integracao'?4:key==='snp'?11:keys.indexOf(key));}
+ if(axis!==key){axis=key;select.hidden=true;
+ choose(key==='integracao'?INTEGRA:key==='snp'?11:keys.indexOf(key));}
  if(root.hidden)return;
  for(const row of cards.querySelectorAll('.actions')){
   if(row.querySelector('.fc-open')||!row.querySelector('[data-open]')&&![...row.children].some(x=>x.textContent.trim()==='Questões do simulador'))continue;
-  const jump=open.cloneNode(true);jump.removeAttribute('aria-expanded');jump.textContent='Flashcards';jump.disabled=false;jump.setAttribute('aria-controls','flashcards');jump.style.setProperty('--fc',tone[unit]);jump.onclick=()=>{focusCard();tap()};row.append(jump)
+  const jump=open.cloneNode(true);jump.removeAttribute('aria-expanded');jump.textContent='Flashcards';jump.disabled=false;jump.setAttribute('aria-controls','flashcards');jump.style.setProperty('--fc',unit===INTEGRA?'#7fe3d0':tone[unit]);jump.onclick=()=>{focusCard();tap()};row.append(jump)
  }
 }
 // Mantém o endereço compartilhável ao trocar de eixo a partir do livro.
