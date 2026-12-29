@@ -59,6 +59,8 @@ html body .btn.fc-open{border:1px solid var(--fc);background:linear-gradient(180
 #flashcards .jaf-regua{position:relative;height:18px;border-radius:10px;background:linear-gradient(90deg,#ff4d57,#ff7a59 22%,#c56ad6 50%,#6f86ff 78%,#2f8bff);border:1px solid #ffffff40;box-shadow:inset 0 3px 1px #ffffff70,inset 0 -4px 3px #00000055,0 4px 0 #0a1422,0 8px 12px #0006}
 #flashcards .jaf-regua b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe8f2 55%,#8a98a8);box-shadow:0 1px 2px #000a}
 #flashcards .jaf-trilho{position:relative;margin-top:12px}
+#flashcards .jaf-bloco{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#dbe6ee}
+#flashcards .jaf-bloco::after{content:"";flex:1;height:1px;background:#ffffff2e}
 #flashcards .jaf-jogo{position:absolute;width:30%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px 6px;border-radius:16px;text-decoration:none;text-align:center;color:#f3f8fc;background:linear-gradient(180deg,#1c2836,#111a25);border:1px solid color-mix(in srgb,var(--p) 65%,#1b2a3a);box-shadow:inset 0 2px 0 #ffffff1f,0 4px 0 #070d15,0 8px 12px #0006;transition:transform .08s,box-shadow .08s}
 #flashcards .jaf-jogo:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #ffffff1f,0 1px 0 #070d15,0 3px 6px #0006}
 #flashcards .jaf-jogo::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom:9px solid var(--p)}
@@ -86,12 +88,18 @@ root.innerHTML=`<div class="fc-line"><div class="fc-art fc-dupla" aria-hidden="t
 practice.before(root);
 // Jogos de Aprendizagem em Fisiologia: p = posição na régua (0 = ação, 1 = dedução).
 const jogosURL='https://lab-ra.dragongames.dev.br/';
+// Cada unidade: blocos na ordem do conteúdo da disciplina, de cima para baixo.
 const jogos=[null,
- [['fogo-cruzado','Fogo cruzado','fisiologia-na-mira/sinapse/',0],['deducao-membrana','Dedução Fisiológica · Membrana','deducao-fisiologica/transporte-membrana/',1],['fisio-arena','Fisio Arena','fisio-arena/',0],['olho-na-figura','Olho na Figura · Membrana','olho-na-figura/membrana/',.75]],
- [['rio-da-forca','Rio da Força','rio-da-forca/',0],['golpe-tres-pulsos','O Golpe dos Três Pulsos','golpe-tres-pulsos/',.5],['deducao-musculo','Dedução Fisiológica · Músculo','deducao-fisiologica/nervo-musculo/',1],['deducao-reflexos','Dedução Fisiológica · Reflexos','deducao-fisiologica/controle-motor/',1]],
- [['osso-em-acao','Osso em ação','osso-em-acao/',0],['sabotagem-calcio','Sabotagem do Cálcio','sabotagem-calcio/',.5],['deducao-osso','Dedução Fisiológica · Osso','deducao-fisiologica/osso-calcio/',1],['deducao-articulacoes','Dedução Fisiológica · Articulações','deducao-fisiologica/articulacoes/',1]],
- [['precisao-cardiaca','Precisão cardíaca','fisiologia-na-mira/pulso/',0],['sobe-ou-cai','Sobe ou Cai? · Coração','sobe-ou-cai/coracao/',.5],['deducao-coracao','Dedução Fisiológica · Coração','deducao-fisiologica/coracao-vasos/',1],['operacao-ruptura','Operação Ruptura','fisiologia-na-mira/ruptura/',0],['deducao-sangue','Dedução Fisiológica · Sangue','deducao-fisiologica/sangue/',1],['zona-de-invasao','Zona de invasão','fisiologia-na-mira/imune/',0]],
- [['missao-hematose','Missão Hematose','fisiologia-na-mira/hematose/',0],['sobe-ou-cai','Sobe ou Cai? · Respiração','sobe-ou-cai/respiracao/',.5],['deducao-respiracao','Dedução Fisiológica · Respiração','deducao-fisiologica/respiracao/',1]]];
+ [['Célula e membrana',[['fisio-arena','Fisio Arena','fisio-arena/',0],['deducao-membrana','Dedução Fisiológica · Membrana','deducao-fisiologica/transporte-membrana/',1]]],
+  ['Potenciais e sinapse',[['fogo-cruzado','Fogo cruzado','fisiologia-na-mira/sinapse/',0],['olho-na-figura','Olho na Figura · Membrana','olho-na-figura/membrana/',.75]]]],
+ [['Do nervo à contração',[['golpe-tres-pulsos','O Golpe dos Três Pulsos','golpe-tres-pulsos/',.5],['deducao-musculo','Dedução Fisiológica · Músculo','deducao-fisiologica/nervo-musculo/',1]]],
+  ['Fibras e energia',[['rio-da-forca','Rio da Força','rio-da-forca/',0]]],
+  ['Reflexos e controle motor',[['deducao-reflexos','Dedução Fisiológica · Reflexos','deducao-fisiologica/controle-motor/',1]]]],
+ [['Osso vivo e cálcio',[['osso-em-acao','Osso em ação','osso-em-acao/',0],['sabotagem-calcio','Sabotagem do Cálcio','sabotagem-calcio/',.5],['deducao-osso','Dedução Fisiológica · Osso','deducao-fisiologica/osso-calcio/',1]]],
+  ['Articulações',[['deducao-articulacoes','Dedução Fisiológica · Articulações','deducao-fisiologica/articulacoes/',1]]]],
+ [['Sangue e defesa',[['zona-de-invasao','Zona de invasão','fisiologia-na-mira/imune/',0],['deducao-sangue','Dedução Fisiológica · Sangue','deducao-fisiologica/sangue/',1],['operacao-ruptura','Operação Ruptura','fisiologia-na-mira/ruptura/',0]]],
+  ['Coração e vasos',[['precisao-cardiaca','Precisão cardíaca','fisiologia-na-mira/pulso/',0],['sobe-ou-cai','Sobe ou Cai? · Coração','sobe-ou-cai/coracao/',.5],['deducao-coracao','Dedução Fisiológica · Coração','deducao-fisiologica/coracao-vasos/',1]]]],
+ [['Ventilação, hematose e gases',[['missao-hematose','Missão Hematose','fisiologia-na-mira/hematose/',0],['sobe-ou-cai','Sobe ou Cai? · Respiração','sobe-ou-cai/respiracao/',.5],['deducao-respiracao','Dedução Fisiológica · Respiração','deducao-fisiologica/respiracao/',1]]]]];
 const jogosIcones=new URL('jogos/',new URL('.',document.currentScript.src));
 const get=q=>root.querySelector(q),livre=get('#fc-livre'),abrir=get('.fc-abrir'),trilho=get('.jaf-trilho'),regua=get('.jaf-regua'),jogosIco=get('.fc-jogos-ico'),gate=get('form'),open=get('.fc-open'),pw=get('#fc-password'),keep=get('#fc-save'),peek=get('#fc-show'),msg=get('#fc-msg'),select=get('select'),saved=get('#fc-saved');
 const viewer=document.createElement('iframe');
@@ -102,26 +110,35 @@ const temJogos=()=>axis!=='integracao'&&!!jogos[unit];
 const cor=p=>{const a=[[255,77,87],[197,106,214],[47,139,255]],i=p<.5?0:1,t=(p-i*.5)*2;return 'rgb('+a[i].map((v,k)=>Math.round(v+(a[i+1][k]-v)*t)).join(',')+')'};
 const onde=p=>p<.2?'jogo de ação':p>.8?'jogo de dedução':p===.5?'meio ação, meio dedução':p<.5?'mais para ação':'mais para dedução';
 function ajusta(){
- const t=[...trilho.children];if(!t.length||livre.hidden)return;
- const passo=Math.max(...t.map(a=>a.offsetHeight))+20;
- for(const a of t)a.style.top=(a.dataset.l*passo+4)+'px';
- trilho.style.height=(trilho.dataset.n*passo-6)+'px';
+ const t=[...trilho.querySelectorAll('.jaf-jogo')];if(!t.length||livre.hidden)return;
+ const alto=Math.max(...t.map(a=>a.offsetHeight));let y=0;
+ for(const g of trilho.querySelectorAll('.jaf-bloco')){
+  g.style.top=y+'px';y+=g.offsetHeight+14;
+  const meus=t.filter(a=>a.dataset.g===g.dataset.g);
+  for(const a of meus)a.style.top=(y+a.dataset.l*(alto+20))+'px';
+  y+=(Math.max(...meus.map(a=>+a.dataset.l))+1)*(alto+20)+2;
+ }
+ trilho.style.height=(y-12)+'px';
 }
 window.addEventListener('resize',ajusta);
 document.fonts?.ready.then(ajusta);
 function desenhaJogos(){
  trilho.textContent='';regua.textContent='';
  if(!temJogos())return;
- const linhas=[],marcas=new Set();
- for(const [id,nome,rota,p] of jogos[unit]){
-  let l=0;while((linhas[l]||(linhas[l]=[])).some(q=>Math.abs(q-p)*70<31))l++;
-  linhas[l].push(p);marcas.add(p);
-  const a=document.createElement('a');a.className='jaf-jogo';a.href=jogosURL+rota;a.setAttribute('role','listitem');
-  a.style.setProperty('--p',cor(p));a.style.left=(p*70)+'%';a.dataset.l=l;a.setAttribute('aria-label',nome+' · '+onde(p));
-  const img=document.createElement('img');img.alt='';img.width=58;img.height=58;img.loading='lazy';img.src=new URL(id+'.webp',jogosIcones);
-  const t=document.createElement('span');t.textContent=nome;a.append(img,t);trilho.append(a);
- }
- trilho.dataset.n=linhas.length;ajusta();
+ const marcas=new Set();
+ jogos[unit].forEach(([bloco,lista],g)=>{
+  const h=document.createElement('div');h.className='jaf-bloco';h.dataset.g=g;h.textContent=bloco;trilho.append(h);
+  const linhas=[];
+  for(const [id,nome,rota,p] of lista){
+   let l=0;while((linhas[l]||(linhas[l]=[])).some(q=>Math.abs(q-p)*70<31))l++;
+   linhas[l].push(p);marcas.add(p);
+   const a=document.createElement('a');a.className='jaf-jogo';a.href=jogosURL+rota;a.setAttribute('role','listitem');
+   a.style.setProperty('--p',cor(p));a.style.left=(p*70)+'%';a.dataset.l=l;a.dataset.g=g;a.setAttribute('aria-label',nome+' · '+bloco+' · '+onde(p));
+   const img=document.createElement('img');img.alt='';img.width=58;img.height=58;img.loading='lazy';img.src=new URL(id+'.webp',jogosIcones);
+   const t=document.createElement('span');t.textContent=nome;a.append(img,t);trilho.append(a);
+  }
+ });
+ ajusta();
  for(const p of marcas){const b=document.createElement('b');b.style.left=(15+p*70)+'%';regua.append(b)}
 }
 function libera(on){
