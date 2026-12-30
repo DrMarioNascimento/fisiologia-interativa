@@ -11,20 +11,30 @@ window.JAF = (() => {
   // O endereço é relativo ao LAB-RA; se começar por http, vale como está.
   const temas = {
     celular: [
-      ['Célula e membrana', [['fisio-arena', 'Fisio Arena', 'fisio-arena/', 0], ['deducao-membrana', 'Dedução Fisiológica · Membrana', 'deducao-fisiologica/transporte-membrana/', 1]]],
+      ['Célula e membrana', [['fisio-arena', 'Fisio Arena', 'fisio-arena/', 0], ['deducao-membrana', 'Dedução Fisiológica · Membrana', 'deducao-fisiologica/transporte-membrana/', 1],
+        ['caca-palavras', 'Caça-Palavras · Membrana', 'caca-palavras/celular/', .75],
+        ['palavras-cruzadas', 'Palavras Cruzadas · Membrana', 'palavras-cruzadas/celular/', .75]]],
       ['Potenciais e sinapse', [['fogo-cruzado', 'Fogo cruzado', 'fisiologia-na-mira/sinapse/', 0], ['olho-na-figura', 'Olho na Figura · Membrana', 'olho-na-figura/membrana/', .75]]]],
     muscular: [
-      ['Do nervo à contração', [['golpe-tres-pulsos', 'O Golpe dos Três Pulsos', 'golpe-tres-pulsos/', .5], ['deducao-musculo', 'Dedução Fisiológica · Músculo', 'deducao-fisiologica/nervo-musculo/', 1]]],
+      ['Do nervo à contração', [['golpe-tres-pulsos', 'O Golpe dos Três Pulsos', 'golpe-tres-pulsos/', .5], ['deducao-musculo', 'Dedução Fisiológica · Músculo', 'deducao-fisiologica/nervo-musculo/', 1],
+        ['caca-palavras', 'Caça-Palavras · Músculo', 'caca-palavras/muscular/', .75],
+        ['palavras-cruzadas', 'Palavras Cruzadas · Músculo', 'palavras-cruzadas/muscular/', .75]]],
       ['Fibras e energia', [['rio-da-forca', 'Rio da Força', 'rio-da-forca/', 0]]],
       ['Reflexos e controle motor', [['deducao-reflexos', 'Dedução Fisiológica · Reflexos', 'deducao-fisiologica/controle-motor/', 1]]]],
     osteoarticular: [
-      ['Osso vivo e cálcio', [['osso-em-acao', 'Osso em ação', 'osso-em-acao/', 0], ['sabotagem-calcio', 'Sabotagem do Cálcio', 'sabotagem-calcio/', .5], ['deducao-osso', 'Dedução Fisiológica · Osso', 'deducao-fisiologica/osso-calcio/', 1]]],
+      ['Osso vivo e cálcio', [['osso-em-acao', 'Osso em ação', 'osso-em-acao/', 0], ['sabotagem-calcio', 'Sabotagem do Cálcio', 'sabotagem-calcio/', .5], ['deducao-osso', 'Dedução Fisiológica · Osso', 'deducao-fisiologica/osso-calcio/', 1],
+        ['caca-palavras', 'Caça-Palavras · Osso', 'caca-palavras/osteoarticular/', .75],
+        ['palavras-cruzadas', 'Palavras Cruzadas · Osso', 'palavras-cruzadas/osteoarticular/', .75]]],
       ['Articulações', [['deducao-articulacoes', 'Dedução Fisiológica · Articulações', 'deducao-fisiologica/articulacoes/', 1]]]],
     cardiovascular: [
-      ['Sangue e defesa', [['zona-de-invasao', 'Zona de invasão', 'fisiologia-na-mira/imune/', 0], ['deducao-sangue', 'Dedução Fisiológica · Sangue', 'deducao-fisiologica/sangue/', 1], ['operacao-ruptura', 'Operação Ruptura', 'fisiologia-na-mira/ruptura/', 0]]],
+      ['Sangue e defesa', [['zona-de-invasao', 'Zona de invasão', 'fisiologia-na-mira/imune/', 0], ['deducao-sangue', 'Dedução Fisiológica · Sangue', 'deducao-fisiologica/sangue/', 1], ['operacao-ruptura', 'Operação Ruptura', 'fisiologia-na-mira/ruptura/', 0],
+        ['caca-palavras', 'Caça-Palavras · Sangue e coração', 'caca-palavras/cardiovascular/', .75],
+        ['palavras-cruzadas', 'Palavras Cruzadas · Sangue e coração', 'palavras-cruzadas/cardiovascular/', .75]]],
       ['Coração e vasos', [['precisao-cardiaca', 'Precisão cardíaca', 'fisiologia-na-mira/pulso/', 0], ['sobe-ou-cai', 'Sobe ou Cai? · Coração', 'sobe-ou-cai/coracao/', .5], ['deducao-coracao', 'Dedução Fisiológica · Coração', 'deducao-fisiologica/coracao-vasos/', 1]]]],
     respiratorio: [
-      ['Ventilação, hematose e gases', [['missao-hematose', 'Missão Hematose', 'fisiologia-na-mira/hematose/', 0], ['sobe-ou-cai', 'Sobe ou Cai? · Respiração', 'sobe-ou-cai/respiracao/', .5], ['deducao-respiracao', 'Dedução Fisiológica · Respiração', 'deducao-fisiologica/respiracao/', 1]]]],
+      ['Ventilação, hematose e gases', [['missao-hematose', 'Missão Hematose', 'fisiologia-na-mira/hematose/', 0], ['sobe-ou-cai', 'Sobe ou Cai? · Respiração', 'sobe-ou-cai/respiracao/', .5], ['deducao-respiracao', 'Dedução Fisiológica · Respiração', 'deducao-fisiologica/respiracao/', 1],
+        ['caca-palavras', 'Caça-Palavras · Respiração', 'caca-palavras/respiratorio/', .75],
+        ['palavras-cruzadas', 'Palavras Cruzadas · Respiração', 'palavras-cruzadas/respiratorio/', .75]]]],
     integracao: [
       ['Rotina, esforço e adaptação', [['deriva-fisiologico', 'DERIVA Fisiológico', 'deriva-fisiologico/?edicao=travessia', .25], ['mosaico-alostase', 'Mosaico Alostase', 'mosaico-alostase/', .75], ['mosaico-homeodinamico', 'Mosaico Homeo\u00addinâmico', 'mosaico-lastro/', .75]]]]
   };
