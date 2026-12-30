@@ -16,8 +16,7 @@ style.textContent=`
 #flashcards .fc-step{line-height:1.35}
 #flashcards .fc-open{min-height:48px}
 #flashcards .fc-open .fc-rots{display:block;text-align:center}
-#flashcards .fc-open .fc-rot{display:block;line-height:1.3;white-space:nowrap}
-#flashcards .fc-open .fc-rot+.fc-rot{font-size:13px}
+#flashcards .fc-open .fc-rot{display:block;width:max-content;margin:0 auto;line-height:1.25;white-space:nowrap}
 #flashcards{--c:var(--fc);scroll-margin-top:94px;margin:6px 0 18px;border-radius:20px;padding:0;display:block;background:linear-gradient(118deg,color-mix(in srgb,var(--fc) 11%,#0c151e),#0c131a 78%);border:1px solid color-mix(in srgb,var(--fc) 48%,#11222b);color:#eff9ff}
 #flashcards[hidden],#flashcards [hidden],.fc-view[hidden]{display:none!important}
 #flashcards .fc-line{display:flex;align-items:center;gap:18px;padding:20px 24px}
@@ -49,7 +48,7 @@ html body .btn.fc-open{border:1px solid var(--fc);background:linear-gradient(180
 #flashcards .fc-abrir img{width:64px;height:64px}
 #flashcards .jaf{flex:1;min-width:0}
 @media(max-width:760px){#flashcards .fc-livre{flex-direction:column;gap:18px}#flashcards .fc-abrir{width:100%;min-height:0;flex-direction:row;justify-content:center;gap:14px;padding:10px 14px}#flashcards .jaf{width:100%}}
-@media(max-width:610px){#flashcards .fc-livre{margin:0 16px 16px}#flashcards .fc-art img{width:52px;height:52px}}
+@media(max-width:610px){#flashcards .fc-livre{margin:0 16px 16px}#flashcards .fc-art.fc-dupla{width:100%;gap:12px}#flashcards .fc-art img{width:60px;height:60px}#flashcards .fc-line .fc-body{flex-basis:100%}}
 `;
 document.head.append(style);
 const root=document.createElement('article');
@@ -160,10 +159,20 @@ function done(refocus=true){
 window.addEventListener('message',ev=>{if(ev.source===viewer.contentWindow&&ev.data==='ef:voltar')done()});
 window.addEventListener('pagehide',()=>{epoch++;lock(false);done(false);panel(false)});
 function lock(v){busy=v;open.disabled=v;abrir.disabled=v;pinta(v);gate.querySelector('button').disabled=v}
+// No celular, o termo mais comprido ocupa toda a largura do botão e a linha de cima usa a mesma letra.
+function cabe(){
+ const c=open.querySelector('.fc-rots');if(!c||root.hidden)return;
+ c.style.fontSize='';
+ if(!matchMedia('(max-width:610px)').matches)return;
+ const st=getComputedStyle(open),livreW=open.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);
+ const base=parseFloat(getComputedStyle(c).fontSize),larg=c.lastElementChild.getBoundingClientRect().width;
+ if(livreW>0&&larg>0)c.style.fontSize=Math.max(12,Math.min(22,base*livreW/larg*.985)).toFixed(2)+'px';
+}
+window.addEventListener('resize',cabe);document.fonts?.ready.then(cabe);
 function pinta(v){
  if(v||!(temJogos()&&livre.hidden)){open.textContent=v?'Aguarde…':'Flashcards';return}
- const a=document.createElement('span'),b=document.createElement('span');a.textContent='Flashcards';b.textContent='Jogos de Aprendizagem em Fisiologia';
- a.className=b.className='fc-rot';const c=document.createElement('span');c.className='fc-rots';c.append(a,b);open.replaceChildren(c);
+ const a=document.createElement('span'),b=document.createElement('span');a.textContent='Flashcards e';b.textContent='Jogos de Aprendizagem em Fisiologia';
+ a.className=b.className='fc-rot';const c=document.createElement('span');c.className='fc-rots';c.append(a,b);open.replaceChildren(c);cabe();
 }
 async function check(op,word='',remember=false,direto=true){
  if(busy||unit<1)return;
