@@ -48,7 +48,7 @@ html body .btn.fc-open{border:1px solid var(--fc);background:linear-gradient(180
 #flashcards .fc-abrir img{width:64px;height:64px}
 #flashcards .jaf{flex:1;min-width:0}
 @media(max-width:760px){#flashcards .fc-livre{flex-direction:column;gap:18px}#flashcards .fc-abrir{width:100%;min-height:0;flex-direction:row;justify-content:center;gap:14px;padding:10px 14px}#flashcards .jaf{width:100%}}
-@media(max-width:610px){#flashcards .fc-livre{margin:0 16px 16px}#flashcards .fc-art.fc-dupla{width:100%;gap:12px}#flashcards .fc-art img{width:60px;height:60px}#flashcards .fc-line .fc-body{flex-basis:100%}}
+@media(max-width:610px){#flashcards .fc-livre{margin:0 16px 16px}#flashcards .fc-art.fc-dupla{width:100%;gap:10px;justify-content:center}#flashcards .fc-art img{width:60px;height:60px}#flashcards .fc-line .fc-body{flex-basis:100%}}
 `;
 document.head.append(style);
 const root=document.createElement('article');
