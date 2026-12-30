@@ -15,7 +15,8 @@ style.textContent=`
 @media(max-width:390px){#flashcards .fc-options{gap:10px}}
 #flashcards .fc-step{line-height:1.35}
 #flashcards .fc-open{min-height:48px}
-#flashcards .fc-open .fc-rot{display:block;line-height:1.3}
+#flashcards .fc-open .fc-rots{display:block;text-align:center}
+#flashcards .fc-open .fc-rot{display:block;line-height:1.3;white-space:nowrap}
 #flashcards .fc-open .fc-rot+.fc-rot{font-size:13px}
 #flashcards{--c:var(--fc);scroll-margin-top:94px;margin:6px 0 18px;border-radius:20px;padding:0;display:block;background:linear-gradient(118deg,color-mix(in srgb,var(--fc) 11%,#0c151e),#0c131a 78%);border:1px solid color-mix(in srgb,var(--fc) 48%,#11222b);color:#eff9ff}
 #flashcards[hidden],#flashcards [hidden],.fc-view[hidden]{display:none!important}
@@ -162,7 +163,7 @@ function lock(v){busy=v;open.disabled=v;abrir.disabled=v;pinta(v);gate.querySele
 function pinta(v){
  if(v||!(temJogos()&&livre.hidden)){open.textContent=v?'Aguarde…':'Flashcards';return}
  const a=document.createElement('span'),b=document.createElement('span');a.textContent='Flashcards';b.textContent='Jogos de Aprendizagem em Fisiologia';
- a.className=b.className='fc-rot';open.replaceChildren(a,b);
+ a.className=b.className='fc-rot';const c=document.createElement('span');c.className='fc-rots';c.append(a,b);open.replaceChildren(c);
 }
 async function check(op,word='',remember=false,direto=true){
  if(busy||unit<1)return;
