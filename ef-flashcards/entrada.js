@@ -217,10 +217,6 @@ function refresh(){
  if(axis!==key){axis=key;select.hidden=true;
  choose(key==='integracao'?INTEGRA:key==='snp'?11:keys.indexOf(key));}
  if(root.hidden)return;
- for(const row of cards.querySelectorAll('.actions')){
-  if(row.querySelector('.fc-open')||!row.querySelector('[data-open]')&&![...row.children].some(x=>x.textContent.trim()==='Questões do simulador'))continue;
-  const jump=open.cloneNode(true);jump.removeAttribute('aria-expanded');jump.textContent='Flashcards';jump.disabled=false;jump.setAttribute('aria-controls','flashcards');jump.style.setProperty('--fc',unit===INTEGRA?'#7fe3d0':tone[unit]);jump.onclick=()=>{focusCard();tap()};row.append(jump)
- }
 }
 // Mantém o endereço compartilhável ao trocar de eixo a partir do livro.
 axes.addEventListener('click',e=>{
