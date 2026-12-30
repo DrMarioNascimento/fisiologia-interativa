@@ -15,6 +15,8 @@ style.textContent=`
 @media(max-width:390px){#flashcards .fc-options{gap:10px}}
 #flashcards .fc-step{line-height:1.35}
 #flashcards .fc-open{min-height:48px}
+#flashcards .fc-open .fc-rot{display:block;line-height:1.3}
+#flashcards .fc-open .fc-rot+.fc-rot{font-size:13px}
 #flashcards{--c:var(--fc);scroll-margin-top:94px;margin:6px 0 18px;border-radius:20px;padding:0;display:block;background:linear-gradient(118deg,color-mix(in srgb,var(--fc) 11%,#0c151e),#0c131a 78%);border:1px solid color-mix(in srgb,var(--fc) 48%,#11222b);color:#eff9ff}
 #flashcards[hidden],#flashcards [hidden],.fc-view[hidden]{display:none!important}
 #flashcards .fc-line{display:flex;align-items:center;gap:18px;padding:20px 24px}
@@ -156,8 +158,12 @@ function done(refocus=true){
 }
 window.addEventListener('message',ev=>{if(ev.source===viewer.contentWindow&&ev.data==='ef:voltar')done()});
 window.addEventListener('pagehide',()=>{epoch++;lock(false);done(false);panel(false)});
-function lock(v){busy=v;open.disabled=v;abrir.disabled=v;open.textContent=v?'Aguarde…':rotulo();gate.querySelector('button').disabled=v}
-function rotulo(){return temJogos()&&livre.hidden?'Flashcards e Jogos de Aprendizagem em Fisiologia':'Flashcards'}
+function lock(v){busy=v;open.disabled=v;abrir.disabled=v;pinta(v);gate.querySelector('button').disabled=v}
+function pinta(v){
+ if(v||!(temJogos()&&livre.hidden)){open.textContent=v?'Aguarde…':'Flashcards';return}
+ const a=document.createElement('span'),b=document.createElement('span');a.textContent='Flashcards';b.textContent='Jogos de Aprendizagem em Fisiologia';
+ a.className=b.className='fc-rot';open.replaceChildren(a,b);
+}
 async function check(op,word='',remember=false,direto=true){
  if(busy||unit<1)return;
  const rev=epoch;lock(true);msg.textContent=op==='open'?'Conferindo a resposta…': '';
@@ -192,7 +198,7 @@ function choose(n){
  root.querySelector('.fc-body p').textContent=(integra?'Glossário do coração e da respiração num baralho só.':'Glossário essencial · '+totals[n]+' termos.')+' Tente explicar cada um antes de virar o cartão.'+(temJogos()?(integra?' A mesma senha abre os Jogos de Aprendizagem em Fisiologia de integração.':' A mesma senha abre os Jogos de Aprendizagem em Fisiologia da unidade.'):'');
  cards.querySelectorAll('.fc-open').forEach(z=>z.style.setProperty('--fc',tom));
  const rev=epoch;
- req('status',unit).then(r=>{if(rev===epoch&&!busy){saved.hidden=!r.remembered;libera(!!r.aberto);open.textContent=rotulo()}}).catch(()=>{});
+ req('status',unit).then(r=>{if(rev===epoch&&!busy){saved.hidden=!r.remembered;libera(!!r.aberto);pinta(false)}}).catch(()=>{});
 }
 select.onchange=()=>choose(Number(select.value));
 function refresh(){
