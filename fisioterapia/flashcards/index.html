@@ -36,7 +36,7 @@ footer{margin-top:34px;color:#9db3bd;font-size:13px;text-align:center}
 <div class="grade" id="g"></div>
 <footer>Fisiologia Humana · Prof. Dr. Mário César Nascimento ©</footer></main>
 <iframe id="v" title="Flashcards da unidade" hidden allowfullscreen></iframe>
-<script src="../../ef-flashcards/jogos/regua.js?v=20261229"></script>
+<script src="../../ef-flashcards/jogos/regua.js?v=20261229b"></script>
 <script>
 (()=>{'use strict';
 const JAF=window.JAF||{tem:()=>false,monta:()=>false,ajusta(){},icones:{}};
@@ -54,7 +54,7 @@ async function abre(n,p){const code='fisio2027_1/u0'+n;
  try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc(code)},k,b.subarray(12))}catch(_){return null}
  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 U.forEach((u,i)=>{const n=i+1,a=document.createElement('article');a.className='u';a.id=u.e;a.style.setProperty('--c',u.c);
- a.innerHTML=`<button type="button" aria-expanded="false" aria-controls="f${n}"><span class="n" aria-hidden="true">${u.r}</span><span><strong>${u.n}</strong><small>Unidade ${u.r} · ${u.t} cartões, ${u.q} do glossário essencial</small></span>${JAF.tem(u.e)?`<img class="jaf-ico" src="${JAF.icones.jogos}" alt="Com jogos" width="44" height="44">`:''}</button>
+ a.innerHTML=`<button type="button" aria-expanded="false" aria-controls="f${n}"><span class="n" aria-hidden="true">${u.r}</span><span><strong>${u.n}</strong><small>Unidade ${u.r} · ${u.t} cartões, ${u.q} do glossário essencial</small></span>${JAF.tem(u.e)?`<img class="jaf-ico" src="${JAF.icones.jogos}" alt="Com Jogos de Aprendizagem em Fisiologia" width="44" height="44">`:''}</button>
 <form id="f${n}" hidden autocomplete="off"><label for="p${n}">Senha da unidade</label><div class="lin"><input id="p${n}" type="password" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Sua resposta" required><button class="b">Entrar</button></div>
 <div class="m" role="status" aria-live="polite"></div><div class="op"><label><input type="checkbox" class="l"> Lembrar neste aparelho</label><label><input type="checkbox" class="s"> Mostrar resposta</label></div></form>
 <div class="livre" hidden><button type="button" class="b abrir"><img class="jaf-ico" src="${JAF.icones.flashcards||''}" alt="" width="56" height="56"><span>Abrir flashcards</span></button><section class="jaf" aria-label="Jogos de Aprendizagem em Fisiologia"></section></div>`;

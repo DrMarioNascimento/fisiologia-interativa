@@ -52,7 +52,7 @@ window.JAF = (() => {
   document.head.append(estilo);
 
   const cor = p => { const a = [[255, 77, 87], [197, 106, 214], [47, 139, 255]], i = p < .5 ? 0 : 1, t = (p - i * .5) * 2; return 'rgb(' + a[i].map((v, k) => Math.round(v + (a[i + 1][k] - v) * t)).join(',') + ')'; };
-  const onde = p => p < .2 ? 'jogo de ação' : p > .8 ? 'jogo de dedução' : p === .5 ? 'meio ação, meio dedução' : p < .5 ? 'mais para ação' : 'mais para dedução';
+  const onde = p => p < .2 ? 'ação' : p > .8 ? 'dedução' : p === .5 ? 'meio ação, meio dedução' : p < .5 ? 'mais para ação' : 'mais para dedução';
   const montadas = new Set();
 
   function ajusta(sec) {

@@ -157,7 +157,7 @@ function done(refocus=true){
 window.addEventListener('message',ev=>{if(ev.source===viewer.contentWindow&&ev.data==='ef:voltar')done()});
 window.addEventListener('pagehide',()=>{epoch++;lock(false);done(false);panel(false)});
 function lock(v){busy=v;open.disabled=v;abrir.disabled=v;open.textContent=v?'Aguarde…':rotulo();gate.querySelector('button').disabled=v}
-function rotulo(){return temJogos()&&livre.hidden?'Flashcards e jogos':'Flashcards'}
+function rotulo(){return temJogos()&&livre.hidden?'Flashcards e Jogos de Aprendizagem em Fisiologia':'Flashcards'}
 async function check(op,word='',remember=false,direto=true){
  if(busy||unit<1)return;
  const rev=epoch;lock(true);msg.textContent=op==='open'?'Conferindo a resposta…': '';
@@ -189,7 +189,7 @@ function choose(n){
  get('h2').textContent=integra?'Integração Cardiorrespiratória das Unidades 4 e 5':labels[n];
  root.querySelector('.fc-step').textContent=integra?'Integração · Primeira atividade':'Unidade '+ordinals[n]+' · Primeira atividade';
  gate.querySelector('label').textContent=integra?'Senha da Integração · É a mesma do Sistema respiratório.':'Senha da unidade · Responda em uma palavra à pergunta do quadro.';
- root.querySelector('.fc-body p').textContent=(integra?'Glossário do coração e da respiração num baralho só.':'Glossário essencial · '+totals[n]+' termos.')+' Tente explicar cada um antes de virar o cartão.'+(temJogos()?(integra?' A mesma senha abre os jogos de integração.':' A mesma senha abre os jogos da unidade.'):'');
+ root.querySelector('.fc-body p').textContent=(integra?'Glossário do coração e da respiração num baralho só.':'Glossário essencial · '+totals[n]+' termos.')+' Tente explicar cada um antes de virar o cartão.'+(temJogos()?(integra?' A mesma senha abre os Jogos de Aprendizagem em Fisiologia de integração.':' A mesma senha abre os Jogos de Aprendizagem em Fisiologia da unidade.'):'');
  cards.querySelectorAll('.fc-open').forEach(z=>z.style.setProperty('--fc',tom));
  const rev=epoch;
  req('status',unit).then(r=>{if(rev===epoch&&!busy){saved.hidden=!r.remembered;libera(!!r.aberto);open.textContent=rotulo()}}).catch(()=>{});
