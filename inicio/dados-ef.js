@@ -318,6 +318,13 @@ window.FI_DADOS = {
      "href": "viagem-o2/cabine/?curso=educacao-fisica"
     },
     {
+     "t": "Sincício · modelo matemático de propagação",
+     "cat": "Integração",
+     "obj": "Uma célula dispara e passa o sinal às vizinhas. Mude uma coisa por vez e observe o tecido, o órgão e o sistema. Acesso livre.",
+     "href": "https://drmarionascimento.github.io/Sincicio/",
+     "deep": "aprofundamento teórico"
+    },
+    {
      "t": "Box do Atleta",
      "cat": "Integração",
      "obj": "Provas longas: ritmo, água, sódio, calor, glicogênio e intestino no mesmo atleta. O box mostra o estado; o aluno decide o plano.",

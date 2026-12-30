@@ -401,6 +401,13 @@ window.FI_DADOS = {
      "href": "../viagem-o2/cabine/?curso=fisioterapia"
     },
     {
+     "t": "Sincício · modelo matemático de propagação",
+     "cat": "Integração",
+     "obj": "Uma célula dispara e passa o sinal às vizinhas. Mude uma coisa por vez e observe o tecido, o órgão e o sistema. Acesso livre.",
+     "href": "https://drmarionascimento.github.io/Sincicio/",
+     "deep": "aprofundamento teórico"
+    },
+    {
      "t": "UTI fisiológica",
      "cat": "Integração",
      "obj": "Plantão de 6 horas: regular água, eletrólitos, circulação, ventilação, ácido-base e rim num único paciente. O monitor mostra o estado; o aluno decide.",
