@@ -455,3 +455,37 @@
   }, { passive: true });
   setTimeout(hideTutorHint, 5000);
 })();
+
+/* No celular a IA fica recolhida na borda direita, para não cobrir o conteúdo.
+   Ela aparece inteira por alguns segundos ao abrir a página e volta a se recolher.
+   Um toque na aba abre o Tutor. No computador nada muda. */
+(() => {
+  const celular = matchMedia('(max-width: 640px)');
+  let btn = null, timer = 0;
+  const painelAberto = () => { const p = document.getElementById('tutorPanel'); return !!p && !p.hidden; };
+  const recolhe = () => {
+    if (!btn || !celular.matches || painelAberto() || btn.classList.contains('is-dragging')) return;
+    btn.classList.remove('tutor-recolhido');
+    const r = btn.getBoundingClientRect();
+    btn.style.setProperty('--tutor-recolhe', Math.max(0, Math.round(innerWidth - 26 - r.left)) + 'px');
+    btn.classList.add('tutor-recolhido');
+  };
+  const mostra = (ms) => { if (!btn) return; btn.classList.remove('tutor-recolhido'); clearTimeout(timer); if (ms) timer = setTimeout(recolhe, ms); };
+  const liga = () => {
+    btn = document.getElementById('tutorLauncher');
+    if (!btn) return false;
+    btn.addEventListener('pointerdown', () => mostra(0));
+    btn.addEventListener('click', () => { clearTimeout(timer); timer = setTimeout(recolhe, 600); });
+    const painel = document.getElementById('tutorPanel');
+    if (painel) new MutationObserver(() => { clearTimeout(timer); if (painel.hidden) timer = setTimeout(recolhe, 500); }).observe(painel, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    addEventListener('scroll', () => { if (!btn.classList.contains('tutor-recolhido')) recolhe(); }, { passive: true });
+    addEventListener('resize', () => { celular.matches ? recolhe() : mostra(0); });
+    // rede de segurança: se ficou à vista sem motivo, volta para a borda
+    let visto = Date.now();
+    for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { visto = Date.now(); }, true);
+    setInterval(() => { if (celular.matches && !btn.classList.contains('tutor-recolhido') && Date.now() - visto > 4000) recolhe(); }, 1500);
+    if (celular.matches) { visto = Date.now(); mostra(4000); }
+    return true;
+  };
+  if (!liga()) { const o = new MutationObserver(() => { if (liga()) o.disconnect(); }); o.observe(document.documentElement, { childList: true, subtree: true }); }
+})();

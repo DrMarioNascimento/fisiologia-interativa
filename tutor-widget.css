@@ -124,3 +124,12 @@
 @media (prefers-reduced-motion: reduce) {
   .tutor-panel, .tutor-launcher { animation: none; transition: none; }
 }
+
+/* Celular: IA recolhida na borda direita (só uma aba à vista). */
+@media (max-width: 640px) {
+  .tutor-launcher { transition: transform .28s ease, opacity .28s ease, box-shadow .2s ease; }
+  .tutor-launcher.tutor-recolhido { transform: translateX(var(--tutor-recolhe, 0px)); opacity: .82; }
+  .tutor-launcher.tutor-recolhido .tutor-badge { right: auto; left: -8px; }
+  .tutor-launcher.tutor-recolhido:hover { transform: translateX(var(--tutor-recolhe, 0px)); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { .tutor-launcher { transition: none; } }
