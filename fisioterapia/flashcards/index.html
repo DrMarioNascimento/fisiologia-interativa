@@ -10,11 +10,13 @@ h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:14px 0 8px;letter-spac
 .sub{color:#bed2da;margin:0 0 22px;max-width:62ch}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;align-items:start}
 .u{--c:#8ff;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 45%,#12232c);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 17%,#111d26),#0d151d 72%);box-shadow:inset 0 1px 0 #ffffff30,0 5px 0 color-mix(in srgb,var(--c) 28%,#070d13),0 14px 26px #0008;scroll-margin-top:16px}
-.u>button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:14px;align-items:center;padding:16px;cursor:pointer;border-radius:20px;min-height:92px}
-.u>button:active{transform:translateY(2px)}
-.u>button:focus-visible,.b:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.n{flex:none;width:58px;height:58px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:19px;color:#0b1720;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 40%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 75%,#123));box-shadow:inset 0 2px 1px #fffc,inset 0 -4px 6px #0003,0 4px 0 color-mix(in srgb,var(--c) 45%,#123),0 8px 14px #0007}
-.u strong{display:block;font-size:17px;line-height:1.25}.u small{color:#b9ccd5;font-size:13.5px}
+.b:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cab{padding:16px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.icos{display:flex;justify-content:center;gap:10px}.icos .jaf-ico{width:60px;height:60px}
+.passo{display:block;font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--c);line-height:1.35}
+.b.abre{width:100%;min-height:52px;padding:8px 18px;border-radius:999px;font-size:15px}.b.abre[hidden]{display:none}
+.rots{display:block;text-align:center}.rot{display:block;width:max-content;margin:0 auto;line-height:1.25;white-space:nowrap}
+.u strong{display:block;font-size:21px;line-height:1.2;margin:2px 0 3px}.u small{display:block;color:#cad7df;font-size:13.5px;line-height:1.45}
 form{padding:2px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}form[hidden]{display:none}
 label{font-size:14px;color:#dbe8ee}.lin{display:flex;gap:9px}
 input[type=text],input[type=password]{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1px solid #8fb0c2;background:#060d15;color:#fff;font:inherit;padding:9px 12px}
@@ -23,8 +25,6 @@ input[type=text],input[type=password]{flex:1;min-width:0;min-height:48px;border-
 .op{display:flex;flex-wrap:wrap;gap:6px 18px}.op label{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}.op input{width:19px;height:19px;accent-color:var(--c)}
 .m{color:#ffd6a9;font-size:14px;min-height:21px}
 iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#f4f6f8;z-index:9}iframe[hidden]{display:none}
-.u>button>span:nth-child(2){flex:1;min-width:0}
-.u>button>.jaf-ico{width:44px;height:44px;border-radius:13px}
 .livre{padding:2px 16px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.livre[hidden]{display:none}
 .abrir{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:76px;padding:8px 14px;font-size:16px}
 .abrir .jaf-ico{width:56px;height:56px}
@@ -54,28 +54,35 @@ async function abre(n,p){const code='fisio2027_1/u0'+n;
  try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:enc(code)},k,b.subarray(12))}catch(_){return null}
  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 U.forEach((u,i)=>{const n=i+1,a=document.createElement('article');a.className='u';a.id=u.e;a.style.setProperty('--c',u.c);
- a.innerHTML=`<button type="button" aria-expanded="false" aria-controls="f${n}"><span class="n" aria-hidden="true">${u.r}</span><span><strong>${u.n}</strong><small>Unidade ${u.r} · ${u.t} cartões, ${u.q} do glossário essencial</small></span>${JAF.tem(u.e)?`<img class="jaf-ico" src="${JAF.icones.jogos}" alt="Com Jogos de Aprendizagem em Fisiologia" width="44" height="44">`:''}</button>
+ const jogos=JAF.tem(u.e);
+ a.innerHTML=`<div class="cab"><div class="icos" aria-hidden="true"><img class="jaf-ico" src="${JAF.icones.flashcards||''}" alt="" width="60" height="60">${jogos?`<img class="jaf-ico" src="${JAF.icones.jogos}" alt="" width="60" height="60">`:''}</div>
+<div><span class="passo">Unidade ${u.r}</span><strong>${u.n}</strong><small>${u.t} cartões, ${u.q} do glossário essencial. Tente explicar cada um antes de virar o cartão.${jogos?' A mesma senha abre os Jogos de Aprendizagem em Fisiologia da unidade.':''}</small></div>
+<button type="button" class="b abre" aria-expanded="false" aria-controls="f${n}">${jogos?'<span class="rots"><span class="rot">Flashcards e</span><span class="rot">Jogos de Aprendizagem em Fisiologia</span></span>':'Flashcards'}</button></div>
 <form id="f${n}" hidden autocomplete="off"><label for="p${n}">Senha da unidade</label><div class="lin"><input id="p${n}" type="password" maxlength="60" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Sua resposta" required><button class="b">Entrar</button></div>
 <div class="m" role="status" aria-live="polite"></div><div class="op"><label><input type="checkbox" class="l"> Lembrar neste aparelho</label><label><input type="checkbox" class="s"> Mostrar resposta</label></div></form>
 <div class="livre" hidden><button type="button" class="b abrir"><img class="jaf-ico" src="${JAF.icones.flashcards||''}" alt="" width="56" height="56"><span>Abrir flashcards</span></button><section class="jaf" aria-label="Jogos de Aprendizagem em Fisiologia"></section></div>`;
  g.append(a);
- const q=s=>a.querySelector(s),bt=q('button'),f=q('form'),p=q('#p'+n),m=q('.m'),K='fisio:flashcards:2027-1:'+n;
- const jogos=JAF.tem(u.e),livre=q('.livre'),quadro=q('.jaf');let texto='';
+ const q=s=>a.querySelector(s),bt=q('.abre'),f=q('form'),p=q('#p'+n),m=q('.m'),K='fisio:flashcards:2027-1:'+n;
+ const livre=q('.livre'),quadro=q('.jaf');let texto='';
  const painel=x=>{f.hidden=!x;bt.setAttribute('aria-expanded',x);if(x)p.focus({preventScroll:true})};
  const mostra=()=>{volta=jogos?q('.abrir'):bt;document.body.style.overflow='hidden';v.srcdoc=texto;v.hidden=false;v.focus()};
- const libera=x=>{livre.hidden=!x;bt.setAttribute('aria-expanded',x);if(x){if(!quadro.childElementCount)JAF.monta(quadro,u.e);JAF.ajusta(quadro)}};
+ const libera=x=>{livre.hidden=!x;bt.hidden=x;if(x){if(!quadro.childElementCount)JAF.monta(quadro,u.e);JAF.ajusta(quadro)}};
  q('.abrir').onclick=mostra;
- async function vai(w,auto){const b=q('.b');b.disabled=true;m.textContent='Abrindo…';
+ async function vai(w,auto){const b=q('form .b');b.disabled=true;m.textContent='Abrindo…';
   try{const t=await abre(n,w);if(!t){m.textContent=auto?'':'Resposta incorreta. Confira a unidade e tente de novo.';p.value='';guarda(K,null);if(auto)painel(true);return}
    guarda(K,q('.l').checked||auto?w:null);m.textContent='';p.value='';texto=t;
    if(jogos){painel(false);libera(true);q('.abrir').focus({preventScroll:true})}else mostra()}
   catch(_){m.textContent='Não foi possível abrir agora. Verifique a internet e tente de novo.';painel(true)}finally{b.disabled=false}}
- bt.onclick=()=>{const w=guarda(K);if(texto&&jogos){libera(livre.hidden);return}if(!f.hidden){painel(false);return}if(w){q('.l').checked=true;vai(w,true);return}painel(true)};
+ bt.onclick=()=>{const w=guarda(K);if(!f.hidden){painel(false);return}if(w){q('.l').checked=true;vai(w,true);return}painel(true)};
  q('.s').onchange=e=>p.type=e.target.checked?'text':'password';
  q('.l').onchange=e=>{if(!e.target.checked)guarda(K,null)};
  f.onsubmit=e=>{e.preventDefault();const w=p.value.trim();if(!w||/\s/.test(w)){m.textContent='Digite uma única palavra.';return}vai(w,false)}});
+const cabe=()=>{for(const c of document.querySelectorAll('.abre .rots')){const o=c.parentElement;if(o.hidden)continue;c.style.fontSize='';
+ const st=getComputedStyle(o),w=o.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight),l=c.lastElementChild.getBoundingClientRect().width;
+ if(w>0&&l>0)c.style.fontSize=Math.max(12,Math.min(22,parseFloat(getComputedStyle(c).fontSize)*w/l*.985)).toFixed(2)+'px'}};
+cabe();addEventListener('resize',cabe);document.fonts?.ready.then(cabe);
 addEventListener('message',e=>{if(e.source===v.contentWindow&&e.data==='ef:voltar'){v.hidden=true;v.removeAttribute('srcdoc');document.body.style.overflow='';volta?.focus()}});
 const x=new URLSearchParams(location.search).get('eixo'),alvo=x&&U.findIndex(u=>u.e===x);
-if(x&&alvo>=0){const a=document.getElementById(x);a.scrollIntoView({block:'start'});a.querySelector('button').click()}
+if(x&&alvo>=0){const a=document.getElementById(x);a.scrollIntoView({block:'start'});a.querySelector('.abre').click()}
 })();
 </script></body></html>
