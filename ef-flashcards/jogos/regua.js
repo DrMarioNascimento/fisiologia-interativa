@@ -8,6 +8,7 @@ window.JAF = (() => {
   const destino = 'https://lab-ra.dragongames.dev.br/';
   // Cada tema: blocos na ordem do conteúdo, de cima para baixo.
   // Cada jogo: [ícone, nome, endereço, posição na régua (0 = ação, 1 = dedução)].
+  // O endereço é relativo ao LAB-RA; se começar por http, vale como está.
   const temas = {
     celular: [
       ['Célula e membrana', [['fisio-arena', 'Fisio Arena', 'fisio-arena/', 0], ['deducao-membrana', 'Dedução Fisiológica · Membrana', 'deducao-fisiologica/transporte-membrana/', 1]]],
@@ -82,7 +83,7 @@ window.JAF = (() => {
       for (const [id, nome, rota, p] of lista) {
         let l = 0; while ((linhas[l] || (linhas[l] = [])).some(q => Math.abs(q - p) * 70 < 31)) l++;
         linhas[l].push(p); marcas.add(p);
-        const a = document.createElement('a'); a.className = 'jaf-jogo'; a.href = destino + rota; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('role', 'listitem');
+        const a = document.createElement('a'); a.className = 'jaf-jogo'; a.href = /^https?:\/\//.test(rota) ? rota : destino + rota; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('role', 'listitem');
         a.style.setProperty('--p', cor(p)); a.style.left = (p * 70) + '%'; a.dataset.l = l; a.dataset.g = g;
         a.setAttribute('aria-label', nome.replace('\u00ad', '') + ' · ' + bloco + ' · ' + onde(p));
         const img = document.createElement('img'); img.alt = ''; img.width = 58; img.height = 58; img.loading = 'lazy'; img.src = new URL(id + '.webp', pasta);
