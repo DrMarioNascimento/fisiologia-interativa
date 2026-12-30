@@ -50,6 +50,7 @@ window.JAF = (() => {
     integracao: [
       ['deriva-fisiologico', 'DERIVA Fisiológico', 'deriva-fisiologico/?edicao=travessia', .25, 4],
       ['mosaico-alostase', 'Mosaico Alostase', 'mosaico-alostase/', .75, 5],
+      ['mosaico-alostase-escola', 'Mosaico Alostase na Escola', 'mosaico-alostase/escola/', .75, 5],
       ['mosaico-homeodinamico', 'Mosaico Homeo\u00addinâmico', 'mosaico-lastro/', .75, 5]]
   };
 
