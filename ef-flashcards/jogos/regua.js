@@ -48,6 +48,7 @@ window.JAF = (() => {
       ['sobe-ou-cai', 'Sobe ou Cai?', 'sobe-ou-cai/respiracao/', .5, 3],
       ['deducao-respiracao', 'Dedução Fisiológica', 'deducao-fisiologica/respiracao/', 1, [1, 4]]],
     integracao: [
+      ['palavras-cruzadas', 'Palavras Cruzadas', 'palavras-cruzadas/integracao/', 1, [1, 4]],
       ['deriva-fisiologico', 'DERIVA Fisiológico', 'deriva-fisiologico/?edicao=travessia', .25, 4],
       ['mosaico-alostase', 'Mosaico Alostase', 'mosaico-alostase/', .75, 5],
       ['mosaico-alostase-escola', 'Mosaico Alostase na Escola', 'mosaico-alostase/escola/', .75, 5],
