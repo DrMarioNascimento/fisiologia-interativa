@@ -125,7 +125,7 @@ async function req(op,n,word='',remember=false){
     const key=await reply.json();
     if(!valid(key)){clear();return {}}
     const k=await crypto.subtle.importKey('raw',bytes(key),'AES-GCM',false,['decrypt']);
-    const res=await fetch(new URL(code+'.bin',dataDir),{...opts,mode:'same-origin'});
+    const res=await fetch(new URL(code+'.bin'+(n===INTEGRA?'?v=ffc7dd0e':''),dataDir),{...opts,mode:'same-origin'});
     if(!res.ok)throw Error();
     const body=new Uint8Array(await res.arrayBuffer());
     const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv:body.subarray(0,12),
@@ -204,8 +204,8 @@ function choose(n){
  root.style.setProperty('--fc',tom);
  get('h2').textContent=integra?'Integração Cardiorrespiratória das Unidades 4 e 5':labels[n];
  root.querySelector('.fc-step').textContent=integra?'Integração · Primeira atividade':'Unidade '+ordinals[n]+' · Primeira atividade';
- gate.querySelector('label').textContent=integra?'Senha da Integração · É a mesma do Sistema respiratório.':'Senha da unidade · Responda em uma palavra à pergunta do quadro.';
- root.querySelector('.fc-body p').textContent=(integra?'Glossário do coração e da respiração num baralho só.':'Glossário essencial · '+totals[n]+' termos.')+' Tente explicar cada um antes de virar o cartão.'+(temJogos()?(integra?' A mesma senha abre os Jogos de Aprendizagem em Fisiologia de integração.':' A mesma senha abre os Jogos de Aprendizagem em Fisiologia da unidade.'):'');
+ gate.querySelector('label').textContent=integra?'Senha da Integração · Use a senha da Unidade 5, Sistema respiratório.':'Senha da unidade · Responda em uma palavra à pergunta do quadro.';
+ root.querySelector('.fc-body p').textContent=(integra?'43 cartões em quatro grupos sobre a integração entre circulação e respiração.':'Glossário essencial · '+totals[n]+' termos.')+' Tente explicar cada um antes de virar o cartão.'+(temJogos()?(integra?' A mesma senha abre os Jogos de Aprendizagem em Fisiologia de integração.':' A mesma senha abre os Jogos de Aprendizagem em Fisiologia da unidade.'):'');
  cards.querySelectorAll('.fc-open').forEach(z=>z.style.setProperty('--fc',tom));
  const rev=epoch;
  req('status',unit).then(r=>{if(rev===epoch&&!busy){saved.hidden=!r.remembered;libera(!!r.aberto);pinta(false)}}).catch(()=>{});
@@ -234,3 +234,4 @@ refresh();
 function direct(){if(location.hash==='#flashcards'&&!root.hidden)requestAnimationFrame(()=>{focusCard();open.focus({preventScroll:true})})}
 window.addEventListener('hashchange',direct);window.addEventListener('load',direct);direct();
 })();
+
