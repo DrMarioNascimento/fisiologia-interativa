@@ -154,7 +154,7 @@ button.jaf-jogo{font:inherit;cursor:pointer}
         }
         a.style.setProperty('--p', cor(p)); a.style.left = (p * 70) + '%'; a.dataset.l = l;
         a.setAttribute('aria-label', nome.replace('\u00ad', '') + ' · ' + verbo + ' · ' + onde(p) + (partes ? ' · escolha a parte' : ''));
-        const img = document.createElement('img'); img.alt = ''; img.width = 58; img.height = 58; img.loading = 'lazy'; img.src = new URL(id + '.webp', pasta);
+        const img = document.createElement('img'); img.alt = ''; img.width = 58; img.height = 58; img.loading = 'lazy'; img.src = new URL(id + '.webp?v=20261230', pasta);
         const t = document.createElement('span'); t.textContent = nome; a.append(img, t); zona.append(a);
       }
       linhas.append(linha);
